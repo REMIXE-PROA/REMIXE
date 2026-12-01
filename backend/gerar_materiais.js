@@ -35,8 +35,8 @@ const CORES_PDF = {
 function carregarLogoDataUrl() {
     const candidatos = [
         path.join(__dirname, "src/main/resources/remixe_logo.png"),
-        path.join(__dirname, "../remixe/src/assets/REMIXE Logo.png"),
-        path.join(__dirname, "../remixe/public/REMIXE Logo.png"),
+        path.join(__dirname, "../frontend/src/assets/REMIXE Logo.png"),
+        path.join(__dirname, "../frontend/public/REMIXE Logo.png"),
     ];
     for (const c of candidatos) {
         if (fs.existsSync(c)) {

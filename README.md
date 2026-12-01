@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="remixe/public/REMIXE%20Logo.png" alt="REMIXE Logo" width="120" />
+  <img src="frontend/public/REMIXE%20Logo.png" alt="REMIXE Logo" width="120" />
   <h1>REMIXE — Educação Corporativa Multimodal com Inteligência Artificial</h1>
   <p>
     <strong>Transforme vídeos longos, aulas e documentos em trilhas corporativas completas em minutos.</strong><br/>
@@ -71,13 +71,13 @@ Com apenas um link do YouTube, um vídeo `.mp4` ou um documento (`.pdf` / `.pptx
 
 ### 1. Back-end (`http://localhost:8080`)
 ```powershell
-cd back
+cd backend
 .\mvnw.cmd spring-boot:run
 ```
 
 ### 2. Front-end (`http://localhost:5173`)
 ```powershell
-cd remixe
+cd frontend
 npm install
 npm run dev
 ```
@@ -86,9 +86,9 @@ npm run dev
 
 ## Coleções de API (Postman & Insomnia)
 
-Todas as **67 rotas** da API estão documentadas e prontas para importação na pasta `back/`:
-- [Postman Collection (`remixe_postman_collection.json`)](back/remixe_postman_collection.json)
-- [Insomnia Collection (`remixe_insomnia_collection.json`)](back/remixe_insomnia_collection.json)
+Todas as **67 rotas** da API estão documentadas e prontas para importação na pasta `backend/`:
+- [Postman Collection (`remixe_postman_collection.json`)](backend/remixe_postman_collection.json)
+- [Insomnia Collection (`remixe_insomnia_collection.json`)](backend/remixe_insomnia_collection.json)
 
 ---
 

@@ -80,7 +80,7 @@ public class YoutubeShortsService {
     @Value("${shorts-generator.output-dir:C:/Users/Rafael/.gemini/antigravity/scratch/AI-Youtube-Shorts-Generator/output}")
     private String outputDir;
 
-    @Value("${shorts-generator.node-dir:C:/Users/Rafael/Desktop/projetos/Demoday/REMIXE/back}")
+    @Value("${shorts-generator.node-dir:C:/Users/Rafael/Desktop/projetos/Demoday/REMIXE/backend}")
     private String nodeDir;
 
     @Value("${app.backend-url:http://localhost:8080}")
