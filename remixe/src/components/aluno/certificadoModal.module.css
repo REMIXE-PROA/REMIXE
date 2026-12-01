@@ -1,0 +1,333 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  background-color: rgba(15, 23, 42, 0.65);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.dialog {
+  width: 100%;
+  max-width: 820px;
+  background-color: var(--rx-bg-surface);
+  border-radius: 22px;
+  border: 1px solid var(--rx-border-subtle);
+  box-shadow: 0 24px 50px rgba(15, 23, 42, 0.3);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.actionsBar {
+  padding: 14px 22px;
+  background-color: var(--rx-bg-subtle);
+  border-bottom: 1px solid var(--rx-border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.barTitle {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--rx-text-primary);
+}
+
+.barButtons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.downloadBtn {
+  padding: 9px 16px;
+  border-radius: 10px;
+  border: none;
+  background-color: var(--rx-primary);
+  color: #FFFFFF;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.downloadBtn:hover:not(:disabled) {
+  background-color: var(--rx-primary-hover);
+}
+
+.downloadBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.secondaryActionBtn {
+  padding: 9px 13px;
+  border-radius: 10px;
+  border: 1px solid var(--rx-border-strong);
+  background-color: var(--rx-bg-surface);
+  color: var(--rx-text-primary);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.secondaryActionBtn:hover {
+  background-color: var(--rx-bg-muted);
+}
+
+.printBtn {
+  padding: 9px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--rx-green-border);
+  background-color: var(--rx-green-soft);
+  color: var(--rx-green-text);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.printBtn:hover {
+  background-color: var(--rx-green-soft-strong);
+}
+
+.closeBtn {
+  padding: 9px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--rx-border-strong);
+  background-color: var(--rx-bg-surface);
+  color: var(--rx-text-secondary);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sheetWrap {
+  padding: 26px;
+  background-color: var(--rx-bg-muted);
+  overflow-y: auto;
+  max-height: 82vh;
+}
+
+.certificateSheet {
+  position: relative;
+  background: linear-gradient(135deg, #FFFFFF 0%, #F8FAFC 100%);
+  border: 8px solid #1E3A8A;
+  outline: 2px solid #A78BFA;
+  outline-offset: -16px;
+  border-radius: 12px;
+  padding: 42px 46px;
+  text-align: center;
+  color: #0A192F;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+}
+
+.brandRow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.brandPill {
+  padding: 5px 14px;
+  border-radius: 999px;
+  background-color: #F5F3FF;
+  border: 1px solid #A78BFA;
+  color: #5B21B6;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.certHeading {
+  margin: 0;
+  font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif;
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  color: #0A192F;
+}
+
+.certSub {
+  margin: 14px 0 6px;
+  font-size: 15px;
+  color: #475569;
+}
+
+.studentName {
+  margin: 8px 0 12px;
+  font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif;
+  font-size: 30px;
+  font-weight: 800;
+  color: #1E3A8A;
+  border-bottom: 2px solid #E2E8F0;
+  display: inline-block;
+  padding: 0 22px 6px;
+}
+
+.certBodyText {
+  margin: 10px auto 24px;
+  max-width: 600px;
+  font-size: 15.5px;
+  line-height: 1.65;
+  color: #334155;
+}
+
+.courseHighlight {
+  font-weight: 800;
+  color: #0A192F;
+}
+
+.metaGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  text-align: center;
+}
+
+.bottomVerifyRow {
+  margin-top: 22px;
+  padding-top: 20px;
+  border-top: 1px solid #CBD5E1;
+  display: grid;
+  grid-template-columns: 1fr 122px;
+  gap: 16px;
+  align-items: center;
+}
+
+.verifyLinkLine {
+  margin: 12px 0 0;
+  font-size: 11.5px;
+  color: #64748B;
+}
+
+.verifyLinkLine a {
+  color: #1E3A8A;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.qrPreviewBox {
+  padding: 8px;
+  border-radius: 12px;
+  border: 1px solid #E2E8F0;
+  background-color: #FFFFFF;
+  text-align: center;
+}
+
+.qrPreviewImg {
+  width: 92px;
+  height: 92px;
+  display: block;
+  margin: 0 auto 4px;
+}
+
+.qrHint {
+  margin: 0;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #475569;
+}
+
+.statusNotice {
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background-color: #FFFBEB;
+  border: 1px solid #FDE68A;
+  color: #92400E;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.metaLabel {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #64748B;
+}
+
+.metaValue {
+  margin: 4px 0 0;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #0A192F;
+}
+
+.metaCodeValue {
+  margin: 4px 0 0;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #1E3A8A;
+}
+
+@page {
+  size: landscape;
+}
+
+@media print {
+  .statusNotice {
+    display: none;
+  }
+  .backdrop {
+    position: static;
+    background: #FFFFFF;
+    padding: 0;
+  }
+
+  .dialog {
+    box-shadow: none;
+    border: none;
+    max-width: 100%;
+  }
+
+  .actionsBar {
+    display: none;
+  }
+
+  .sheetWrap {
+    padding: 0;
+    background: #FFFFFF;
+    max-height: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .certificateSheet {
+    padding: 26px 20px;
+  }
+
+  .certHeading {
+    font-size: 24px;
+  }
+
+  .studentName {
+    font-size: 22px;
+  }
+
+  .metaGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .bottomVerifyRow {
+    grid-template-columns: 1fr;
+  }
+}

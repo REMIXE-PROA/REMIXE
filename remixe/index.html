@@ -1,16 +1,54 @@
 <!doctype html>
-<html lang="en">
+<html lang="pt-BR">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/REMIXE Logo.png" />
+    <link rel="icon" type="image/png" href="/REMIXE Logo.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#1E3A8A" />
+    <meta
+      name="description"
+      content="REMIXE — Plataforma LMS corporativa com Inteligência Artificial que transforma vídeos e documentos em módulos de vídeo, slides 16:9, resumos em PDF, documentação, áudio MP3, Tutor IA e quizzes."
+    />
+    <meta
+      name="keywords"
+      content="REMIXE, LMS corporativo, treinamento corporativo IA, educação corporativa, cursos multimodais, microlearning"
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:site_name" content="REMIXE" />
+    <meta property="og:title" content="REMIXE — Educação Corporativa Multimodal com IA" />
+    <meta
+      property="og:description"
+      content="Converta aulas longas e documentos em módulos recortados em vídeo, slides 16:9, resumos em PDF, áudio narrado, Tutor IA e certificação digital."
+    />
+    <meta property="og:image" content="/REMIXE Logo.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="REMIXE — Educação Corporativa Multimodal com IA" />
+    <meta
+      name="twitter:description"
+      content="Transforme vídeos e documentos em cursos corporativos completos com IA."
+    />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@100..900&family=Outfit:wght@100..900&family=Plus+Jakarta+Sans:wght@200..800&display=swap" rel="stylesheet">
-    <title>remixe</title>
+    <title>REMIXE — Educação Corporativa com IA</title>
   </head>
   <body>
     <div id="root"></div>
+
+    <!-- Plugin Oficial VLibras (Avatar 3D de Tradução para Libras) -->
+    <div vw class="enabled">
+      <div vw-access-button class="active"></div>
+      <div vw-plugin-wrapper>
+        <div class="vw-plugin-top-wrapper"></div>
+      </div>
+    </div>
+    <script
+      src="https://vlibras.gov.br/app/vlibras-plugin.js"
+      async
+      onload="try { if (window.VLibras) { new window.VLibras.Widget('https://vlibras.gov.br/app'); } } catch (e) {}"
+    ></script>
+
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

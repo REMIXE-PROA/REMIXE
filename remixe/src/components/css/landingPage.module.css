@@ -19,7 +19,7 @@
   background-size: cover;
   background-position: center bottom;
   background-repeat: no-repeat;
-  background-color: #0f172a;
+  background-color: #0A192F;
 }
 
 .overlay {
@@ -88,7 +88,7 @@
 }
 
 .btnPrimary {
-  background-color: #10B981;
+  background-color: #3B82F6;
   color: #ffffff;
   border: none;
   padding: 0.875rem 1.75rem;
@@ -100,13 +100,13 @@
 }
 
 .btnPrimary:hover {
-  background-color: #059669;
+  background-color: var(--rx-accent-hover);
 }
 
 .btnSecondary {
   background-color: transparent;
   color: #ffffff;
-  border: 1px solid #ffffff;
+  border: 1px solid var(--rx-bg-surface);
   padding: 0.875rem 1.75rem;
   border-radius: 50px;
   font-size: 1rem;
@@ -132,7 +132,7 @@
 
 .painSection {
   width: 100%;
-  background-color: #4edea21c;
+  background-color: var(--rx-primary-soft);
   padding: 8rem 2rem 10rem 2rem;
   display: flex;
   flex-direction: column;
@@ -150,7 +150,7 @@
 
 .painTitle {
   font-size: 2.5rem;
-  color: #0F172A;
+  color: var(--rx-text-primary);
   font-weight: 800;
   line-height: 1.2;
   margin-bottom: 1.5rem;
@@ -159,7 +159,7 @@
 
 .painSubtitle {
   font-size: 1rem;
-  color: #64748B;
+  color: var(--rx-text-soft);
   line-height: 1.6;
 }
 
@@ -173,8 +173,8 @@
 }
 
 .card {
-  background-color: #FFFFFF;
-  border: 1px solid #F1F5F9;
+  background-color: var(--rx-bg-surface);
+  border: 1px solid var(--rx-border-subtle);
   border-radius: 16px;
   padding: 2.5rem;
   text-align: left;
@@ -198,13 +198,13 @@
 }
 
 .iconRed {
-  background-color: #FEF2F2;
+  background-color: var(--rx-red-soft);
   color: #EF4444;
 }
 
 .iconOrange {
-  background-color: #FFF7ED;
-  color: #F59E0B;
+  background-color: var(--rx-amber-soft);
+  color: var(--rx-amber-text);
 }
 
 .cardHighlightRed {
@@ -224,13 +224,13 @@
 .cardTitle {
   font-size: 1.1rem;
   font-weight: 700;
-  color: #0F172A;
+  color: var(--rx-text-primary);
   margin-bottom: 1rem;
 }
 
 .cardText {
   font-size: 0.95rem;
-  color: #64748B;
+  color: var(--rx-text-soft);
   line-height: 1.6;
 }
 
@@ -238,11 +238,12 @@
 
 .transformSection {
   width: 100%;
-  background-color: #FFFFFF;
+  background-color: var(--rx-bg-surface);
   padding: 8rem 2rem;
   display: flex;
   flex-direction: column;
   align-items: center;
+  scroll-margin-top: 100px;
 }
 
 .transformHeader {
@@ -256,7 +257,7 @@
 
 .transformTitle {
   font-size: 2.5rem;
-  color: #0F172A;
+  color: var(--rx-text-primary);
   font-weight: 800;
   line-height: 1.2;
   margin-bottom: 1.5rem;
@@ -265,7 +266,7 @@
 
 .transformSubtitle {
   font-size: 1rem;
-  color: #64748B;
+  color: var(--rx-text-soft);
   line-height: 1.6;
 }
 
@@ -279,8 +280,8 @@
 }
 
 .transformCard {
-  background-color: #F8FAFC;
-  border: 1px solid #E2E8F0;
+  background-color: var(--rx-bg-subtle);
+  border: 1px solid var(--rx-border-subtle);
   border-radius: 16px;
   padding: 2.5rem;
   text-align: left;
@@ -288,7 +289,7 @@
 }
 
 .transformCard:hover {
-  border-color: #CBD5E1;
+  border-color: var(--rx-border-strong);
 }
 
 /* Ícones azuis e verdes */
@@ -303,25 +304,25 @@
 }
 
 .iconBlue {
-  background-color: #EFF6FF;
+  background-color: var(--rx-blue-soft);
   color: #3B82F6;
 }
 
 .iconGreen {
-  background-color: #ECFDF5;
-  color: #10B981;
+  background-color: var(--rx-accent-soft);
+  color: var(--rx-accent);
 }
 
 .transformCardTitle {
   font-size: 1.1rem;
   font-weight: 700;
-  color: #0F172A;
+  color: var(--rx-text-primary);
   margin-bottom: 1rem;
 }
 
 .transformCardText {
   font-size: 0.95rem;
-  color: #64748B;
+  color: var(--rx-text-soft);
   line-height: 1.6;
 }
 
@@ -329,8 +330,8 @@
   width: 100%;
   max-width: 1100px;
   margin-top: 4rem;
-  background-color: #FFFFFF;
-  border: 1px solid #E2E8F0;
+  background-color: var(--rx-bg-surface);
+  border: 1px solid var(--rx-border-subtle);
   border-radius: 16px;
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.05);
   overflow: hidden;
@@ -341,8 +342,8 @@
   justify-content: space-between;
   align-items: center;
   padding: 1rem 1.5rem;
-  border-bottom: 1px solid #F1F5F9;
-  background-color: #FAFAFA;
+  border-bottom: 1px solid var(--rx-border-subtle);
+  background-color: var(--rx-bg-subtle);
 }
 
 .mockupDots {
@@ -358,7 +359,7 @@
 }
 .dotRed { background-color: #EF4444; }
 .dotYellow { background-color: #FBBF24; }
-.dotGreen { background-color: #10B981; }
+.dotGreen { background-color: #8B5CF6; }
 
 .mockupUrl {
   margin-left: 1rem;
@@ -374,7 +375,7 @@
 
 .tab {
   font-size: 0.8rem;
-  color: #64748B;
+  color: var(--rx-text-soft);
   padding: 0.4rem 0.8rem;
   border-radius: 50px;
   cursor: pointer;
@@ -383,7 +384,7 @@
 }
 
 .tabActive {
-  background-color: #10B981;
+  background-color: var(--rx-accent);
   color: #FFFFFF;
 }
 
@@ -396,8 +397,8 @@
 /* LADO ESQUERDO: EDITOR DE CÓDIGO */
 .mockupCode {
   flex: 1;
-  background-color: #FFFFFF;
-  border: 1px solid #F1F5F9;
+  background-color: var(--rx-bg-surface);
+  border: 1px solid var(--rx-border-subtle);
   border-radius: 12px;
   padding: 1.5rem;
   overflow-x: auto;
@@ -408,21 +409,21 @@
   font-family: 'Courier New', Courier, monospace;
   font-size: 0.85rem;
   line-height: 1.6;
-  color: #334155;
+  color: var(--rx-text-secondary);
 }
 
 /* Cores da Sintaxe do Código */
 .codeComment { color: #94A3B8; font-style: italic; }
 .codeKeyword { color: #3B82F6; font-weight: 600; }
-.codeString { color: #10B981; }
+.codeString { color: #A78BFA; }
 .codeFunction { color: #8B5CF6; font-weight: 600; }
 .codeNumber { color: #F59E0B; }
 
 /* LADO DIREITO: DASHBOARD DE STATUS */
 .mockupPanel {
   flex: 1;
-  background-color: #FFFFFF;
-  border: 1px solid #F1F5F9;
+  background-color: var(--rx-bg-surface);
+  border: 1px solid var(--rx-border-subtle);
   border-radius: 12px;
   padding: 1.5rem;
   display: flex;
@@ -439,7 +440,7 @@
 .panelStatusTitle {
   font-size: 0.75rem;
   font-weight: 800;
-  color: #10B981;
+  color: var(--rx-accent-text);
   letter-spacing: 0.05em;
 }
 
@@ -452,13 +453,13 @@
 .panelTitle {
   font-size: 1.1rem;
   font-weight: 700;
-  color: #0F172A;
+  color: var(--rx-text-primary);
   margin-bottom: 0.5rem;
 }
 
 .panelDesc {
   font-size: 0.9rem;
-  color: #64748B;
+  color: var(--rx-text-soft);
   line-height: 1.5;
   margin-bottom: 2rem;
 }
@@ -471,7 +472,7 @@
 .progressBarWrapper {
   width: 100%;
   height: 8px;
-  background-color: #F1F5F9;
+  background-color: var(--rx-bg-muted);
   border-radius: 10px;
   margin-bottom: 0.5rem;
   overflow: hidden;
@@ -480,7 +481,7 @@
 .progressBar {
   width: 95%;
   height: 100%;
-  background: linear-gradient(90deg, #3B82F6, #10B981);
+  background: var(--rx-progress-gradient);
   border-radius: 10px;
 }
 
@@ -493,7 +494,7 @@
 }
 
 .labelGreen {
-  color: #10B981;
+  color: var(--rx-accent-text);
 }
 
 .panelFooter {
@@ -501,8 +502,8 @@
   justify-content: space-between;
   align-items: center;
   font-size: 0.8rem;
-  color: #64748B;
-  border-top: 1px solid #F1F5F9;
+  color: var(--rx-text-soft);
+  border-top: 1px solid var(--rx-border-subtle);
   padding-top: 1rem;
 }
 
@@ -510,7 +511,7 @@
   display: inline-block;
   width: 8px;
   height: 8px;
-  background-color: #10B981;
+  background-color: var(--rx-accent);
   border-radius: 50%;
   margin-right: 0.4rem;
 }
@@ -524,7 +525,7 @@
 
 .resultsSection {
   width: 100%;
-  background-color: #3b83f618;
+  background-color: var(--rx-primary-soft);
   padding: 8rem 2rem;
   display: flex;
   flex-direction: column;
@@ -542,7 +543,7 @@
 
 .resultsTitle {
   font-size: 2.5rem;
-  color: #0F172A;
+  color: var(--rx-text-primary);
   font-weight: 800;
   line-height: 1.2;
   margin-bottom: 1.5rem;
@@ -551,7 +552,7 @@
 
 .resultsSubtitle {
   font-size: 1rem;
-  color: #64748B;
+  color: var(--rx-text-soft);
   line-height: 1.6;
 }
 
@@ -565,8 +566,8 @@
 }
 
 .metricCard {
-  background-color: #FFFFFF;
-  border: 1px solid #F1F5F9;
+  background-color: var(--rx-bg-surface);
+  border: 1px solid var(--rx-border-subtle);
   border-radius: 16px;
   padding: 2.5rem 1.5rem;
   text-align: center;
@@ -582,7 +583,7 @@
 .metricValueGreen {
   font-size: 3rem;
   font-weight: 800;
-  color: #10B981;
+  color: var(--rx-accent-text);
   margin-bottom: 0.5rem;
 }
 
@@ -596,13 +597,13 @@
 .metricTitle {
   font-size: 1.1rem;
   font-weight: 700;
-  color: #0F172A;
+  color: var(--rx-text-primary);
   margin-bottom: 1rem;
 }
 
 .metricText {
   font-size: 0.9rem;
-  color: #64748B;
+  color: var(--rx-text-soft);
   line-height: 1.6;
 }
 
@@ -610,12 +611,13 @@
 
 .plansSection {
   width: 100%;
-  background-color: #FFFFFF;
+  background-color: var(--rx-bg-surface);
   padding: 8rem 2rem 12rem 2rem;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
+  scroll-margin-top: 100px;
 }
 
 .plansHeader {
@@ -628,7 +630,7 @@
 
 .plansTitle {
   font-size: 2.5rem;
-  color: #0F172A;
+  color: var(--rx-text-primary);
   font-weight: 800;
   line-height: 1.2;
   margin-bottom: 1.5rem;
@@ -637,7 +639,7 @@
 
 .plansSubtitle {
   font-size: 1rem;
-  color: #64748B;
+  color: var(--rx-text-soft);
   line-height: 1.6;
 }
 
@@ -653,8 +655,8 @@
 
 /* Estilo Base dos Cartões */
 .planCard {
-  background-color: #F8FAFC;
-  border: 1px solid #E2E8F0;
+  background-color: var(--rx-bg-subtle);
+  border: 1px solid var(--rx-border-subtle);
   border-radius: 16px;
   padding: 3rem 2rem;
   text-align: left;
@@ -666,9 +668,9 @@
 
 /* Estilo do Cartão em Destaque (Centro) */
 .planCardHighlighted {
-  background-color: #FFFFFF;
-  border: 2px solid #10B981;
-  box-shadow: 0 20px 40px rgba(16, 185, 129, 0.1);
+  background-color: var(--rx-bg-surface);
+  border: 2px solid var(--rx-accent);
+  box-shadow: 0 20px 40px rgba(139, 92, 246, 0.14);
   transform: translateY(-15px);
 }
 
@@ -677,7 +679,7 @@
   top: -14px;
   left: 50%;
   transform: translateX(-50%);
-  background-color: #10B981;
+  background-color: var(--rx-accent);
   color: #FFFFFF;
   font-size: 0.75rem;
   font-weight: 800;
@@ -690,7 +692,7 @@
 .planPreTitle {
   font-size: 0.75rem;
   font-weight: 700;
-  color: #64748B;
+  color: var(--rx-text-soft);
   letter-spacing: 0.05em;
   margin-bottom: 0.5rem;
 }
@@ -698,7 +700,7 @@
 .planPreTitleGreen {
   font-size: 0.75rem;
   font-weight: 700;
-  color: #10B981;
+  color: var(--rx-accent-text);
   letter-spacing: 0.05em;
   margin-bottom: 0.5rem;
 }
@@ -714,13 +716,13 @@
 .planName {
   font-size: 1.5rem;
   font-weight: 800;
-  color: #0F172A;
+  color: var(--rx-text-primary);
   margin-bottom: 1rem;
 }
 
 .planDesc {
   font-size: 0.9rem;
-  color: #64748B;
+  color: var(--rx-text-soft);
   line-height: 1.5;
   margin-bottom: 2rem;
   min-height: 3rem;
@@ -736,7 +738,7 @@
 
 .planFeatures li {
   font-size: 0.9rem;
-  color: #334155;
+  color: var(--rx-text-secondary);
   margin-bottom: 1rem;
   display: flex;
   align-items: flex-start;
@@ -745,7 +747,7 @@
 }
 
 .checkGreen {
-  color: #10B981;
+  color: var(--rx-accent-text);
   font-weight: 800;
 }
 
@@ -758,8 +760,8 @@
 .btnPlanOutline {
   width: 100%;
   background-color: transparent;
-  color: #0F172A;
-  border: 1px solid #CBD5E1;
+  color: var(--rx-text-primary);
+  border: 1px solid var(--rx-border-strong);
   padding: 1rem;
   border-radius: 50px;
   font-size: 0.9rem;
@@ -771,12 +773,12 @@
 
 .btnPlanOutline:hover {
   border-color: #94A3B8;
-  background-color: #F1F5F9;
+  background-color: var(--rx-bg-muted);
 }
 
 .btnPlanSolid {
   width: 100%;
-  background-color: #10B981;
+  background-color: var(--rx-accent);
   color: #FFFFFF;
   border: none;
   padding: 1rem;
@@ -789,7 +791,7 @@
 }
 
 .btnPlanSolid:hover {
-  background-color: #059669;
+  background-color: var(--rx-accent-hover);
 }
 
 /* ---------- Responsivo ---------- */

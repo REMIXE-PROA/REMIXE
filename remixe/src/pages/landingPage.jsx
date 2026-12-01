@@ -1,9 +1,30 @@
+import { useEffect } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import styles from '../components/css/landingPage.module.css';
-import remixAiImg from '../assets/remixAiImg.png';
+import remixAiImg from '../assets/remixAiBanner.gif';
 import Header from '../components/header.jsx';
 import Footer from '../components/footer.jsx';
 
 function LandingPage() {
+  const { hash } = useLocation();
+  const navigate = useNavigate();
+
+  const rolarParaSecao = (id) => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
+  useEffect(() => {
+    if (!hash) return;
+    const targetId = hash.replace('#', '');
+    const el = document.getElementById(targetId);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, [hash]);
+
   return (
     <div className={styles.LandingPageContainer} style={{ position: 'relative', width: '100%', minHeight: '100vh' }}>
       <div className={styles.headerWrapper}>
@@ -29,18 +50,30 @@ function LandingPage() {
         <div className={styles.topContent}>
           
           <h1 className={styles.title}>
-            Acabe com o Desperdício em<br />
-            Treinamentos Corporativos em<br />
-            Tecnologia
+            Transforme Vídeos e Documentos em<br />
+            Cursos Corporativos Completos<br />
+            com Inteligência Artificial
           </h1>
           
           <p className={styles.subtitle}>
-            A plataforma B2B impulsionada por IA que transforma cursos obsoletos em jornadas hiper-personalizadas. Converta qualquer conteúdo em PDF, slides, gamificação ou videoaulas — adaptando-se a como cada colaborador aprende melhor.
+            A plataforma LMS B2B que converte automaticamente aulas longas, palestras e materiais internos em módulos recortados em vídeo, apresentações 16:9, resumos em PDF, documentação, áudio narrado, Tutor IA e quizzes — para todas as áreas da sua empresa.
           </p>
           
           <div className={styles.buttonGroup}>
-            <button className={styles.btnPrimary}>Agendar Demonstração</button>
-            <button className={styles.btnSecondary}>Conhecer a Plataforma</button>
+            <button
+              type="button"
+              className={styles.btnPrimary}
+              onClick={() => navigate('/CadastroEmpresa')}
+            >
+              Começar Agora
+            </button>
+            <button
+              type="button"
+              className={styles.btnSecondary}
+              onClick={() => rolarParaSecao('como-funciona')}
+            >
+              Conhecer a Plataforma
+            </button>
           </div>
         </div>
 
@@ -102,14 +135,14 @@ function LandingPage() {
         </div>
       </section>
       {/* SEÇÃO: COMO A REMIXE TRANSFORMA */}
-      <section className={styles.transformSection}>
+      <section id="como-funciona" className={styles.transformSection}>
         <div className={styles.transformHeader}>
           <h2 className={styles.transformTitle}>
             Como a REMIXE Transforma a Educação<br />Corporativa
           </h2>
           <p className={styles.transformSubtitle}>
-            Uma infraestrutura adaptativa de ponta a ponta que converte e molda o aprendizado no formato<br />
-            exato e no ritmo ideal de cada desenvolvedor.
+            Uma esteira multimodal de ponta a ponta que estrutura treinamentos para TI, RH, Comercial, Financeiro e Operações<br />
+            no formato ideal de estudo de cada colaborador.
           </p>
         </div>
 
@@ -119,9 +152,9 @@ function LandingPage() {
             <div className={styles.iconBlue}>
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
             </div>
-            <h4 className={styles.transformCardTitle}>1. Diagnóstico Inteligente & Mapeamento Cognitivo</h4>
+            <h4 className={styles.transformCardTitle}>1. Transcrição &amp; Divisão Automática em Módulos</h4>
             <p className={styles.transformCardText}>
-              A IA avalia o nível técnico inicial do time e identifica com precisão se o colaborador retém melhor através de texto conciso, áudio, desafios práticos de código ou sínteses visuais.
+              Envie um vídeo, PDF, apresentação ou link do YouTube. A IA transcreve a fala, identifica viradas de assunto, filtra pausas e recorta o conteúdo em aulas objetivas e organizadas.
             </p>
           </div>
 
@@ -130,9 +163,9 @@ function LandingPage() {
             <div className={styles.iconGreen}>
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
             </div>
-            <h4 className={styles.transformCardTitle}>2. Conversão Multimodal em Tempo Real</h4>
+            <h4 className={styles.transformCardTitle}>2. Geração Multimodal para Cada Aula</h4>
             <p className={styles.transformCardText}>
-              Converta instantaneamente videoaulas longas em PDFs, resumos de slides dinâmicos ou gamificações orientadas a problemas reais.
+              Para cada módulo, o motor gera automaticamente o corte de vídeo, apresentação de slides 16:9 em PDF, apostila resumo em PDF, documentação de consulta e resumo narrado em áudio MP3.
             </p>
           </div>
 
@@ -141,9 +174,9 @@ function LandingPage() {
             <div className={styles.iconBlue}>
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline><polyline points="16 7 22 7 22 13"></polyline></svg>
             </div>
-            <h4 className={styles.transformCardTitle}>3. Trilhas Adaptativas Hiper-Personalizadas</h4>
+            <h4 className={styles.transformCardTitle}>3. Tutor IA Integrado &amp; Quizzes de Fixação</h4>
             <p className={styles.transformCardText}>
-              A densidade do conteúdo e os projetos propostos se ajustam dinamicamente conforme a velocidade de entrega, tempo disponível da semana e proficiência em cada tecnologia.
+              O colaborador tira dúvidas em tempo real com o Tutor IA contextualizado na transcrição da aula e valida o aprendizado com questões dinâmicas e bloqueio pedagógico para revisão.
             </p>
           </div>
 
@@ -152,88 +185,15 @@ function LandingPage() {
             <div className={styles.iconGreen}>
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><polyline points="9 12 11 14 15 10"></polyline></svg>
             </div>
-            <h4 className={styles.transformCardTitle}>4. Prevenção Ativa de Evasão</h4>
+            <h4 className={styles.transformCardTitle}>4. Gestão por Setor &amp; Certificação com QR Code</h4>
             <p className={styles.transformCardText}>
-              Algoritmos preditivos identificam sinais sutis de estagnação e disparam microlearning pontual no Slack/Teams ou reconfiguram o módulo antes que o colaborador desista.
+              Direcione cursos por departamento, acompanhe quem está assistindo cada aula em tempo real e emita certificados corporativos em PDF com código e QR Code de validação pública.
             </p>
-          </div>
-        </div>
-
-        <div className={styles.mockupContainer}>
-          {/* Barra superior (Estilo janela do macOS) */}
-          <div className={styles.mockupHeader}>
-            <div className={styles.mockupDots}>
-              <span className={styles.dotRed}></span>
-              <span className={styles.dotYellow}></span>
-              <span className={styles.dotGreen}></span>
-              <span className={styles.mockupUrl}>remixe-engine://sandbox-v2</span>
-            </div>
-            <div className={styles.mockupTabs}>
-              <span className={styles.tab}>PDF Executivo</span>
-              <span className={styles.tab}>Slides</span>
-              <span className={`${styles.tab} ${styles.tabActive}`}>Gamificação</span>
-              <span className={styles.tab}>Videoaula</span>
-            </div>
-          </div>
-
-          {/* Corpo do Mockup (Dividido em duas colunas) */}
-          <div className={styles.mockupBody}>
-            
-            {/* Lado Esquerdo: Editor de Código */}
-            <div className={styles.mockupCode}>
-              <pre>
-                <code>
-                  <span className={styles.codeComment}>// REMIXE Dynamic Learning Route Orchestration</span><br/><br/>
-                  <span className={styles.codeKeyword}>import</span> {'{ AdaptEngine, StudentProfile }'} <span className={styles.codeKeyword}>from</span> <span className={styles.codeString}>'@remixe/ai-core'</span>;<br/><br/>
-                  <span className={styles.codeKeyword}>const</span> learner = <span className={styles.codeKeyword}>await</span> StudentProfile.get(<span className={styles.codeString}>'dev-ana-silva'</span>);<br/>
-                  <span className={styles.codeKeyword}>const</span> learningMode = learner.detectedModality; <span className={styles.codeComment}>// Output: 'hands-on-gamified'</span><br/><br/>
-                  <span className={styles.codeKeyword}>export default async function</span> <span className={styles.codeFunction}>buildSession</span>() {'{'}<br/>
-                  {'  '}<span className={styles.codeKeyword}>return</span> AdaptEngine.synthesize({'{'}<br/>
-                  {'    '}contentSource: <span className={styles.codeString}>'k8s-microservices-deepdive'</span>,<br/>
-                  {'    '}outputMode: learningMode,<br/>
-                  {'    '}frictionPills: <span className={styles.codeString}>'active-challenge'</span>,<br/>
-                  {'    '}targetTimeMinutes: <span className={styles.codeNumber}>18</span><br/>
-                  {'  }'});<br/>
-                  {'}'}
-                </code>
-              </pre>
-            </div>
-
-            {/* Lado Direito: Dashboard de Status */}
-            <div className={styles.mockupPanel}>
-              <div className={styles.panelHeader}>
-                <span className={styles.panelStatusTitle}>STATUS DA SESSÃO</span>
-                <span className={styles.panelStatusAdherence}>Adaptando: +94% aderência</span>
-              </div>
-              
-              <h4 className={styles.panelTitle}>Desafio: Cluster Resilience Test</h4>
-              <p className={styles.panelDesc}>
-                O módulo teórico de 55 minutos foi condensado em um desafio interativo de 3 etapas com correção automatizada em tempo real.
-              </p>
-              
-              {/* Barra de Progresso */}
-              <div className={styles.progressContainer}>
-                <div className={styles.progressBarWrapper}>
-                  <div className={styles.progressBar}></div>
-                </div>
-                <div className={styles.progressLabels}>
-                  <span>Engajamento Previsto: 98%</span>
-                  <span className={styles.labelGreen}>Risco de Evasão: Quase Nulo</span>
-                </div>
-              </div>
-
-              {/* Rodapé do painel */}
-              <div className={styles.panelFooter}>
-                <span><span className={styles.dotGreenSmall}></span> IA Recompondo próximas 3 lições</span>
-                <span className={styles.version}>v4.1.2</span>
-              </div>
-            </div>
-
           </div>
         </div>
       </section>
       {/* SEÇÃO: RESULTADOS COMPROVADOS */}
-      <section className={styles.resultsSection}>
+      <section id="resultados" className={styles.resultsSection}>
         <div className={styles.resultsHeader}>
           <h2 className={styles.resultsTitle}>
             O Retorno Real da Hiper-Personalização
@@ -277,13 +237,13 @@ function LandingPage() {
             <h3 className={styles.metricValueBlue}>-45%</h3>
             <h4 className={styles.metricTitle}>Tempo de Onboarding</h4>
             <p className={styles.metricText}>
-              Aceleração no tempo até o primeiro pull request de novos desenvolvedores contratados.
+              Aceleração na rampagem de novos colaboradores em todas as áreas de negócio e tecnologia.
             </p>
           </div>
         </div>
       </section>
       {/* SECÇÃO: PLANOS CORPORATIVOS */}
-      <section className={styles.plansSection}>
+      <section id="planos" className={styles.plansSection}>
         <div className={styles.plansHeader}>
           <h2 className={styles.plansTitle}>
             Planos Escaláveis para Cada Estágio da Sua<br />Empresa
@@ -306,7 +266,13 @@ function LandingPage() {
               <li><span className={styles.checkGreen}>✓</span> Relatórios semanais de conclusão</li>
               <li><span className={styles.checkGreen}>✓</span> Suporte via chat corporativo</li>
             </ul>
-            <button className={styles.btnPlanOutline}>Começar Teste Gratuito</button>
+            <button
+              type="button"
+              className={styles.btnPlanOutline}
+              onClick={() => navigate('/CadastroEmpresa?plano=STARTER')}
+            >
+              Começar Teste Gratuito
+            </button>
           </div>
 
           {/* Plano 2: Corporate (Destaque) */}
@@ -322,7 +288,13 @@ function LandingPage() {
               <li><span className={styles.checkGreen}>✓</span> Hospedagem de cursos internos proprietários</li>
               <li><span className={styles.checkGreen}>✓</span> Relatórios avançados para lideranças e RH</li>
             </ul>
-            <button className={styles.btnPlanSolid}>Solicitar Demonstração VIP</button>
+            <button
+              type="button"
+              className={styles.btnPlanSolid}
+              onClick={() => navigate('/CadastroEmpresa?plano=CORPORATE')}
+            >
+              Solicitar Demonstração VIP
+            </button>
           </div>
 
           {/* Plano 3: Enterprise */}
@@ -337,7 +309,13 @@ function LandingPage() {
               <li><span className={styles.checkBlue}>✓</span> IA calibrada com diretrizes internas</li>
               <li><span className={styles.checkBlue}>✓</span> Gerente de sucesso (CSM) & SLA 99.9%</li>
             </ul>
-            <button className={styles.btnPlanOutline}>Falar com Especialista Enterprise</button>
+            <button
+              type="button"
+              className={styles.btnPlanOutline}
+              onClick={() => navigate('/CadastroEmpresa?plano=ENTERPRISE')}
+            >
+              Falar com Especialista Enterprise
+            </button>
           </div>
 
         </div>

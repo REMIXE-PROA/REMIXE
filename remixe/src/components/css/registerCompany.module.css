@@ -1,14 +1,14 @@
 .registerCompanyPage {
-    background-color: #f9fafb;
-    color: #111827;
+    background-color: var(--rx-bg-subtle);
+    color: var(--rx-text-primary);
     display: flex;
     flex-direction: column;
     min-height: 100vh;
 }
 .secaoProgresso {
-    background-color: #ffffff;
+    background-color: var(--rx-bg-surface);
     padding: 24px 32px;
-    border-bottom: 1px solid #e5e7eb;
+    border-bottom: 1px solid var(--rx-border-subtle);
 }
 
 .avisosProgresso {
@@ -20,7 +20,7 @@
 
 
 .textoSeguranca {
-    color: #6b7280;
+    color: var(--rx-text-soft);
     display: flex;
     align-items: center;
     gap: 6px;
@@ -37,15 +37,15 @@
     display: flex;
     align-items: center;
     padding: 16px;
-    border: 1px solid #e5e7eb;
+    border: 1px solid var(--rx-border-subtle);
     border-radius: 8px;
-    background-color: #f9fafb;
+    background-color: var(--rx-bg-subtle);
     gap: 16px;
 }
 
 .etapaAtiva {
-    border-color: #10b981;
-    background-color: #ffffff;
+    border-color: var(--rx-primary-bright);
+    background-color: var(--rx-bg-surface);
     box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
 }
 
@@ -53,8 +53,8 @@
     width: 32px;
     height: 32px;
     border-radius: 50%;
-    background-color: #e5e7eb;
-    color: #6b7280;
+    background-color: var(--rx-bg-muted);
+    color: var(--rx-text-soft);
     display: flex;
     justify-content: center;
     align-items: center;
@@ -63,7 +63,7 @@
 }
 
 .etapaAtiva .circuloEtapa {
-    background-color: #10b981;
+    background-color: var(--rx-primary);
     color: #ffffff;
 }
 
@@ -74,20 +74,20 @@
 
 .numeroEtapa {
     font-size: 13px;
-    color: #6b7280;
+    color: var(--rx-text-soft);
     font-weight: 700;
     text-transform: uppercase;
     margin-bottom: 2px;
 }
 
 .etapaAtiva .numeroEtapa {
-    color: #10b981;
+    color: var(--rx-accent-text);
 }
 
 .nomeEtapa {
     font-size: 16px;
     font-weight: 600;
-    color: #111827;
+    color: var(--rx-text-primary);
 }
 
 .principal {
@@ -109,26 +109,26 @@
     font-weight: 750;
     line-height: 1.2;
     margin-bottom: 16px;
-    color: #111827;
+    color: var(--rx-text-primary);
 }
 
 .destaqueTitulo {
-    background: linear-gradient(to right, #059669, #2563EB);
+    background: linear-gradient(to right, #1E3A8A, #8B5CF6);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
 
 }
 
 .subtituloDestaque {
-    color: #32363d;
+    color: var(--rx-text-secondary);
     font-size: 20px;
     line-height: 1.5;
     margin-bottom: 40px;
 }
 
 .cartaoInfo {
-    background-color: #ffffff;
-    border: 1px solid #e5e7eb;
+    background-color: var(--rx-bg-surface);
+    border: 1px solid var(--rx-border-subtle);
     border-radius: 12px;
     padding: 24px;
     margin-bottom: 16px;
@@ -150,8 +150,8 @@
 }
 
 .etiquetaRetencao {
-    background-color: #d1fae5;
-    color: #047857;
+    background-color: var(--rx-green-soft-strong);
+    color: var(--rx-green-text);
     padding: 4px 10px;
     border-radius: 999px;
     font-size: 14px;
@@ -172,16 +172,16 @@
 .valorNumero {
     font-size: 28px;
     font-weight: 800;
-    color: #111827;
+    color: var(--rx-text-primary);
     margin-bottom: 4px;
 }
 
-.valorNumero.verde { color: #10b981; }
-.valorNumero.azul { color: #3b82f6; }
+.valorNumero.verde { color: var(--rx-accent); }
+.valorNumero.azul { color: var(--rx-primary-bright); }
 
 .legendaNumero {
     font-size: 15px;
-    color: #6b7280;
+    color: var(--rx-text-soft);
 }
 
 .linhaRecurso {
@@ -201,42 +201,42 @@
     flex-shrink: 0;
 }
 
-.iconeRecurso.verdeClaro { background-color: #d1fae5; color: #10b981; }
-.iconeRecurso.azulClaro { background-color: #dbeafe; color: #3b82f6; }
-.iconeRecurso.cinzaClaro { background-color: #f3f4f6; color: #4b5563; }
+.iconeRecurso.verdeClaro { background-color: var(--rx-accent-soft-strong); color: var(--rx-accent-text); }
+.iconeRecurso.azulClaro { background-color: var(--rx-primary-soft-strong); color: var(--rx-primary-text); }
+.iconeRecurso.cinzaClaro { background-color: var(--rx-bg-muted); color: var(--rx-text-muted); }
 
 .textoRecurso h3 {
     font-size: 20px;
     font-weight: 700;
-    color: #111827;
+    color: var(--rx-text-primary);
     margin-bottom: 4px;
 }
 
 .textoRecurso p {
     font-size: 17px;
-    color: #6b7280;
+    color: var(--rx-text-soft);
     line-height: 1.5;
 }
 
 .conteudoDireito {
     flex: 1.1;
-    background-color: #ffffff;
+    background-color: var(--rx-bg-surface);
     border-radius: 16px;
     padding: 40px;
     box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
-    border: 1px solid #e5e7eb;
+    border: 1px solid var(--rx-border-subtle);
 }
 
 .tituloFormulario {
     font-size: 32px;
     font-weight: 800;
     margin-bottom: 12px;
-    color: #111827;
+    color: var(--rx-text-primary);
 }
 
 .descricaoFormulario {
     font-size: 18px;
-    color: #6b7280;
+    color: var(--rx-text-soft);
     margin-bottom: 32px;
     line-height: 1.5;
 }
@@ -248,7 +248,7 @@
 .tituloGrupo {
     font-size: 18px;
     font-weight: 700;
-    color: #374151;
+    color: var(--rx-text-secondary);
     text-transform: uppercase;
     margin-bottom: 16px;
     display: flex;
@@ -257,7 +257,7 @@
 }
 
 .iconeGrupo {
-    color: #10b981;
+    color: var(--rx-accent-text);
     font-size: 20px;
 }
 
@@ -276,28 +276,28 @@
 .caixaInput label {
     font-size: 14px;
     font-weight: 700;
-    color: #374151;
+    color: var(--rx-text-secondary);
     margin-bottom: 8px;
     text-transform: uppercase;
 }
 
 .asterisco {
-    color: #10b981;
+    color: var(--rx-accent-text);
 }
 
 .envolveInput {
     display: flex;
     align-items: center;
-    border: 1px solid #e5e7eb;
+    border: 1px solid var(--rx-border-subtle);
     border-radius: 8px;
-    background-color: #f9fafb;
+    background-color: var(--rx-bg-subtle);
     padding: 0 12px;
     height: 44px;
 }
 
 .envolveInput:focus-within {
-    border-color: #10b981;
-    background-color: #ffffff;
+    border-color: var(--rx-primary-bright);
+    background-color: var(--rx-bg-surface);
 }
 
 .iconeInput {
@@ -312,7 +312,7 @@
     background: transparent;
     outline: none;
     font-size: 13px;
-    color: #111827;
+    color: var(--rx-text-primary);
     width: 100%;
     height: 100%;
 }
@@ -329,8 +329,8 @@
 }
 
 .caixaForcaSenha {
-    background-color: #f9fafb;
-    border: 1px solid #e5e7eb;
+    background-color: var(--rx-bg-subtle);
+    border: 1px solid var(--rx-border-subtle);
     border-radius: 8px;
     padding: 16px;
     margin-top: -4px;
@@ -344,7 +344,7 @@
 }
 
 .textoForca {
-    color: #6b7280;
+    color: var(--rx-text-soft);
 }
 
 .statusForca {
@@ -363,13 +363,13 @@
     align-items: center;
     gap: 6px;
     font-size: 14px;
-    color: #6b7280;
+    color: var(--rx-text-soft);
 }
 
 .marcadorRequisito {
     width: 12px;
     height: 12px;
-    border: 1px solid #d1d5db;
+    border: 1px solid var(--rx-border-strong);
     border-radius: 50%;
 }
 
@@ -391,18 +391,18 @@
     margin-top: 2px;
     width: 16px;
     height: 16px;
-    accent-color: #10b981;
+    accent-color: var(--rx-accent);
     cursor: pointer;
 }
 
 .textoAceite {
     font-size: 14px;
-    color: #4b5563;
+    color: var(--rx-text-muted);
     line-height: 1.5;
 }
 
 .linkVerde {
-    color: #10b981;
+    color: var(--rx-accent-text);
     font-weight: 600;
     text-decoration: underline;
     text-decoration-color: transparent;
@@ -410,12 +410,12 @@
 }
 
 .linkVerde:hover {
-    text-decoration-color: #10b981;
+    text-decoration-color: var(--rx-accent);
 }
 
 .botaoSubmeter {
     width: 100%;
-    background-color: #10b981;
+    background-color: var(--rx-primary);
     color: #ffffff;
     border: none;
     border-radius: 8px;
@@ -432,13 +432,13 @@
 }
 
 .botaoSubmeter:hover {
-    background-color: #059669;
+    background-color: var(--rx-primary-hover);
 }
 
 .areaLogin {
     text-align: center;
     font-size: 16px;
-    color: #6b7280;
+    color: var(--rx-text-soft);
 }
 
 .footer {
@@ -447,10 +447,10 @@
     justify-content: space-between;
     align-items: center;
     padding: 24px 32px;
-    border-top: 1px solid #e5e7eb;
-    background-color: #ffffff;
+    border-top: 1px solid var(--rx-border-subtle);
+    background-color: var(--rx-bg-surface);
     font-size: 14px;
-    color: #6b7280;
+    color: var(--rx-text-soft);
 }
 
 .rodapeEsquerdo {
@@ -461,7 +461,7 @@
 
 .marcaRodape {
     font-weight: 700;
-    color: #111827;
+    color: var(--rx-text-primary);
     display: flex;
     align-items: center;
     gap: 6px;
@@ -479,7 +479,7 @@
 }
 
 .linkRodape {
-    color: #6b7280;
+    color: var(--rx-text-soft);
     text-decoration: none;
 }
 
@@ -492,7 +492,7 @@
 .pontoVerde {
     width: 8px;
     height: 8px;
-    background-color: #10b981;
+    background-color: var(--rx-primary);
     border-radius: 50%;
 }
 .botaoOlho {
@@ -507,7 +507,7 @@
 .etiquetaPequenaVerde {
     display: inline-block;
     margin-bottom: 12px;
-    color: #10b981;
+    color: var(--rx-accent-text);
     font-size: 13px;
     font-weight: 700;
     text-transform: uppercase;
