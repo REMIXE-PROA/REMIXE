@@ -1,8 +1,8 @@
 {
-  "name": "teste_node",
+  "name": "remixe-materiais-engine",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Motor multimodal de geração de PDFs, Slides, Áudio e Quiz da REMIXE",
+  "main": "gerar_materiais.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1"
   },

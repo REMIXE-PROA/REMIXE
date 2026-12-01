@@ -1,0 +1,1156 @@
+{
+  "_type": "export",
+  "__export_format": 4,
+  "__export_source": "remixe.generator",
+  "resources": [
+    {
+      "_id": "wrk_remixe_completo",
+      "_type": "workspace",
+      "name": "REMIXE API Completa",
+      "description": "Todos os endpoints REMIXE"
+    },
+    {
+      "_id": "env_remixe_completo",
+      "_type": "environment",
+      "parentId": "wrk_remixe_completo",
+      "name": "Base Environment",
+      "data": {
+        "baseUrl": "http://localhost:8080",
+        "token": ""
+      }
+    },
+    {
+      "_id": "fld_remixe_1",
+      "_type": "request_group",
+      "parentId": "wrk_remixe_completo",
+      "name": "1. Autenticacao & Usuarios"
+    },
+    {
+      "_id": "req_remixe_1_1",
+      "_type": "request",
+      "parentId": "fld_remixe_1",
+      "name": "Login",
+      "method": "POST",
+      "url": "{{ _.baseUrl }}/usuarios/login",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"email\": \"mariana.tavares.9933@cupertinolearn.com.br\",\n  \"senha\": \"senhaSegura123\"\n}"
+      }
+    },
+    {
+      "_id": "req_remixe_1_2",
+      "_type": "request",
+      "parentId": "fld_remixe_1",
+      "name": "Solicitar Verificacao de E-mail (OTP)",
+      "method": "POST",
+      "url": "{{ _.baseUrl }}/usuarios/verificacao-email/solicitar",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"email\": \"novo.colaborador@empresa.com.br\"\n}"
+      }
+    },
+    {
+      "_id": "req_remixe_1_3",
+      "_type": "request",
+      "parentId": "fld_remixe_1",
+      "name": "Validar Verificacao de E-mail (OTP)",
+      "method": "POST",
+      "url": "{{ _.baseUrl }}/usuarios/verificacao-email/validar",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"email\": \"novo.colaborador@empresa.com.br\",\n  \"codigo\": \"123456\"\n}"
+      }
+    },
+    {
+      "_id": "req_remixe_1_4",
+      "_type": "request",
+      "parentId": "fld_remixe_1",
+      "name": "Autocadastro de Funcionario",
+      "method": "POST",
+      "url": "{{ _.baseUrl }}/usuarios/autocadastro",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"nome\": \"Novo Colaborador\",\n  \"email\": \"novo.colaborador@empresa.com.br\",\n  \"cpf\": \"\",\n  \"telefone\": \"(11) 98888-7777\",\n  \"cargo\": \"Analista\",\n  \"matricula\": \"RX-9001\",\n  \"departamento\": \"TI\",\n  \"empresaId\": 1,\n  \"senha\": \"Senha@123\"\n}"
+      }
+    },
+    {
+      "_id": "req_remixe_1_5",
+      "_type": "request",
+      "parentId": "fld_remixe_1",
+      "name": "Solicitar Recuperacao de Senha",
+      "method": "POST",
+      "url": "{{ _.baseUrl }}/usuarios/recuperar-senha/solicitar",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"email\": \"lucas.almeida@cupertinolearn.com.br\"\n}"
+      }
+    },
+    {
+      "_id": "req_remixe_1_6",
+      "_type": "request",
+      "parentId": "fld_remixe_1",
+      "name": "Validar Codigo de Recuperacao",
+      "method": "POST",
+      "url": "{{ _.baseUrl }}/usuarios/recuperar-senha/validar",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"email\": \"lucas.almeida@cupertinolearn.com.br\",\n  \"codigo\": \"123456\"\n}"
+      }
+    },
+    {
+      "_id": "req_remixe_1_7",
+      "_type": "request",
+      "parentId": "fld_remixe_1",
+      "name": "Redefinir Senha com Codigo",
+      "method": "POST",
+      "url": "{{ _.baseUrl }}/usuarios/recuperar-senha/redefinir",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"email\": \"lucas.almeida@cupertinolearn.com.br\",\n  \"codigo\": \"123456\",\n  \"novaSenha\": \"NovaSenha@123\"\n}"
+      }
+    },
+    {
+      "_id": "req_remixe_1_8",
+      "_type": "request",
+      "parentId": "fld_remixe_1",
+      "name": "Listar Todos os Usuarios",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/usuarios",
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      }
+    },
+    {
+      "_id": "req_remixe_1_9",
+      "_type": "request",
+      "parentId": "fld_remixe_1",
+      "name": "Listar Usuarios por Empresa",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/usuarios/empresa/1",
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      }
+    },
+    {
+      "_id": "req_remixe_1_10",
+      "_type": "request",
+      "parentId": "fld_remixe_1",
+      "name": "Criar Usuario Direto",
+      "method": "POST",
+      "url": "{{ _.baseUrl }}/usuarios",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"nome\": \"Usuario Teste\",\n  \"email\": \"teste@cupertinolearn.com.br\",\n  \"senha\": \"Senha@123\",\n  \"departamento\": \"TI\",\n  \"nivelAcesso\": \"ALUNO\",\n  \"empresa\": {\n    \"id\": 1\n  }\n}"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      }
+    },
+    {
+      "_id": "req_remixe_1_11",
+      "_type": "request",
+      "parentId": "fld_remixe_1",
+      "name": "Aprovar Funcionario (Super Admin)",
+      "method": "PATCH",
+      "url": "{{ _.baseUrl }}/usuarios/1/aprovar",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"departamento\": \"TI\",\n  \"nivelAcesso\": \"ALUNO\",\n  \"cargo\": \"Analista\",\n  \"matricula\": \"RX-100\"\n}"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      }
+    },
+    {
+      "_id": "req_remixe_1_12",
+      "_type": "request",
+      "parentId": "fld_remixe_1",
+      "name": "Inativar Funcionario (Super Admin)",
+      "method": "PATCH",
+      "url": "{{ _.baseUrl }}/usuarios/1/inativar",
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      }
+    },
+    {
+      "_id": "req_remixe_1_13",
+      "_type": "request",
+      "parentId": "fld_remixe_1",
+      "name": "Excluir ou Recusar Funcionario (Super Admin)",
+      "method": "DELETE",
+      "url": "{{ _.baseUrl }}/usuarios/999",
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      }
+    },
+    {
+      "_id": "req_remixe_1_14",
+      "_type": "request",
+      "parentId": "fld_remixe_1",
+      "name": "Atualizar Perfil e Foto",
+      "method": "PUT",
+      "url": "{{ _.baseUrl }}/usuarios/1/perfil",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"nome\": \"Nome Atualizado\",\n  \"email\": \"lucas.almeida@cupertinolearn.com.br\",\n  \"telefone\": \"(11) 99999-0000\",\n  \"fotoPerfil\": \"\"\n}"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      }
+    },
+    {
+      "_id": "req_remixe_1_15",
+      "_type": "request",
+      "parentId": "fld_remixe_1",
+      "name": "Alterar Senha Logado",
+      "method": "PATCH",
+      "url": "{{ _.baseUrl }}/usuarios/1/senha",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"senhaAtual\": \"senhaSegura123\",\n  \"novaSenha\": \"NovaSenha@123\"\n}"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      }
+    },
+    {
+      "_id": "req_remixe_1_16",
+      "_type": "request",
+      "parentId": "fld_remixe_1",
+      "name": "Obter Dados do Aluno (Favoritos/Notas/XP)",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/usuarios/1/dados-aluno",
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      }
+    },
+    {
+      "_id": "req_remixe_1_17",
+      "_type": "request",
+      "parentId": "fld_remixe_1",
+      "name": "Salvar Dados do Aluno (Favoritos/Notas/XP)",
+      "method": "PUT",
+      "url": "{{ _.baseUrl }}/usuarios/1/dados-aluno",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"favoritas\": [],\n  \"notas\": {},\n  \"gamificacao\": {\n    \"xp\": 100\n  }\n}"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      }
+    },
+    {
+      "_id": "fld_remixe_2",
+      "_type": "request_group",
+      "parentId": "wrk_remixe_completo",
+      "name": "2. Empresas"
+    },
+    {
+      "_id": "req_remixe_2_1",
+      "_type": "request",
+      "parentId": "fld_remixe_2",
+      "name": "Listar Empresas",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/empresas",
+      "headers": []
+    },
+    {
+      "_id": "req_remixe_2_2",
+      "_type": "request",
+      "parentId": "fld_remixe_2",
+      "name": "Cadastrar Empresa + Super Admin",
+      "method": "POST",
+      "url": "{{ _.baseUrl }}/empresas",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"razaoSocial\": \"Empresa Exemplo S.A.\",\n  \"nomeFantasia\": \"Empresa Exemplo\",\n  \"cnpj\": \"45123890000177\",\n  \"nomeResponsavel\": \"Carlos Silva\",\n  \"cargo\": \"Diretor\",\n  \"email\": \"carlos@empresaexemplo.com.br\",\n  \"telefone\": \"(11) 98765-4321\",\n  \"tamanho\": \"101 a 500 colaboradores\",\n  \"setor\": \"Tecnologia\",\n  \"plano\": \"CORPORATE\",\n  \"departamento\": \"ADMINISTRATIVO\",\n  \"senha\": \"Senha@123\"\n}"
+      }
+    },
+    {
+      "_id": "fld_remixe_3",
+      "_type": "request_group",
+      "parentId": "wrk_remixe_completo",
+      "name": "3. Cursos & Motor de IA"
+    },
+    {
+      "_id": "req_remixe_3_1",
+      "_type": "request",
+      "parentId": "fld_remixe_3",
+      "name": "Listar Todos os Cursos",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/cursos",
+      "headers": []
+    },
+    {
+      "_id": "req_remixe_3_2",
+      "_type": "request",
+      "parentId": "fld_remixe_3",
+      "name": "Listar Cursos por Empresa",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/cursos/empresa/1?apenasAtivos=true",
+      "headers": []
+    },
+    {
+      "_id": "req_remixe_3_3",
+      "_type": "request",
+      "parentId": "fld_remixe_3",
+      "name": "Buscar Curso por ID",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/cursos/1",
+      "headers": []
+    },
+    {
+      "_id": "req_remixe_3_4",
+      "_type": "request",
+      "parentId": "fld_remixe_3",
+      "name": "Criar Curso Manual",
+      "method": "POST",
+      "url": "{{ _.baseUrl }}/cursos",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"titulo\": \"Curso Teste\",\n  \"subDescricao\": \"Subtitulo\",\n  \"descricao\": \"Descricao completa\",\n  \"cargaHoraria\": 2,\n  \"ativo\": true,\n  \"autorId\": 1,\n  \"visibilidade\": [\n    \"TI\"\n  ]\n}"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      }
+    },
+    {
+      "_id": "req_remixe_3_5",
+      "_type": "request",
+      "parentId": "fld_remixe_3",
+      "name": "Atualizar Curso",
+      "method": "PUT",
+      "url": "{{ _.baseUrl }}/cursos/1",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"titulo\": \"Curso Atualizado\",\n  \"subDescricao\": \"Subtitulo\",\n  \"descricao\": \"Descricao\",\n  \"cargaHoraria\": 2,\n  \"ativo\": true,\n  \"visibilidade\": [\n    \"TI\"\n  ]\n}"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      }
+    },
+    {
+      "_id": "req_remixe_3_6",
+      "_type": "request",
+      "parentId": "fld_remixe_3",
+      "name": "Excluir Curso",
+      "method": "DELETE",
+      "url": "{{ _.baseUrl }}/cursos/999",
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      }
+    },
+    {
+      "_id": "req_remixe_3_7",
+      "_type": "request",
+      "parentId": "fld_remixe_3",
+      "name": "Adicionar Recurso/Aula ao Curso",
+      "method": "POST",
+      "url": "{{ _.baseUrl }}/cursos/1/recursos",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"titulo\": \"Nova Aula\",\n  \"tipo\": \"VIDEO\",\n  \"urlArquivo\": \"https://exemplo.com/video.mp4\",\n  \"ordem\": 1\n}"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      }
+    },
+    {
+      "_id": "req_remixe_3_8",
+      "_type": "request",
+      "parentId": "fld_remixe_3",
+      "name": "Listar Recursos/Aulas do Curso",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/cursos/1/recursos",
+      "headers": []
+    },
+    {
+      "_id": "req_remixe_3_9",
+      "_type": "request",
+      "parentId": "fld_remixe_3",
+      "name": "Atualizar Recurso/Aula",
+      "method": "PUT",
+      "url": "{{ _.baseUrl }}/cursos/1/recursos/1",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"titulo\": \"Aula Editada\",\n  \"tipo\": \"VIDEO\",\n  \"ordem\": 1\n}"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      }
+    },
+    {
+      "_id": "req_remixe_3_10",
+      "_type": "request",
+      "parentId": "fld_remixe_3",
+      "name": "Excluir Recurso/Aula",
+      "method": "DELETE",
+      "url": "{{ _.baseUrl }}/cursos/1/recursos/999",
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      }
+    },
+    {
+      "_id": "req_remixe_3_11",
+      "_type": "request",
+      "parentId": "fld_remixe_3",
+      "name": "Publicar Curso por Video/YouTube (IA)",
+      "method": "POST",
+      "url": "{{ _.baseUrl }}/cursos/publicar-por-video",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"youtubeUrl\": \"https://www.youtube.com/watch?v=dQw4w9WgXcQ\",\n  \"autorId\": 1,\n  \"visibilidade\": [\n    \"TI\"\n  ],\n  \"numClips\": 3\n}"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      }
+    },
+    {
+      "_id": "req_remixe_3_12",
+      "_type": "request",
+      "parentId": "fld_remixe_3",
+      "name": "Consultar Progresso de Criacao IA",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/cursos/criacao-progresso/job-123",
+      "headers": []
+    },
+    {
+      "_id": "req_remixe_3_13",
+      "_type": "request",
+      "parentId": "fld_remixe_3",
+      "name": "Adicionar Aulas do YouTube em Curso Existente",
+      "method": "POST",
+      "url": "{{ _.baseUrl }}/cursos/1/recursos/youtube",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"youtubeUrl\": \"https://www.youtube.com/watch?v=dQw4w9WgXcQ\",\n  \"numClips\": 2\n}"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      }
+    },
+    {
+      "_id": "req_remixe_3_14",
+      "_type": "request",
+      "parentId": "fld_remixe_3",
+      "name": "Listar Opcoes de Capa do Curso",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/cursos/1/opcoes-capa",
+      "headers": []
+    },
+    {
+      "_id": "req_remixe_3_15",
+      "_type": "request",
+      "parentId": "fld_remixe_3",
+      "name": "Capturar Frame do Video como Capa",
+      "method": "POST",
+      "url": "{{ _.baseUrl }}/cursos/1/capturar-capa-frame?segundo=15",
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      }
+    },
+    {
+      "_id": "req_remixe_3_16",
+      "_type": "request",
+      "parentId": "fld_remixe_3",
+      "name": "Gerar Capa Editorial Tematica",
+      "method": "POST",
+      "url": "{{ _.baseUrl }}/cursos/1/gerar-capa-editorial",
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      }
+    },
+    {
+      "_id": "req_remixe_3_17",
+      "_type": "request",
+      "parentId": "fld_remixe_3",
+      "name": "Sincronizar Capas de Todos os Cursos",
+      "method": "POST",
+      "url": "{{ _.baseUrl }}/cursos/sincronizar-capas",
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      }
+    },
+    {
+      "_id": "req_remixe_3_18",
+      "_type": "request",
+      "parentId": "fld_remixe_3",
+      "name": "Sincronizar Materiais Shorts",
+      "method": "POST",
+      "url": "{{ _.baseUrl }}/cursos/sincronizar-materiais-shorts?cursoId=1",
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      }
+    },
+    {
+      "_id": "fld_remixe_4",
+      "_type": "request_group",
+      "parentId": "wrk_remixe_completo",
+      "name": "4. Arquivos, Upload, Quiz & Tutor IA"
+    },
+    {
+      "_id": "req_remixe_4_1",
+      "_type": "request",
+      "parentId": "fld_remixe_4",
+      "name": "Download / Streaming de Arquivo",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/download?arquivo=capas/exemplo.jpg",
+      "headers": []
+    },
+    {
+      "_id": "req_remixe_4_2",
+      "_type": "request",
+      "parentId": "fld_remixe_4",
+      "name": "Upload de Video/PDF/PPTX (Binario)",
+      "method": "POST",
+      "url": "{{ _.baseUrl }}/upload",
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      }
+    },
+    {
+      "_id": "req_remixe_4_3",
+      "_type": "request",
+      "parentId": "fld_remixe_4",
+      "name": "Upload de Capa do Curso (Binario)",
+      "method": "POST",
+      "url": "{{ _.baseUrl }}/cursos/1/upload-capa",
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      }
+    },
+    {
+      "_id": "req_remixe_4_4",
+      "_type": "request",
+      "parentId": "fld_remixe_4",
+      "name": "Obter Questao de Quiz (GET)",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/quiz?cursoId=1&recursoId=1&numero=1",
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      }
+    },
+    {
+      "_id": "req_remixe_4_5",
+      "_type": "request",
+      "parentId": "fld_remixe_4",
+      "name": "Obter Questao de Quiz (POST)",
+      "method": "POST",
+      "url": "{{ _.baseUrl }}/quiz",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"cursoId\": 1,\n  \"recursoId\": 1,\n  \"numero\": 1,\n  \"evitar\": []\n}"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      }
+    },
+    {
+      "_id": "req_remixe_4_6",
+      "_type": "request",
+      "parentId": "fld_remixe_4",
+      "name": "Perguntar ao Tutor IA da Aula",
+      "method": "POST",
+      "url": "{{ _.baseUrl }}/tutor/perguntar",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"cursoId\": 1,\n  \"recursoId\": 1,\n  \"pergunta\": \"Resuma os pontos principais desta aula.\",\n  \"historico\": []\n}"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      }
+    },
+    {
+      "_id": "fld_remixe_5",
+      "_type": "request_group",
+      "parentId": "wrk_remixe_completo",
+      "name": "5. Matriculas & Progresso"
+    },
+    {
+      "_id": "req_remixe_5_1",
+      "_type": "request",
+      "parentId": "fld_remixe_5",
+      "name": "Listar Todas as Matriculas",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/matriculas",
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      }
+    },
+    {
+      "_id": "req_remixe_5_2",
+      "_type": "request",
+      "parentId": "fld_remixe_5",
+      "name": "Listar Matriculas por Empresa",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/matriculas/empresa/1",
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      }
+    },
+    {
+      "_id": "req_remixe_5_3",
+      "_type": "request",
+      "parentId": "fld_remixe_5",
+      "name": "Listar Matriculas do Aluno",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/matriculas/aluno/1",
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      }
+    },
+    {
+      "_id": "req_remixe_5_4",
+      "_type": "request",
+      "parentId": "fld_remixe_5",
+      "name": "Matricular Aluno no Curso",
+      "method": "POST",
+      "url": "{{ _.baseUrl }}/matriculas",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"alunoId\": 1,\n  \"cursoId\": 1\n}"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      }
+    },
+    {
+      "_id": "req_remixe_5_5",
+      "_type": "request",
+      "parentId": "fld_remixe_5",
+      "name": "Atualizar Progresso da Matricula",
+      "method": "PATCH",
+      "url": "{{ _.baseUrl }}/matriculas/1/progresso",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"progresso\": 50\n}"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      }
+    },
+    {
+      "_id": "req_remixe_5_6",
+      "_type": "request",
+      "parentId": "fld_remixe_5",
+      "name": "Concluir Recurso/Aula",
+      "method": "POST",
+      "url": "{{ _.baseUrl }}/matriculas/1/recursos/1/concluir",
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      }
+    },
+    {
+      "_id": "req_remixe_5_7",
+      "_type": "request",
+      "parentId": "fld_remixe_5",
+      "name": "Responder Quiz da Aula",
+      "method": "POST",
+      "url": "{{ _.baseUrl }}/matriculas/1/recursos/1/responder-quiz",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"acertou\": true\n}"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      }
+    },
+    {
+      "_id": "req_remixe_5_8",
+      "_type": "request",
+      "parentId": "fld_remixe_5",
+      "name": "Registrar Tentativa de Quiz",
+      "method": "POST",
+      "url": "{{ _.baseUrl }}/matriculas/1/quiz/tentativa",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"recursoId\": 1,\n  \"acertou\": true\n}"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      }
+    },
+    {
+      "_id": "req_remixe_5_9",
+      "_type": "request",
+      "parentId": "fld_remixe_5",
+      "name": "Desbloquear Quiz da Aula",
+      "method": "POST",
+      "url": "{{ _.baseUrl }}/matriculas/1/quiz/desbloquear",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"recursoId\": 1\n}"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      }
+    },
+    {
+      "_id": "req_remixe_5_10",
+      "_type": "request",
+      "parentId": "fld_remixe_5",
+      "name": "Salvar Tempo de Video Assistido",
+      "method": "PATCH",
+      "url": "{{ _.baseUrl }}/matriculas/1/aulas/1/tempo",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"segundos\": 45\n}"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      }
+    },
+    {
+      "_id": "req_remixe_5_11",
+      "_type": "request",
+      "parentId": "fld_remixe_5",
+      "name": "Trancar Matricula",
+      "method": "PATCH",
+      "url": "{{ _.baseUrl }}/matriculas/1/trancar",
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      }
+    },
+    {
+      "_id": "fld_remixe_6",
+      "_type": "request_group",
+      "parentId": "wrk_remixe_completo",
+      "name": "6. Certificados"
+    },
+    {
+      "_id": "req_remixe_6_1",
+      "_type": "request",
+      "parentId": "fld_remixe_6",
+      "name": "Validar Certificado Publico",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/certificados/validar/RX-2026-0001",
+      "headers": []
+    },
+    {
+      "_id": "req_remixe_6_2",
+      "_type": "request",
+      "parentId": "fld_remixe_6",
+      "name": "Emitir Certificado",
+      "method": "POST",
+      "url": "{{ _.baseUrl }}/certificados/emitir",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"matriculaId\": 1\n}"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      }
+    },
+    {
+      "_id": "req_remixe_6_3",
+      "_type": "request",
+      "parentId": "fld_remixe_6",
+      "name": "Buscar Certificado por Matricula",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/certificados/matricula/1",
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      }
+    },
+    {
+      "_id": "req_remixe_6_4",
+      "_type": "request",
+      "parentId": "fld_remixe_6",
+      "name": "Listar Certificados do Aluno",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/certificados/aluno/1",
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      }
+    },
+    {
+      "_id": "req_remixe_6_5",
+      "_type": "request",
+      "parentId": "fld_remixe_6",
+      "name": "Gerar QR Code do Certificado",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/certificados/RX-2026-0001/qrcode",
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      }
+    },
+    {
+      "_id": "req_remixe_6_6",
+      "_type": "request",
+      "parentId": "fld_remixe_6",
+      "name": "Baixar PDF do Certificado",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/certificados/RX-2026-0001/pdf",
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      }
+    },
+    {
+      "_id": "req_remixe_6_7",
+      "_type": "request",
+      "parentId": "fld_remixe_6",
+      "name": "Revogar Certificado",
+      "method": "PATCH",
+      "url": "{{ _.baseUrl }}/certificados/RX-2026-0001/revogar",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"motivo\": \"Revisao administrativa\"\n}"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      }
+    },
+    {
+      "_id": "req_remixe_6_8",
+      "_type": "request",
+      "parentId": "fld_remixe_6",
+      "name": "Reativar Certificado",
+      "method": "PATCH",
+      "url": "{{ _.baseUrl }}/certificados/RX-2026-0001/reativar",
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      }
+    },
+    {
+      "_id": "fld_remixe_7",
+      "_type": "request_group",
+      "parentId": "wrk_remixe_completo",
+      "name": "7. Feedbacks & Reportes"
+    },
+    {
+      "_id": "req_remixe_7_1",
+      "_type": "request",
+      "parentId": "fld_remixe_7",
+      "name": "Listar Feedbacks do Aluno no Curso",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/feedbacks/curso/1/aluno/1",
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      }
+    },
+    {
+      "_id": "req_remixe_7_2",
+      "_type": "request",
+      "parentId": "fld_remixe_7",
+      "name": "Enviar Avaliacao de Aula",
+      "method": "POST",
+      "url": "{{ _.baseUrl }}/feedbacks/avaliacoes",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"cursoId\": 1,\n  \"recursoId\": 1,\n  \"alunoId\": 1,\n  \"nota\": 5,\n  \"comentario\": \"Excelente aula!\"\n}"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      }
+    },
+    {
+      "_id": "req_remixe_7_3",
+      "_type": "request",
+      "parentId": "fld_remixe_7",
+      "name": "Reportar Erro em Material",
+      "method": "POST",
+      "url": "{{ _.baseUrl }}/feedbacks/reportes",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"cursoId\": 1,\n  \"recursoId\": 1,\n  \"alunoId\": 1,\n  \"tipo\": \"AUDIO\",\n  \"descricao\": \"Audio baixo no trecho final.\"\n}"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      }
+    },
+    {
+      "_id": "req_remixe_7_4",
+      "_type": "request",
+      "parentId": "fld_remixe_7",
+      "name": "Painel de Feedbacks do Gestor",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/feedbacks/gestor?empresaId=1",
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      }
+    },
+    {
+      "_id": "req_remixe_7_5",
+      "_type": "request",
+      "parentId": "fld_remixe_7",
+      "name": "Atualizar Status do Reporte",
+      "method": "PATCH",
+      "url": "{{ _.baseUrl }}/feedbacks/reportes/1/status",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"status\": \"RESOLVIDO\",\n  \"respostaGestor\": \"Corrigido.\",\n  \"gestorId\": 1\n}"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      }
+    }
+  ]
+}
