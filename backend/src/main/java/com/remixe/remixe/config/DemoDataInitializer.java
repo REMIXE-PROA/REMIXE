@@ -48,7 +48,8 @@ public class DemoDataInitializer implements CommandLineRunner {
                 "Diretora Global de Educação Corporativa",
                 Departamento.ADMINISTRATIVO,
                 NivelAcesso.SUPER_ADMIN,
-                "RX-0001"
+                "RX-0001",
+                "{\"VIDEO\":180,\"APRESENTACAO\":340,\"RESUMO_PDF\":620,\"AUDIO\":120,\"DOCUMENTACAO\":210,\"TUTOR_IA\":70}"
         );
 
         garantirUsuarioDemo(
@@ -60,7 +61,8 @@ public class DemoDataInitializer implements CommandLineRunner {
                 "Head de Treinamento & Desenvolvimento",
                 Departamento.RH,
                 NivelAcesso.ADMIN,
-                "RX-0002"
+                "RX-0002",
+                "{\"VIDEO\":220,\"APRESENTACAO\":580,\"RESUMO_PDF\":260,\"AUDIO\":190,\"DOCUMENTACAO\":90,\"TUTOR_IA\":60}"
         );
 
         garantirUsuarioDemo(
@@ -72,7 +74,8 @@ public class DemoDataInitializer implements CommandLineRunner {
                 "Coordenador de Engenharia e Capacitação",
                 Departamento.TI,
                 NivelAcesso.GESTOR,
-                "RX-0003"
+                "RX-0003",
+                "{\"VIDEO\":240,\"APRESENTACAO\":150,\"RESUMO_PDF\":190,\"AUDIO\":95,\"DOCUMENTACAO\":720,\"TUTOR_IA\":140}"
         );
 
         garantirUsuarioDemo(
@@ -84,7 +87,8 @@ public class DemoDataInitializer implements CommandLineRunner {
                 "Analista de Sistemas Pleno",
                 Departamento.TI,
                 NivelAcesso.ALUNO,
-                "RX-0004"
+                "RX-0004",
+                "{\"VIDEO\":640,\"APRESENTACAO\":190,\"RESUMO_PDF\":310,\"AUDIO\":210,\"DOCUMENTACAO\":180,\"TUTOR_IA\":105}"
         );
     }
 
@@ -122,7 +126,8 @@ public class DemoDataInitializer implements CommandLineRunner {
             String cargo,
             Departamento departamento,
             NivelAcesso nivelAcesso,
-            String matricula) {
+            String matricula,
+            String telemetriaPadraoJson) {
         Usuario existente = usuarioRepository.findByEmailIgnoreCase(email).orElse(null);
         if (existente != null) {
             boolean alterou = false;
@@ -136,6 +141,11 @@ public class DemoDataInitializer implements CommandLineRunner {
             }
             if (!Usuario.verificarSenha("senhaSegura123", existente.getSenha())) {
                 existente.setSenha("senhaSegura123");
+                alterou = true;
+            }
+            if ((existente.getTelemetriaFormatosJson() == null || existente.getTelemetriaFormatosJson().isBlank())
+                    && telemetriaPadraoJson != null) {
+                existente.setTelemetriaFormatosJson(telemetriaPadraoJson);
                 alterou = true;
             }
             if (alterou) {
@@ -158,6 +168,7 @@ public class DemoDataInitializer implements CommandLineRunner {
         u.setDepartamento(departamento);
         u.setNivelAcesso(nivelAcesso);
         u.setMatricula(matricula);
+        u.setTelemetriaFormatosJson(telemetriaPadraoJson);
         usuarioRepository.save(u);
     }
 }

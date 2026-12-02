@@ -1,60 +1,60 @@
-import { useState, useEffect, useMemo } from "react";
-import { Link } from "react-router-dom";
-import Header from "../components/header.jsx";
-import Footer from "../components/footer.jsx";
-import Style from "../components/css/biblioteca.module.css";
+import { useState, useEffect, useMemo } from"react";
+import { Link } from"react-router-dom";
+import Header from"../components/header.jsx";
+import Footer from"../components/footer.jsx";
+import Style from"../components/css/biblioteca.module.css";
 import {
   lerUsuarioLogado,
   normalizarNivelAcesso,
   obterAulasVisiveis,
-} from "../utils/progressoCurso";
+} from"../utils/progressoCurso";
 import {
   criarRegexBusca,
   textoContemBusca,
   dividirTextoComDestaque,
-} from "../utils/textoAulaParser";
-import { DEPARTAMENTOS, ROTULOS_DEPARTAMENTO } from "../utils/usuarioUtils";
-import { pluralizar } from "../utils/certificadosApi";
-import { URL_BACKEND, resolverUrlMidia } from "../utils/apiConfig";
+} from"../utils/textoAulaParser";
+import { DEPARTAMENTOS, ROTULOS_DEPARTAMENTO } from"../utils/usuarioUtils";
+import { pluralizar } from"../utils/certificadosApi";
+import { URL_BACKEND, resolverUrlMidia } from"../utils/apiConfig";
 
 function montarUrlMidia(caminho) {
   return resolverUrlMidia(caminho);
 }
 
 function extrairTrechoContextual(texto, regexBusca) {
-  const limpo = String(texto || "").replace(/\s+/g, " ").trim();
-  if (!limpo) return "";
+  const limpo = String(texto ||"").replace(/\s+/g,"").trim();
+  if (!limpo) return"";
   if (!regexBusca) {
-    return limpo.length > 210 ? `${limpo.slice(0, 210)}...` : limpo;
+    return limpo.length > 210 ?`${limpo.slice(0, 210)}...` : limpo;
   }
 
-  const semGlobal = new RegExp(regexBusca.source, regexBusca.flags.replace(/g/g, ""));
+  const semGlobal = new RegExp(regexBusca.source, regexBusca.flags.replace(/g/g,""));
   const match = semGlobal.exec(limpo);
   if (!match) {
-    return limpo.length > 210 ? `${limpo.slice(0, 210)}...` : limpo;
+    return limpo.length > 210 ?`${limpo.slice(0, 210)}...` : limpo;
   }
 
   const inicio = Math.max(0, match.index - 65);
   const fim = Math.min(limpo.length, match.index + match[0].length + 135);
-  const prefixo = inicio > 0 ? "..." : "";
-  const sufixo = fim < limpo.length ? "..." : "";
-  return `${prefixo}${limpo.slice(inicio, fim)}${sufixo}`;
+  const prefixo = inicio > 0 ?"..." :"";
+  const sufixo = fim< limpo.length ?"..." :"";
+  return`${prefixo}${limpo.slice(inicio, fim)}${sufixo}`;
 }
 
 function TextoDestacado({ texto, regexBusca }) {
   const segmentos = dividirTextoComDestaque(texto, regexBusca);
   return (
-    <>
+<>
       {segmentos.map((seg, i) =>
         seg.destaque ? (
-          <mark key={i} className={Style.highlightMark}>
+<mark key={i} className={Style.highlightMark}>
             {seg.texto}
-          </mark>
+</mark>
         ) : (
-          <span key={i}>{seg.texto}</span>
+<span key={i}>{seg.texto}</span>
         )
       )}
-    </>
+</>
   );
 }
 
@@ -62,7 +62,7 @@ function Biblioteca() {
   const [usuario] = useState(lerUsuarioLogado);
   const nivelUsuario = normalizarNivelAcesso(usuario);
   const ehGestao =
-    nivelUsuario === "GESTOR" || nivelUsuario === "ADMIN" || nivelUsuario === "SUPER_ADMIN";
+    nivelUsuario ==="GESTOR" || nivelUsuario ==="ADMIN" || nivelUsuario ==="SUPER_ADMIN";
 
   const [cursos, setCursos] = useState([]);
   const [carregando, setCarregando] = useState(true);
@@ -76,10 +76,10 @@ function Biblioteca() {
   const [pdfPreview, setPdfPreview] = useState(null);
 
   const temFiltroAtivo =
-    busca.trim() !== "" ||
-    filtroFormato !== "todos" ||
-    filtroCursoId !== "TODOS" ||
-    filtroSetor !== "TODOS";
+    busca.trim() !=="" ||
+    filtroFormato !=="todos" ||
+    filtroCursoId !=="TODOS" ||
+    filtroSetor !=="TODOS";
 
   const limparFiltros = () => {
     setBusca("");
@@ -91,7 +91,7 @@ function Biblioteca() {
   useEffect(() => {
     if (!pdfPreview) return undefined;
     const onKeyDown = (e) => {
-      if (e.key === "Escape") {
+      if (e.key ==="Escape") {
         setPdfPreview(null);
       }
     };
@@ -111,8 +111,8 @@ function Biblioteca() {
       try {
         const empresaId = usuario?.empresa?.id;
         const endpoint = empresaId
-          ? `${URL_BACKEND}/cursos/empresa/${empresaId}?apenasAtivos=true`
-          : `${URL_BACKEND}/cursos?apenasAtivos=true`;
+          ?`${URL_BACKEND}/cursos/empresa/${empresaId}?apenasAtivos=true`
+          :`${URL_BACKEND}/cursos?apenasAtivos=true`;
 
         const res = await fetch(endpoint);
         if (!res.ok) throw new Error("Não foi possível carregar os materiais.");
@@ -157,23 +157,23 @@ function Biblioteca() {
         const temAudio = Boolean(aula.urlAudioResumo);
         const temVideo = Boolean(
           aula.urlVideoOriginal ||
-            (aula.tipo === "VIDEO" && aula.urlArquivo)
+            (aula.tipo ==="VIDEO" && aula.urlArquivo)
         );
         const temTexto = Boolean(
           aula.resumoAula || aula.topicosSlides || aula.conteudoTexto || aula.transcricaoCompleta
         );
 
-        let modoPreferido = "revisao";
+        let modoPreferido ="revisao";
         if (temTexto && (aula.resumoAula || aula.topicosSlides)) {
-          modoPreferido = aula.urlSlides || aula.topicosSlides ? "organizacao" : "revisao";
+          modoPreferido = aula.urlSlides || aula.topicosSlides ?"organizacao" :"revisao";
         } else if (aula.conteudoTexto) {
-          modoPreferido = "documentacao";
+          modoPreferido ="documentacao";
         } else if (temVideo) {
-          modoPreferido = "original";
+          modoPreferido ="original";
         }
 
         lista.push({
-          chave: `${curso.id}-${aula.id}`,
+          chave:`${curso.id}-${aula.id}`,
           cursoId: curso.id,
           cursoTitulo: curso.titulo,
           cursoVisibilidade: Array.isArray(curso.visibilidade) ? curso.visibilidade : [],
@@ -194,18 +194,18 @@ function Biblioteca() {
   const itensFiltrados = useMemo(() => {
     return itensBiblioteca
       .map((item) => {
-        if (filtroFormato === "pdfs" && !item.temPdf) return null;
-        if (filtroFormato === "textos" && !item.temTexto) return null;
-        if (filtroFormato === "audios" && !item.temAudio) return null;
-        if (filtroFormato === "videos" && !item.temVideo) return null;
+        if (filtroFormato ==="pdfs" && !item.temPdf) return null;
+        if (filtroFormato ==="textos" && !item.temTexto) return null;
+        if (filtroFormato ==="audios" && !item.temAudio) return null;
+        if (filtroFormato ==="videos" && !item.temVideo) return null;
 
-        if (filtroCursoId !== "TODOS" && String(item.cursoId) !== filtroCursoId) {
+        if (filtroCursoId !=="TODOS" && String(item.cursoId) !== filtroCursoId) {
           return null;
         }
 
-        if (filtroSetor !== "TODOS") {
+        if (filtroSetor !=="TODOS") {
           const vis = item.cursoVisibilidade;
-          if (filtroSetor === "GLOBAL") {
+          if (filtroSetor ==="GLOBAL") {
             if (vis.length > 0) return null;
           } else if (vis.length > 0 && !vis.includes(filtroSetor)) {
             return null;
@@ -214,10 +214,10 @@ function Biblioteca() {
 
         const r = item.recurso;
         const fontesTexto = [
-          { rotulo: "Resumo", valor: r.resumoAula },
-          { rotulo: "Apresentação & Tópicos", valor: r.topicosSlides },
-          { rotulo: "Documentação", valor: r.conteudoTexto },
-          { rotulo: "Transcrição", valor: r.transcricaoCompleta },
+          { rotulo:"Resumo", valor: r.resumoAula },
+          { rotulo:"Apresentação & Tópicos", valor: r.topicosSlides },
+          { rotulo:"Documentação", valor: r.conteudoTexto },
+          { rotulo:"Transcrição", valor: r.transcricaoCompleta },
         ].filter((f) => Boolean(f.valor && String(f.valor).trim()));
 
         if (regexBusca) {
@@ -241,7 +241,7 @@ function Biblioteca() {
             fontesTexto,
             trecho: fonteExibir
               ? extrairTrechoContextual(fonteExibir.valor, regexBusca)
-              : "",
+              :"",
           };
         }
 
@@ -252,7 +252,7 @@ function Biblioteca() {
           fontesTexto,
           trecho: primeiraFonte
             ? extrairTrechoContextual(primeiraFonte.valor, null)
-            : "",
+            :"",
         };
       })
       .filter(Boolean);
@@ -271,24 +271,24 @@ function Biblioteca() {
   };
 
   return (
-    <div className={Style.pageWrapper}>
-      <Header />
+<div className={Style.pageWrapper}>
+<Header />
 
-      <main className={Style.mainContainer}>
-        <section className={Style.heroCard}>
-          <div className={Style.heroTopRow}>
-            <div className={Style.heroInfo}>
-              <span className={Style.heroBadge}>Biblioteca de Conhecimento</span>
-              <h1 className={Style.heroTitle}>Pesquisa unificada nos conteúdos da empresa</h1>
-              <p className={Style.heroSubtitle}>
+<main className={Style.mainContainer}>
+<section className={Style.heroCard}>
+<div className={Style.heroTopRow}>
+<div className={Style.heroInfo}>
+<span className={Style.heroBadge}>Biblioteca de Conhecimento</span>
+<h1 className={Style.heroTitle}>Pesquisa unificada nos conteúdos da empresa</h1>
+<p className={Style.heroSubtitle}>
                 Encontre termos dentro de resumos, slides, documentações e transcrições, ou baixe apostilas em PDF e ouça os áudios-resumo rapidamente.
-              </p>
-            </div>
-          </div>
+</p>
+</div>
+</div>
 
-          <div className={Style.heroSearchBar}>
-            <div className={Style.searchInputWrap}>
-              <svg
+<div className={Style.heroSearchBar}>
+<div className={Style.searchInputWrap}>
+<svg
                 className={Style.searchIcon}
                 width="17"
                 height="17"
@@ -299,422 +299,422 @@ function Biblioteca() {
                 strokeLinecap="round"
                 strokeLinejoin="round"
               >
-                <circle cx="11" cy="11" r="8" />
-                <line x1="21" y1="21" x2="16.65" y2="16.65" />
-              </svg>
-              <input
+<circle cx="11" cy="11" r="8" />
+<line x1="21" y1="21" x2="16.65" y2="16.65" />
+</svg>
+<input
                 type="search"
                 className={Style.searchInputLarge}
                 placeholder="Pesquisar tema, conceito, palavra-chave, aula ou curso..."
                 value={busca}
                 onChange={(e) => setBusca(e.target.value)}
-                style={{ paddingRight: busca ? "38px" : undefined }}
+                style={{ paddingRight: busca ?"38px" : undefined }}
               />
               {busca && (
-                <button
+<button
                   type="button"
                   onClick={() => setBusca("")}
                   aria-label="Limpar busca"
                   style={{
-                    position: "absolute",
-                    right: "12px",
-                    background: "none",
-                    border: "none",
-                    color: "var(--rx-text-muted)",
-                    cursor: "pointer",
-                    fontSize: "0.95rem",
+                    position:"absolute",
+                    right:"12px",
+                    background:"none",
+                    border:"none",
+                    color:"var(--rx-text-muted)",
+                    cursor:"pointer",
+                    fontSize:"0.95rem",
                     fontWeight: 700,
-                    padding: "4px",
+                    padding:"4px",
                   }}
                 >
-                  ✕
-                </button>
+                  
+</button>
               )}
-            </div>
+</div>
 
-            <select
+<select
               className={Style.selectInput}
               aria-label="Filtrar por curso"
               value={filtroCursoId}
               onChange={(e) => setFiltroCursoId(e.target.value)}
             >
-              <option value="TODOS">Todos os cursos</option>
+<option value="TODOS">Todos os cursos</option>
               {cursos.map((c) => (
-                <option key={c.id} value={String(c.id)}>
+<option key={c.id} value={String(c.id)}>
                   {c.titulo}
-                </option>
+</option>
               ))}
-            </select>
+</select>
 
-            <select
+<select
               className={Style.selectInput}
               aria-label="Filtrar por setor"
               value={filtroSetor}
               onChange={(e) => setFiltroSetor(e.target.value)}
             >
-              <option value="TODOS">Todos os setores</option>
-              <option value="GLOBAL">Conteúdos Gerais</option>
+<option value="TODOS">Todos os setores</option>
+<option value="GLOBAL">Conteúdos Gerais</option>
               {DEPARTAMENTOS.map((d) => (
-                <option key={d} value={d}>
+<option key={d} value={d}>
                   {ROTULOS_DEPARTAMENTO[d] || d}
-                </option>
+</option>
               ))}
-            </select>
-          </div>
-        </section>
+</select>
+</div>
+</section>
 
-        <section className={Style.statsGrid} aria-label="Acervo disponível">
-          <div className={Style.statCard}>
-            <span className={Style.statLabel}>Aulas indexadas</span>
-            <strong className={Style.statValue}>{kpis.totalAulas}</strong>
-            <span className={Style.statHelper}>Em {pluralizar(kpis.totalCursos, "curso", "cursos")}</span>
-          </div>
+<section className={Style.statsGrid} aria-label="Acervo disponível">
+<div className={Style.statCard}>
+<span className={Style.statLabel}>Aulas indexadas</span>
+<strong className={Style.statValue}>{kpis.totalAulas}</strong>
+<span className={Style.statHelper}>Em {pluralizar(kpis.totalCursos,"curso","cursos")}</span>
+</div>
 
-          <div className={Style.statCard}>
-            <span className={Style.statLabel}>Apostilas & Slides PDF</span>
-            <strong className={Style.statValue}>{kpis.totalPdfs}</strong>
-            <span className={Style.statHelper}>Prontos para leitura e download</span>
-          </div>
+<div className={Style.statCard}>
+<span className={Style.statLabel}>Apostilas & Slides PDF</span>
+<strong className={Style.statValue}>{kpis.totalPdfs}</strong>
+<span className={Style.statHelper}>Prontos para leitura e download</span>
+</div>
 
-          <div className={Style.statCard}>
-            <span className={Style.statLabel}>Áudios-resumo</span>
-            <strong className={Style.statValue}>{kpis.totalAudios}</strong>
-            <span className={Style.statHelper}>Reprodução rápida na biblioteca</span>
-          </div>
+<div className={Style.statCard}>
+<span className={Style.statLabel}>Áudios-resumo</span>
+<strong className={Style.statValue}>{kpis.totalAudios}</strong>
+<span className={Style.statHelper}>Reprodução rápida na biblioteca</span>
+</div>
 
-          <div className={Style.statCard}>
-            <span className={Style.statLabel}>Resultados visíveis</span>
-            <strong className={Style.statValue}>{itensFiltrados.length}</strong>
-            <span className={Style.statHelper}>
-              {busca.trim() ? `Para "${busca.trim()}"` : "Acervo acessível ao seu setor"}
-            </span>
-          </div>
-        </section>
+<div className={Style.statCard}>
+<span className={Style.statLabel}>Resultados visíveis</span>
+<strong className={Style.statValue}>{itensFiltrados.length}</strong>
+<span className={Style.statHelper}>
+              {busca.trim() ?`Para"${busca.trim()}"` :"Acervo acessível ao seu setor"}
+</span>
+</div>
+</section>
 
-        <section className={Style.formatBar}>
-          <div className={Style.chipsRow}>
+<section className={Style.formatBar}>
+<div className={Style.chipsRow}>
             {[
-              { id: "todos", rotulo: "Todos os materiais" },
-              { id: "pdfs", rotulo: "PDFs & Slides" },
-              { id: "textos", rotulo: "Resumos & Textos" },
-              { id: "audios", rotulo: "Áudios" },
-              { id: "videos", rotulo: "Vídeos" },
+              { id:"todos", rotulo:"Todos os materiais" },
+              { id:"pdfs", rotulo:"PDFs & Slides" },
+              { id:"textos", rotulo:"Resumos & Textos" },
+              { id:"audios", rotulo:"Áudios" },
+              { id:"videos", rotulo:"Vídeos" },
             ].map((fmt) => (
-              <button
+<button
                 key={fmt.id}
                 type="button"
-                className={`${Style.chip} ${filtroFormato === fmt.id ? Style.chipActive : ""}`}
+                className={`${Style.chip} ${filtroFormato === fmt.id ? Style.chipActive :""}`}
                 onClick={() => setFiltroFormato(fmt.id)}
               >
                 {fmt.rotulo}
-              </button>
+</button>
             ))}
-          </div>
+</div>
 
-          <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
+<div style={{ display:"flex", alignItems:"center", gap:"10px", flexWrap:"wrap" }}>
             {temFiltroAtivo && (
-              <button
+<button
                 type="button"
                 onClick={limparFiltros}
                 className={Style.linkBtn}
-                style={{ cursor: "pointer" }}
+                style={{ cursor:"pointer" }}
               >
                 Limpar filtros
-              </button>
+</button>
             )}
-            <span className={Style.resultCount}>
-              {pluralizar(itensFiltrados.length, "material encontrado", "materiais encontrados")}
-            </span>
-          </div>
-        </section>
+<span className={Style.resultCount}>
+              {pluralizar(itensFiltrados.length,"material encontrado","materiais encontrados")}
+</span>
+</div>
+</section>
 
         {erro && (
-          <div className={Style.emptyState}>
-            <h3 className={Style.emptyTitle}>Erro ao carregar biblioteca</h3>
-            <span>{erro}</span>
-          </div>
+<div className={Style.emptyState}>
+<h3 className={Style.emptyTitle}>Erro ao carregar biblioteca</h3>
+<span>{erro}</span>
+</div>
         )}
 
         {carregando ? (
-          <div className={Style.emptyState}>
-            <h3 className={Style.emptyTitle}>Indexando acervo dos cursos...</h3>
-            <span>Buscando PDFs, áudios, resumos e transcrições disponíveis.</span>
-          </div>
+<div className={Style.emptyState}>
+<h3 className={Style.emptyTitle}>Indexando acervo dos cursos...</h3>
+<span>Buscando PDFs, áudios, resumos e transcrições disponíveis.</span>
+</div>
         ) : itensFiltrados.length === 0 ? (
-          <div className={Style.emptyState}>
-            <h3 className={Style.emptyTitle}>Nenhum material corresponde aos filtros</h3>
-            <span>
+<div className={Style.emptyState}>
+<h3 className={Style.emptyTitle}>Nenhum material corresponde aos filtros</h3>
+<span>
               Experimente buscar por outra palavra-chave ou selecionar &ldquo;Todos os materiais&rdquo;.
-            </span>
+</span>
             {temFiltroAtivo && (
-              <button
+<button
                 type="button"
                 onClick={limparFiltros}
                 className={Style.primaryJumpBtn}
-                style={{ marginTop: "12px", border: "none", cursor: "pointer" }}
+                style={{ marginTop:"12px", border:"none", cursor:"pointer" }}
               >
                 Limpar filtros
-              </button>
+</button>
             )}
-          </div>
+</div>
         ) : (
-          <section className={Style.materialsGrid}>
+<section className={Style.materialsGrid}>
             {itensFiltrados.map((item) => {
               const r = item.recurso;
               const aberto = Boolean(expandidos[item.chave]);
 
               return (
-                <article key={item.chave} className={Style.materialCard}>
-                  <div className={Style.cardTopMeta}>
-                    <span className={Style.cursoPill}>
-                      <TextoDestacado texto={item.cursoTitulo} regexBusca={regexBusca} />
-                    </span>
+<article key={item.chave} className={Style.materialCard}>
+<div className={Style.cardTopMeta}>
+<span className={Style.cursoPill}>
+<TextoDestacado texto={item.cursoTitulo} regexBusca={regexBusca} />
+</span>
                     {r.nomeModulo && (
-                      <span className={Style.moduloText}>
-                        <TextoDestacado texto={r.nomeModulo} regexBusca={regexBusca} />
-                      </span>
+<span className={Style.moduloText}>
+<TextoDestacado texto={r.nomeModulo} regexBusca={regexBusca} />
+</span>
                     )}
-                  </div>
+</div>
 
-                  <h2 className={Style.cardTitle}>
-                    <TextoDestacado texto={r.titulo || "Aula"} regexBusca={regexBusca} />
-                  </h2>
+<h2 className={Style.cardTitle}>
+<TextoDestacado texto={r.titulo ||"Aula"} regexBusca={regexBusca} />
+</h2>
 
-                  <div className={Style.formatBadges}>
-                    {r.urlSlides && <span className={Style.formatBadgePdf}>Slides PDF</span>}
-                    {r.urlPdfResumo && <span className={Style.formatBadgePdf}>Resumo PDF</span>}
+<div className={Style.formatBadges}>
+                    {r.urlSlides &&<span className={Style.formatBadgePdf}>Slides PDF</span>}
+                    {r.urlPdfResumo &&<span className={Style.formatBadgePdf}>Resumo PDF</span>}
                     {r.urlPdfTranscricao && (
-                      <span className={Style.formatBadgePdf}>Transcrição PDF</span>
+<span className={Style.formatBadgePdf}>Transcrição PDF</span>
                     )}
                     {item.temTexto && (
-                      <span className={Style.formatBadgeTexto}>Material textual</span>
+<span className={Style.formatBadgeTexto}>Material textual</span>
                     )}
                     {item.temAudio && (
-                      <span className={Style.formatBadgeAudio}>Áudio-resumo</span>
+<span className={Style.formatBadgeAudio}>Áudio-resumo</span>
                     )}
-                    {item.temVideo && <span className={Style.formatBadgeVideo}>Vídeo</span>}
-                  </div>
+                    {item.temVideo &&<span className={Style.formatBadgeVideo}>Vídeo</span>}
+</div>
 
                   {item.trecho && (
-                    <div className={Style.excerptBox}>
+<div className={Style.excerptBox}>
                       {item.fonteExibir && (
-                        <span className={Style.excerptSourceTag}>
+<span className={Style.excerptSourceTag}>
                           Trecho de {item.fonteExibir.rotulo}
-                        </span>
+</span>
                       )}
-                      <div>
-                        <TextoDestacado texto={item.trecho} regexBusca={regexBusca} />
-                      </div>
-                    </div>
+<div>
+<TextoDestacado texto={item.trecho} regexBusca={regexBusca} />
+</div>
+</div>
                   )}
 
                   {r.urlAudioResumo && (
-                    <audio
+<audio
                       controls
                       preload="none"
                       className={Style.audioPlayer}
                       src={montarUrlMidia(r.urlAudioResumo)}
                     >
                       Seu navegador não suporta reprodução de áudio.
-                    </audio>
+</audio>
                   )}
 
                   {aberto && item.fontesTexto.length > 0 && (
-                    <div className={Style.expandedContent}>
+<div className={Style.expandedContent}>
                       {item.fontesTexto.map((f, idx) => (
-                        <div key={f.rotulo} style={{ marginTop: idx > 0 ? "12px" : 0 }}>
-                          <strong>{f.rotulo}:</strong>
-                          <div>
-                            <TextoDestacado texto={f.valor} regexBusca={regexBusca} />
-                          </div>
-                        </div>
+<div key={f.rotulo} style={{ marginTop: idx > 0 ?"12px" : 0 }}>
+<strong>{f.rotulo}:</strong>
+<div>
+<TextoDestacado texto={f.valor} regexBusca={regexBusca} />
+</div>
+</div>
                       ))}
-                    </div>
+</div>
                   )}
 
-                  <div className={Style.actionsRow}>
-                    <div className={Style.downloadLinks}>
+<div className={Style.actionsRow}>
+<div className={Style.downloadLinks}>
                       {r.urlPdfResumo && (
-                        <>
-                          <button
+<>
+<button
                             type="button"
                             className={Style.linkBtn}
                             onClick={() =>
                               setPdfPreview({
-                                titulo: `${r.titulo || "Aula"} — Resumo PDF`,
+                                titulo:`${r.titulo ||"Aula"} — Resumo PDF`,
                                 url: montarUrlMidia(r.urlPdfResumo),
                               })
                             }
                           >
                             Visualizar Resumo PDF
-                          </button>
-                          <a
+</button>
+<a
                             href={montarUrlMidia(r.urlPdfResumo)}
                             target="_blank"
                             rel="noreferrer"
                             className={Style.linkBtn}
                           >
                             Baixar Resumo PDF
-                          </a>
-                        </>
+</a>
+</>
                       )}
                       {r.urlSlides && (
-                        <>
-                          <button
+<>
+<button
                             type="button"
                             className={Style.linkBtn}
                             onClick={() =>
                               setPdfPreview({
-                                titulo: `${r.titulo || "Aula"} — Slides PDF`,
+                                titulo:`${r.titulo ||"Aula"} — Slides PDF`,
                                 url: montarUrlMidia(r.urlSlides),
                               })
                             }
                           >
                             Visualizar Slides
-                          </button>
-                          <a
+</button>
+<a
                             href={montarUrlMidia(r.urlSlides)}
                             target="_blank"
                             rel="noreferrer"
                             className={Style.linkBtn}
                           >
                             Baixar Slides
-                          </a>
-                        </>
+</a>
+</>
                       )}
                       {r.urlPdfTranscricao && (
-                        <>
-                          <button
+<>
+<button
                             type="button"
                             className={Style.linkBtn}
                             onClick={() =>
                               setPdfPreview({
-                                titulo: `${r.titulo || "Aula"} — Transcrição PDF`,
+                                titulo:`${r.titulo ||"Aula"} — Transcrição PDF`,
                                 url: montarUrlMidia(r.urlPdfTranscricao),
                               })
                             }
                           >
                             Visualizar Transcrição
-                          </button>
-                          <a
+</button>
+<a
                             href={montarUrlMidia(r.urlPdfTranscricao)}
                             target="_blank"
                             rel="noreferrer"
                             className={Style.linkBtn}
                           >
                             Transcrição PDF
-                          </a>
-                        </>
+</a>
+</>
                       )}
                       {item.fontesTexto.length > 0 && (
-                        <button
+<button
                           type="button"
                           className={Style.linkBtn}
                           onClick={() => alternarExpandido(item.chave)}
                         >
-                          {aberto ? "Ocultar texto" : "Ler na biblioteca"}
-                        </button>
+                          {aberto ?"Ocultar texto" :"Ler na biblioteca"}
+</button>
                       )}
-                    </div>
+</div>
 
-                    <Link
+<Link
                       to={`/course?id=${item.cursoId}&aula=${r.id}&modo=${item.modoPreferido}&origem=biblioteca`}
                       className={Style.primaryJumpBtn}
                     >
                       Abrir aula →
-                    </Link>
-                  </div>
-                </article>
+</Link>
+</div>
+</article>
               );
             })}
-          </section>
+</section>
         )}
-      </main>
+</main>
 
       {pdfPreview && (
-        <div
+<div
           role="dialog"
           aria-modal="true"
           aria-label={pdfPreview.titulo}
           onClick={() => setPdfPreview(null)}
           style={{
-            position: "fixed",
+            position:"fixed",
             inset: 0,
             zIndex: 9999,
-            backgroundColor: "rgba(10, 25, 47, 0.72)",
-            backdropFilter: "blur(4px)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            padding: "20px",
+            backgroundColor:"rgba(10, 25, 47, 0.72)",
+            backdropFilter:"blur(4px)",
+            display:"flex",
+            alignItems:"center",
+            justifyContent:"center",
+            padding:"20px",
           }}
         >
-          <div
+<div
             onClick={(e) => e.stopPropagation()}
             style={{
-              width: "100%",
-              maxWidth: "960px",
-              height: "85vh",
-              backgroundColor: "var(--rx-bg-surface)",
-              border: "1px solid var(--rx-border-subtle)",
-              borderRadius: "20px",
-              boxShadow: "0 24px 48px rgba(10, 25, 47, 0.35)",
-              display: "flex",
-              flexDirection: "column",
-              overflow: "hidden",
+              width:"100%",
+              maxWidth:"960px",
+              height:"85vh",
+              backgroundColor:"var(--rx-bg-surface)",
+              border:"1px solid var(--rx-border-subtle)",
+              borderRadius:"20px",
+              boxShadow:"0 24px 48px rgba(10, 25, 47, 0.35)",
+              display:"flex",
+              flexDirection:"column",
+              overflow:"hidden",
             }}
           >
-            <div
+<div
               style={{
-                padding: "14px 20px",
-                borderBottom: "1px solid var(--rx-border-subtle)",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                gap: "12px",
+                padding:"14px 20px",
+                borderBottom:"1px solid var(--rx-border-subtle)",
+                display:"flex",
+                alignItems:"center",
+                justifyContent:"space-between",
+                gap:"12px",
               }}
             >
-              <strong style={{ fontSize: "0.98rem", color: "var(--rx-text-primary)" }}>
+<strong style={{ fontSize:"0.98rem", color:"var(--rx-text-primary)" }}>
                 {pdfPreview.titulo}
-              </strong>
-              <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-                <a
+</strong>
+<div style={{ display:"flex", alignItems:"center", gap:"10px" }}>
+<a
                   href={pdfPreview.url}
                   target="_blank"
                   rel="noreferrer"
                   className={Style.linkBtn}
                 >
                   Abrir em nova aba ↗
-                </a>
-                <button
+</a>
+<button
                   type="button"
                   onClick={() => setPdfPreview(null)}
                   aria-label="Fechar visualização de PDF"
                   style={{
-                    padding: "6px 12px",
-                    borderRadius: "8px",
-                    border: "1px solid var(--rx-border-strong)",
-                    backgroundColor: "var(--rx-bg-subtle)",
-                    color: "var(--rx-text-primary)",
+                    padding:"6px 12px",
+                    borderRadius:"8px",
+                    border:"1px solid var(--rx-border-strong)",
+                    backgroundColor:"var(--rx-bg-subtle)",
+                    color:"var(--rx-text-primary)",
                     fontWeight: 700,
-                    cursor: "pointer",
+                    cursor:"pointer",
                   }}
                 >
-                  ✕ Fechar
-                </button>
-              </div>
-            </div>
-            <iframe
+                  Fechar
+</button>
+</div>
+</div>
+<iframe
               src={pdfPreview.url}
               title={pdfPreview.titulo}
-              style={{ width: "100%", flex: 1, border: "none", backgroundColor: "#FFFFFF" }}
+              style={{ width:"100%", flex: 1, border:"none", backgroundColor:"#FFFFFF" }}
             />
-          </div>
-        </div>
+</div>
+</div>
       )}
 
-      <Footer />
-    </div>
+<Footer />
+</div>
   );
 }
 

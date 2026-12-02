@@ -607,36 +607,40 @@ public class ArquivoController {
         recursoOriginal.setOrdem(1);
         recursoOriginal.setCurso(cursoSalvo);
 
+        List<RecursoEducacional> recursosParaSalvar = List.of(recursoOriginal);
         if (nomeMinusculo.endsWith(".pdf") || nomeMinusculo.endsWith(".pptx")) {
             progressoCriacaoCursoService.atualizar(
                     jobIdFinal,
                     45,
                     "GERANDO_MATERIAIS",
-                    "Extraindo texto de \"" + nomeOriginal + "\" e gerando resumo, slides, áudio e quiz...",
+                    "Extraindo texto de \"" + nomeOriginal + "\", dividindo em módulos e gerando materiais...",
                     1,
                     0,
                     cursoSalvo.getTitulo()
             );
-            youtubeShortsService.anexarMateriaisNoRecursoPrincipal(arquivoSalvo, recursoOriginal, cursoSalvo, jobIdFinal);
+            recursosParaSalvar = youtubeShortsService.anexarMateriaisNoRecursoPrincipal(
+                    arquivoSalvo, recursoOriginal, cursoSalvo, jobIdFinal
+            );
         }
 
         progressoCriacaoCursoService.atualizar(
                 jobIdFinal,
                 94,
                 "SALVANDO",
-                "Salvando módulo principal e materiais na plataforma...",
-                1,
-                1,
+                "Salvando módulos e materiais na plataforma...",
+                recursosParaSalvar.size(),
+                recursosParaSalvar.size(),
                 cursoSalvo.getTitulo()
         );
 
-        RecursoEducacional salvo = recursoRepository.save(recursoOriginal);
-        cursoSalvo.setRecursos(List.of(salvo));
+        List<RecursoEducacional> salvos = recursoRepository.saveAll(recursosParaSalvar);
+        cursoSalvo.setRecursos(salvos);
         progressoCriacaoCursoService.concluir(
                 jobIdFinal,
-                1,
+                salvos.size(),
                 cursoSalvo.getTitulo(),
-                "Processamento concluído! \"" + cursoSalvo.getTitulo() + "\" estruturado com 1 módulo. Avance para revisar e publicar.",
+                "Processamento concluído! \"" + cursoSalvo.getTitulo() + "\" estruturado com "
+                        + salvos.size() + (salvos.size() == 1 ? " módulo." : " módulos.") + " Avance para revisar e publicar.",
                 cursoSalvo.getId()
         );
         return cursoSalvo;

@@ -1,31 +1,31 @@
-import { useState, useEffect, useMemo, useCallback } from "react";
-import Style from "../components/css/creator.module.css";
-import notebook from "../assets/image 16.png";
-import { Link, useLocation } from "react-router-dom";
-import Header from "../components/header";
-import ManagerDashboard from "../components/dashboard/ManagerDashboard";
-import AcompanhamentoAlunosSection from "../components/dashboard/AcompanhamentoAlunosSection";
-import EditCourseModal from "../components/dashboard/EditCourseModal";
-import FeedbacksGestorSection from "../components/dashboard/FeedbacksGestorSection";
-import ConfirmDialogModal from "../components/ConfirmDialogModal";
-import { carregarPainelFeedbacksGestor } from "../utils/feedbacksApi";
+import { useState, useEffect, useMemo, useCallback } from"react";
+import Style from"../components/css/creator.module.css";
+import notebook from"../assets/image 16.png";
+import { Link, useLocation } from"react-router-dom";
+import Header from"../components/header";
+import ManagerDashboard from"../components/dashboard/ManagerDashboard";
+import AcompanhamentoAlunosSection from"../components/dashboard/AcompanhamentoAlunosSection";
+import EditCourseModal from"../components/dashboard/EditCourseModal";
+import FeedbacksGestorSection from"../components/dashboard/FeedbacksGestorSection";
+import ConfirmDialogModal from"../components/ConfirmDialogModal";
+import { carregarPainelFeedbacksGestor } from"../utils/feedbacksApi";
 import {
   DEPARTAMENTOS,
   ROTULOS_DEPARTAMENTO,
   calcularResumoCurso,
   montarPayloadAtualizacaoCurso,
-} from "../components/dashboard/dashboardMetrics";
-import { avaliarValidadeCurso } from "../utils/progressoCurso";
-import { pluralizar } from "../utils/certificadosApi";
+} from"../components/dashboard/dashboardMetrics";
+import { avaliarValidadeCurso } from"../utils/progressoCurso";
+import { pluralizar } from"../utils/certificadosApi";
 
-import coverHardware from "../assets/thumb1.png";
-import coverAutomation from "../assets/thumb2.png";
-import coverMarketing from "../assets/thumb3.png";
-import coverPython from "../assets/thumb4.png";
-import coverFinance from "../assets/thumb5.png";
-import coverTyping from "../assets/thumb6.png";
-import trash from "../assets/trash.svg";
-import { URL_BACKEND, MENSAGEM_ERRO_CONEXAO, resolverUrlMidia } from "../utils/apiConfig";
+import coverHardware from"../assets/thumb1.png";
+import coverAutomation from"../assets/thumb2.png";
+import coverMarketing from"../assets/thumb3.png";
+import coverPython from"../assets/thumb4.png";
+import coverFinance from"../assets/thumb5.png";
+import coverTyping from"../assets/thumb6.png";
+import trash from"../assets/trash.svg";
+import { URL_BACKEND, MENSAGEM_ERRO_CONEXAO, resolverUrlMidia } from"../utils/apiConfig";
 const CAPAS_PADRAO = [coverPython, coverHardware, coverAutomation, coverMarketing, coverFinance, coverTyping];
 
 function lerUsuarioLogado() {
@@ -38,7 +38,7 @@ function lerUsuarioLogado() {
 }
 
 function obterIniciais(nome) {
-  if (!nome) return "RX";
+  if (!nome) return"RX";
   const partes = nome.trim().split(/\s+/);
   if (partes.length === 1) return partes[0].substring(0, 2).toUpperCase();
   return (partes[0][0] + partes[partes.length - 1][0]).toUpperCase();
@@ -46,9 +46,9 @@ function obterIniciais(nome) {
 
 function obterRotuloVisibilidade(visibilidade) {
   if (!Array.isArray(visibilidade) || visibilidade.length === 0) {
-    return "Todos os setores";
+    return"Todos os setores";
   }
-  return visibilidade.join(", ");
+  return visibilidade.join(",");
 }
 
 function Creator() {
@@ -75,21 +75,21 @@ function Creator() {
   const [alternandoId, setAlternandoId] = useState(null);
 
   const empresaIdUsuario = usuario?.empresa?.id || null;
-  const nivelUsuario = String(usuario?.nivelAcesso || "").toUpperCase();
-  const ehSuperAdmin = nivelUsuario === "SUPER_ADMIN";
-  const podeEditarConteudo = nivelUsuario === "ADMIN" || ehSuperAdmin;
+  const nivelUsuario = String(usuario?.nivelAcesso ||"").toUpperCase();
+  const ehSuperAdmin = nivelUsuario ==="SUPER_ADMIN";
+  const podeEditarConteudo = nivelUsuario ==="ADMIN" || ehSuperAdmin;
   const podeAprovarFuncionarios = ehSuperAdmin;
 
   const buscarDadosPainel = useCallback(async () => {
     const endpointCursos = empresaIdUsuario
-      ? `${URL_BACKEND}/cursos/empresa/${empresaIdUsuario}`
-      : `${URL_BACKEND}/cursos`;
+      ?`${URL_BACKEND}/cursos/empresa/${empresaIdUsuario}`
+      :`${URL_BACKEND}/cursos`;
     const endpointUsuarios = empresaIdUsuario
-      ? `${URL_BACKEND}/usuarios/empresa/${empresaIdUsuario}`
-      : `${URL_BACKEND}/usuarios`;
+      ?`${URL_BACKEND}/usuarios/empresa/${empresaIdUsuario}`
+      :`${URL_BACKEND}/usuarios`;
     const endpointMatriculas = empresaIdUsuario
-      ? `${URL_BACKEND}/matriculas/empresa/${empresaIdUsuario}`
-      : `${URL_BACKEND}/matriculas`;
+      ?`${URL_BACKEND}/matriculas/empresa/${empresaIdUsuario}`
+      :`${URL_BACKEND}/matriculas`;
 
     const resultado = {
       cursos: null,
@@ -97,7 +97,7 @@ function Creator() {
       matriculas: null,
       empresaAtual: undefined,
       painelFeedbacks: null,
-      erroConexao: "",
+      erroConexao:"",
     };
 
     try {
@@ -114,7 +114,7 @@ function Creator() {
             : Promise.resolve(null),
         ]);
 
-      if (resCursos.status === "fulfilled" && resCursos.value.ok) {
+      if (resCursos.status ==="fulfilled" && resCursos.value.ok) {
         const dadosCursos = await resCursos.value.json();
         const listaCursos = Array.isArray(dadosCursos) ? dadosCursos : [];
         resultado.cursos = podeEditarConteudo
@@ -122,10 +122,10 @@ function Creator() {
           : listaCursos.filter((c) => c?.ativo !== false);
       } else {
         resultado.erroConexao =
-          "Não foi possível carregar os cursos do servidor no momento.";
+"Não foi possível carregar os cursos do servidor no momento.";
       }
 
-      if (resUsuarios.status === "fulfilled" && resUsuarios.value.ok) {
+      if (resUsuarios.status ==="fulfilled" && resUsuarios.value.ok) {
         const dadosUsuarios = await resUsuarios.value.json();
         const listaUsuarios = Array.isArray(dadosUsuarios) ? dadosUsuarios : [];
         resultado.usuarios = empresaIdUsuario
@@ -133,7 +133,7 @@ function Creator() {
           : listaUsuarios;
       }
 
-      if (resMatriculas.status === "fulfilled" && resMatriculas.value.ok) {
+      if (resMatriculas.status ==="fulfilled" && resMatriculas.value.ok) {
         const dadosMatriculas = await resMatriculas.value.json();
         const listaMatriculas = Array.isArray(dadosMatriculas) ? dadosMatriculas : [];
         resultado.matriculas = empresaIdUsuario
@@ -145,7 +145,7 @@ function Creator() {
           : listaMatriculas;
       }
 
-      if (resEmpresas.status === "fulfilled" && resEmpresas.value.ok) {
+      if (resEmpresas.status ==="fulfilled" && resEmpresas.value.ok) {
         const dadosEmpresas = await resEmpresas.value.json();
         const listaEmpresas = Array.isArray(dadosEmpresas) ? dadosEmpresas : [];
         if (empresaIdUsuario) {
@@ -165,7 +165,7 @@ function Creator() {
         resultado.empresaAtual = usuario.empresa;
       }
 
-      if (resFeedbacks.status === "fulfilled" && resFeedbacks.value) {
+      if (resFeedbacks.status ==="fulfilled" && resFeedbacks.value) {
         resultado.painelFeedbacks = resFeedbacks.value;
       }
     } catch (err) {
@@ -219,10 +219,10 @@ function Creator() {
   }, [buscarDadosPainel, aplicarResultadoPainel]);
 
   useEffect(() => {
-    if (carregando || location.hash !== "#painel-feedbacks-gestor") return;
+    if (carregando || location.hash !=="#painel-feedbacks-gestor") return;
     const el = document.getElementById("painel-feedbacks-gestor");
     if (el) {
-      el.scrollIntoView({ behavior: "smooth", block: "start" });
+      el.scrollIntoView({ behavior:"smooth", block:"start" });
     }
   }, [carregando, location.hash]);
 
@@ -236,7 +236,7 @@ function Creator() {
     setExcluindoCurso(true);
     setErroConexao("");
     try {
-      const resp = await fetch(`${URL_BACKEND}/cursos/${id}`, { method: "DELETE" });
+      const resp = await fetch(`${URL_BACKEND}/cursos/${id}`, { method:"DELETE" });
       if (resp.ok) {
         setCursos((atual) => atual.filter((c) => c.id !== id));
         if (localStorage.getItem("ultimoCursoCriadoId") === String(id)) {
@@ -263,8 +263,8 @@ function Creator() {
       const novoAtivo = curso.ativo === false;
       const payload = montarPayloadAtualizacaoCurso(curso, { ativo: novoAtivo });
       const resp = await fetch(`${URL_BACKEND}/cursos/${curso.id}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
+        method:"PUT",
+        headers: {"Content-Type":"application/json" },
         body: JSON.stringify(payload),
       });
       if (resp.ok) {
@@ -309,10 +309,10 @@ function Creator() {
     const termo = busca.trim().toLowerCase();
 
     const lista = cursos.filter((curso) => {
-      if (filtroStatus === "ativos" && curso.ativo === false) return false;
-      if (filtroStatus === "pausados" && curso.ativo !== false) return false;
+      if (filtroStatus ==="ativos" && curso.ativo === false) return false;
+      if (filtroStatus ==="pausados" && curso.ativo !== false) return false;
 
-      if (filtroDept !== "TODOS") {
+      if (filtroDept !=="TODOS") {
         const vis = Array.isArray(curso.visibilidade) ? curso.visibilidade : [];
         if (vis.length > 0 && !vis.includes(filtroDept)) return false;
       }
@@ -325,7 +325,7 @@ function Creator() {
           curso.descricao,
         ]
           .filter(Boolean)
-          .join(" ")
+          .join("")
           .toLowerCase();
         if (!texto.includes(termo)) return false;
       }
@@ -334,11 +334,11 @@ function Creator() {
     });
 
     lista.sort((a, b) => {
-      if (ordenacao === "aulas") {
+      if (ordenacao ==="aulas") {
         return (b.recursos?.length || 0) - (a.recursos?.length || 0);
       }
-      if (ordenacao === "titulo") {
-        return (a.titulo || "").localeCompare(b.titulo || "", "pt-BR");
+      if (ordenacao ==="titulo") {
+        return (a.titulo ||"").localeCompare(b.titulo ||"","pt-BR");
       }
       return (b.id || 0) - (a.id || 0);
     });
@@ -351,7 +351,7 @@ function Creator() {
     empresaAtual?.nomeFantasia ||
     empresaAtual?.razaoSocial ||
     usuario?.empresa?.nomeFantasia ||
-    "REMIXE Corporativo";
+"REMIXE Corporativo";
 
   const pendentesAprovacao = useMemo(
     () => usuarios.filter((u) => u?.ativo === false).length,
@@ -374,19 +374,19 @@ function Creator() {
   const rolarParaFeedbacks = () => {
     const el = document.getElementById("painel-feedbacks-gestor");
     if (el) {
-      el.scrollIntoView({ behavior: "smooth", block: "start" });
+      el.scrollIntoView({ behavior:"smooth", block:"start" });
     }
   };
 
   const rolarParaAcompanhamento = () => {
     const el = document.getElementById("acompanhamento-alunos-gestor");
     if (el) {
-      el.scrollIntoView({ behavior: "smooth", block: "start" });
+      el.scrollIntoView({ behavior:"smooth", block:"start" });
     }
   };
 
   const filtrosAtivos =
-    busca.trim() !== "" || filtroStatus !== "todos" || filtroDept !== "TODOS";
+    busca.trim() !=="" || filtroStatus !=="todos" || filtroDept !=="TODOS";
 
   const limparFiltros = () => {
     setBusca("");
@@ -396,97 +396,97 @@ function Creator() {
   };
 
   return (
-    <div className={Style.creatorPage}>
-      <Header />
+<div className={Style.creatorPage}>
+<Header />
 
-      <section className={Style.heroBox}>
-        <div className={Style.heroText}>
-          <div className={Style.heroWelcome}>
-            <span className={Style.heroMessage}>
+<section className={Style.heroBox}>
+<div className={Style.heroText}>
+<div className={Style.heroWelcome}>
+<span className={Style.heroMessage}>
               {ehSuperAdmin
-                ? "SUPER ADMIN (FUNDADOR)"
+                ?"SUPER ADMIN (FUNDADOR)"
                 : podeEditarConteudo
-                ? "ADMINISTRADOR"
-                : "GESTOR (MODO ESPECTADOR)"}{" "}
+                ?"ADMINISTRADOR"
+                :"GESTOR (MODO ESPECTADOR)"}{""}
               • {nomeEmpresaHero}
-            </span>
-            <h1 className={Style.welcomeMessage}>
-              {primeiroNome ? `Olá, ${primeiroNome}!` : "Painel do Gestor"}
-            </h1>
-          </div>
+</span>
+<h1 className={Style.welcomeMessage}>
+              {primeiroNome ?`Olá, ${primeiroNome}!` :"Painel do Gestor"}
+</h1>
+</div>
 
-          <p className={Style.heroLabel}>
+<p className={Style.heroLabel}>
             {podeEditarConteudo
-              ? "Acompanhe indicadores da sua organização, monitore quem está assistindo cada curso e configure visibilidade e publicação de cada trilha em tempo real."
-              : "Modo espectador: acompanhe em tempo real quem está assistindo o quê, a evolução de cada colaborador nos cursos e os indicadores da organização."}
-          </p>
+              ?"Acompanhe indicadores da sua organização, monitore quem está assistindo cada curso e configure visibilidade e publicação de cada trilha em tempo real."
+              :"Modo espectador: acompanhe em tempo real quem está assistindo o quê, a evolução de cada colaborador nos cursos e os indicadores da organização."}
+</p>
 
-          <div className={Style.heroActions}>
+<div className={Style.heroActions}>
             {podeEditarConteudo ? (
-              <Link to="/Informacoes" className={Style.ctaButton}>
+<Link to="/Informacoes" className={Style.ctaButton}>
                 + Criar novo curso com IA
-              </Link>
+</Link>
             ) : (
-              <button
+<button
                 type="button"
                 onClick={rolarParaAcompanhamento}
                 className={Style.ctaButton}
               >
-                👁 Ver quem está assistindo
-              </button>
+                Ver quem está assistindo
+</button>
             )}
             {podeAprovarFuncionarios && (
-              <Link to="/Funcionarios" className={Style.secondaryBtn}>
+<Link to="/Funcionarios" className={Style.secondaryBtn}>
                 {pendentesAprovacao > 0
-                  ? `Gerenciar acessos e equipe (${pluralizar(pendentesAprovacao, "pendente", "pendentes")})`
-                  : "Gerenciar acessos e equipe"}
-              </Link>
+                  ?`Gerenciar acessos e equipe (${pluralizar(pendentesAprovacao,"pendente","pendentes")})`
+                  :"Gerenciar acessos e equipe"}
+</Link>
             )}
             {podeEditarConteudo && reportesPendentesCount > 0 && (
-              <button
+<button
                 type="button"
                 onClick={rolarParaFeedbacks}
                 className={Style.secondaryBtn}
                 style={{
-                  borderColor: "var(--rx-red-border)",
-                  backgroundColor: "var(--rx-red-soft)",
-                  color: "var(--rx-red-text)",
+                  borderColor:"var(--rx-red-border)",
+                  backgroundColor:"var(--rx-red-soft)",
+                  color:"var(--rx-red-text)",
                 }}
               >
-                ⚑ Reportes pendentes ({reportesPendentesCount})
-              </button>
+                Reportes pendentes ({reportesPendentesCount})
+</button>
             )}
-            <Link to="/selecaoCurso" className={Style.secondaryBtn}>
+<Link to="/selecaoCurso" className={Style.secondaryBtn}>
               Ver catálogo aluno
-            </Link>
-            <button
+</Link>
+<button
               type="button"
               onClick={carregarPainel}
               className={Style.refreshBtn}
               disabled={carregando}
             >
-              {carregando ? "Atualizando..." : "↻ Atualizar painel"}
-            </button>
-          </div>
-        </div>
+              {carregando ?"Atualizando..." :"↻ Atualizar painel"}
+</button>
+</div>
+</div>
 
-        <img src={notebook} alt="" className={Style.notebook} />
-      </section>
+<img src={notebook} alt="" className={Style.notebook} />
+</section>
 
       {erroConexao && (
-        <div className={Style.errorBanner} role="alert">
-          <span>{erroConexao}</span>
-          <button
+<div className={Style.errorBanner} role="alert">
+<span>{erroConexao}</span>
+<button
             type="button"
             onClick={carregarPainel}
             className={Style.clearFilterBtn}
           >
             Tentar novamente
-          </button>
-        </div>
+</button>
+</div>
       )}
 
-      <ManagerDashboard
+<ManagerDashboard
         cursos={cursos}
         usuarios={usuarios}
         matriculas={matriculas}
@@ -497,14 +497,14 @@ function Creator() {
         podeGerenciarFuncionarios={podeAprovarFuncionarios}
       />
 
-      <AcompanhamentoAlunosSection
+<AcompanhamentoAlunosSection
         matriculas={matriculas}
         cursos={cursos}
         usuarios={usuarios}
         carregando={carregando}
       />
 
-      <FeedbacksGestorSection
+<FeedbacksGestorSection
         painelFeedbacks={painelFeedbacks}
         cursos={cursos}
         usuarioId={usuario?.id || null}
@@ -514,21 +514,21 @@ function Creator() {
         onAtualizarPainel={recarregarFeedbacks}
       />
 
-      <section className={Style.courseSection}>
-        <div className={Style.sectionHeader}>
-          <h2 className={`${Style.sectionTitle} ${Style.sectionTitleGreen}`}>
+<section className={Style.courseSection}>
+<div className={Style.sectionHeader}>
+<h2 className={`${Style.sectionTitle} ${Style.sectionTitleGreen}`}>
             {podeEditarConteudo
-              ? `Gerenciar Cursos (${cursosFiltrados.length})`
-              : `Cursos da Organização (${cursosFiltrados.length})`}
-          </h2>
-          <span className={Style.resultCount}>
-            Exibindo {cursosFiltrados.length} de {pluralizar(cursos.length, "curso", "cursos")}
-          </span>
-        </div>
+              ?`Gerenciar Cursos (${cursosFiltrados.length})`
+              :`Cursos da Organização (${cursosFiltrados.length})`}
+</h2>
+<span className={Style.resultCount}>
+            Exibindo {cursosFiltrados.length} de {pluralizar(cursos.length,"curso","cursos")}
+</span>
+</div>
 
-        <div className={Style.filterToolbar}>
-          <div className={Style.searchInputWrap}>
-            <svg
+<div className={Style.filterToolbar}>
+<div className={Style.searchInputWrap}>
+<svg
               className={Style.searchIcon}
               width="16"
               height="16"
@@ -539,108 +539,108 @@ function Creator() {
               strokeLinecap="round"
               strokeLinejoin="round"
             >
-              <circle cx="11" cy="11" r="8" />
-              <line x1="21" y1="21" x2="16.65" y2="16.65" />
-            </svg>
-            <input
+<circle cx="11" cy="11" r="8" />
+<line x1="21" y1="21" x2="16.65" y2="16.65" />
+</svg>
+<input
               type="text"
               className={Style.searchInput}
               placeholder="Buscar por título, resumo ou autor..."
               value={busca}
               onChange={(e) => setBusca(e.target.value)}
             />
-          </div>
+</div>
 
           {podeEditarConteudo && (
-            <div className={Style.statusPills} role="group" aria-label="Filtrar por status">
-              <button
+<div className={Style.statusPills} role="group" aria-label="Filtrar por status">
+<button
                 type="button"
-                className={`${Style.statusPillBtn} ${filtroStatus === "todos" ? Style.statusPillBtnActive : ""}`}
+                className={`${Style.statusPillBtn} ${filtroStatus ==="todos" ? Style.statusPillBtnActive :""}`}
                 onClick={() => setFiltroStatus("todos")}
               >
                 Todos
-              </button>
-              <button
+</button>
+<button
                 type="button"
-                className={`${Style.statusPillBtn} ${filtroStatus === "ativos" ? Style.statusPillBtnActive : ""}`}
+                className={`${Style.statusPillBtn} ${filtroStatus ==="ativos" ? Style.statusPillBtnActive :""}`}
                 onClick={() => setFiltroStatus("ativos")}
               >
                 Ativos
-              </button>
-              <button
+</button>
+<button
                 type="button"
-                className={`${Style.statusPillBtn} ${filtroStatus === "pausados" ? Style.statusPillBtnActive : ""}`}
+                className={`${Style.statusPillBtn} ${filtroStatus ==="pausados" ? Style.statusPillBtnActive :""}`}
                 onClick={() => setFiltroStatus("pausados")}
               >
                 Pausados
-              </button>
-            </div>
+</button>
+</div>
           )}
 
-          <select
+<select
             className={Style.filterSelect}
             value={filtroDept}
             onChange={(e) => setFiltroDept(e.target.value)}
             aria-label="Filtrar por departamento"
           >
-            <option value="TODOS">Todos os setores</option>
+<option value="TODOS">Todos os setores</option>
             {DEPARTAMENTOS.map((dept) => (
-              <option key={dept} value={dept}>
+<option key={dept} value={dept}>
                 {ROTULOS_DEPARTAMENTO[dept] || dept}
-              </option>
+</option>
             ))}
-          </select>
+</select>
 
-          <select
+<select
             className={Style.filterSelect}
             value={ordenacao}
             onChange={(e) => setOrdenacao(e.target.value)}
             aria-label="Ordenar cursos"
           >
-            <option value="recentes">Mais recentes</option>
-            <option value="aulas">Mais aulas</option>
-            <option value="titulo">Ordem alfabética</option>
-          </select>
+<option value="recentes">Mais recentes</option>
+<option value="aulas">Mais aulas</option>
+<option value="titulo">Ordem alfabética</option>
+</select>
 
           {filtrosAtivos && (
-            <button
+<button
               type="button"
               className={Style.clearFilterBtn}
               onClick={limparFiltros}
             >
               Limpar filtros
-            </button>
+</button>
           )}
-        </div>
+</div>
 
         {carregando ? (
-          <div className={Style.emptyStateBox}>
-            <p>Carregando cursos e indicadores do banco de dados...</p>
-          </div>
+<div className={Style.emptyStateBox}>
+<p>Carregando cursos e indicadores do banco de dados...</p>
+</div>
         ) : cursosFiltrados.length === 0 ? (
-          <div className={Style.emptyStateBox}>
-            <p>
+<div className={Style.emptyStateBox}>
+<p>
               {cursos.length === 0
-                ? "Nenhum curso cadastrado ainda para esta organização."
-                : "Nenhum curso encontrado com os filtros aplicados."}
-            </p>
+                ?"Nenhum curso cadastrado ainda para esta organização."
+                :"Nenhum curso encontrado com os filtros aplicados."}
+</p>
             {filtrosAtivos ? (
-              <button
+<button
                 type="button"
                 className={Style.clearFilterBtn}
                 onClick={limparFiltros}
               >
                 Mostrar todos os cursos
-              </button>
+</button>
             ) : podeEditarConteudo ? (
-              <Link to="/Informacoes" className={Style.ctaButton}>
+<Link to="/Informacoes" className={Style.ctaButton}>
                 + Criar primeiro curso com IA
-              </Link>
+</Link>
             ) : null}
-          </div>
+</div>
         ) : (
-          <div className={Style.carousel}>
-            <div className={Style.courseGrid}>
+<div className={Style.carousel}>
+<div className={Style.courseGrid}>
               {cursosFiltrados.map((curso, index) => {
                 const resumo = calcularResumoCurso(
                   curso,
@@ -651,12 +651,12 @@ function Creator() {
                 const feedbackCurso = resumoFeedbackPorCurso.get(curso.id);
 
                 return (
-                  <article
+<article
                     key={curso.id}
-                    className={`${Style.courseCard} ${!estaAtivo ? Style.courseCardPaused : ""}`}
+                    className={`${Style.courseCard} ${!estaAtivo ? Style.courseCardPaused :""}`}
                   >
-                    <div className={Style.coverWrapper}>
-                      <img
+<div className={Style.coverWrapper}>
+<img
                         src={
                           resolverUrlMidia(curso.imagemCapa) ||
                           CAPAS_PADRAO[index % CAPAS_PADRAO.length]
@@ -668,239 +668,239 @@ function Creator() {
                           e.currentTarget.src = CAPAS_PADRAO[index % CAPAS_PADRAO.length];
                         }}
                       />
-                      <div className={Style.coverBadges}>
-                        <span
+<div className={Style.coverBadges}>
+<span
                           className={
                             estaAtivo
                               ? Style.statusBadgeActive
                               : Style.statusBadgePaused
                           }
                         >
-                          {estaAtivo ? "Ativo" : "Pausado"}
-                        </span>
-                        <span
+                          {estaAtivo ?"Ativo" :"Pausado"}
+</span>
+<span
                           className={Style.deptBadge}
                           title={obterRotuloVisibilidade(curso.visibilidade)}
                         >
                           {obterRotuloVisibilidade(curso.visibilidade)}
-                        </span>
-                      </div>
-                    </div>
+</span>
+</div>
+</div>
 
-                    <div className={Style.courseBody}>
-                      <div>
-                        <h3 className={Style.courseTitle}>{curso.titulo}</h3>
+<div className={Style.courseBody}>
+<div>
+<h3 className={Style.courseTitle}>{curso.titulo}</h3>
                         {curso.subDescricao && (
-                          <p className={Style.subDescClamp}>{curso.subDescricao}</p>
+<p className={Style.subDescClamp}>{curso.subDescricao}</p>
                         )}
-                      </div>
+</div>
 
-                      <div className={Style.courseAuthorRow}>
-                        <p className={Style.courseAuthor}>
-                          <span className={Style.authorAvatar}>
+<div className={Style.courseAuthorRow}>
+<p className={Style.courseAuthor}>
+<span className={Style.authorAvatar}>
                             {obterIniciais(curso.autor?.nome)}
-                          </span>
-                          <span className={Style.authorNameText}>
-                            {curso.autor?.nome || "Autor REMIXE"}
-                          </span>
-                        </p>
-                        <span className={Style.workloadChip}>
-                          {pluralizar(resumo.totalAulas, "aula", "aulas")} • {curso.cargaHoraria || 1}h
-                        </span>
-                      </div>
+</span>
+<span className={Style.authorNameText}>
+                            {curso.autor?.nome ||"Autor REMIXE"}
+</span>
+</p>
+<span className={Style.workloadChip}>
+                          {pluralizar(resumo.totalAulas,"aula","aulas")} • {curso.cargaHoraria || 1}h
+</span>
+</div>
 
-                      <p
+<p
                         style={{
-                          margin: "0",
-                          fontSize: "0.78rem",
-                          fontWeight: "700",
-                          color: validade.bloqueado ? "var(--rx-red-text)" : "var(--rx-text-muted)",
-                          backgroundColor: validade.bloqueado ? "var(--rx-red-soft)" : "var(--rx-bg-subtle)",
-                          border: `1px solid ${validade.bloqueado ? "var(--rx-red-border)" : "var(--rx-border-subtle)"}`,
-                          borderRadius: "8px",
-                          padding: "5px 10px",
+                          margin:"0",
+                          fontSize:"0.78rem",
+                          fontWeight:"700",
+                          color: validade.bloqueado ?"var(--rx-red-text)" :"var(--rx-text-muted)",
+                          backgroundColor: validade.bloqueado ?"var(--rx-red-soft)" :"var(--rx-bg-subtle)",
+                          border:`1px solid ${validade.bloqueado ?"var(--rx-red-border)" :"var(--rx-border-subtle)"}`,
+                          borderRadius:"8px",
+                          padding:"5px 10px",
                         }}
                       >
                         ⏱ {validade.resumo}
-                      </p>
+</p>
 
                       {feedbackCurso &&
                         (feedbackCurso.totalAvaliacoes > 0 ||
                           feedbackCurso.reportesAbertos > 0) && (
-                          <div
+<div
                             style={{
-                              display: "flex",
-                              alignItems: "center",
-                              gap: "8px",
-                              flexWrap: "wrap",
-                              fontSize: "0.75rem",
-                              fontWeight: "700",
+                              display:"flex",
+                              alignItems:"center",
+                              gap:"8px",
+                              flexWrap:"wrap",
+                              fontSize:"0.75rem",
+                              fontWeight:"700",
                             }}
                           >
                             {feedbackCurso.totalAvaliacoes > 0 && (
-                              <span
+<span
                                 style={{
-                                  padding: "3px 9px",
-                                  borderRadius: "999px",
-                                  backgroundColor: "var(--rx-amber-soft)",
-                                  border: "1px solid var(--rx-amber-border)",
-                                  color: "var(--rx-amber-text)",
+                                  padding:"3px 9px",
+                                  borderRadius:"999px",
+                                  backgroundColor:"var(--rx-amber-soft)",
+                                  border:"1px solid var(--rx-amber-border)",
+                                  color:"var(--rx-amber-text)",
                                 }}
                               >
                                 ⭐ {Number(feedbackCurso.mediaNota).toFixed(1)} (
                                 {feedbackCurso.totalAvaliacoes})
-                              </span>
+</span>
                             )}
                             {feedbackCurso.reportesAbertos > 0 && (
-                              <button
+<button
                                 type="button"
                                 onClick={rolarParaFeedbacks}
                                 style={{
-                                  padding: "3px 9px",
-                                  borderRadius: "999px",
-                                  backgroundColor: "var(--rx-red-soft)",
-                                  border: "1px solid var(--rx-red-border)",
-                                  color: "var(--rx-red-text)",
-                                  fontFamily: "inherit",
-                                  fontSize: "0.75rem",
-                                  fontWeight: "700",
-                                  cursor: "pointer",
+                                  padding:"3px 9px",
+                                  borderRadius:"999px",
+                                  backgroundColor:"var(--rx-red-soft)",
+                                  border:"1px solid var(--rx-red-border)",
+                                  color:"var(--rx-red-text)",
+                                  fontFamily:"inherit",
+                                  fontSize:"0.75rem",
+                                  fontWeight:"700",
+                                  cursor:"pointer",
                                 }}
                               >
-                                ⚑ {pluralizar(feedbackCurso.reportesAbertos, "reporte", "reportes")}
-                              </button>
+                                {pluralizar(feedbackCurso.reportesAbertos,"reporte","reportes")}
+</button>
                             )}
-                          </div>
+</div>
                         )}
 
-                      <div className={Style.formatChips}>
-                        <span
-                          className={`${Style.formatChip} ${resumo.formatosPresentes.video ? Style.formatChipReady : ""}`}
+<div className={Style.formatChips}>
+<span
+                          className={`${Style.formatChip} ${resumo.formatosPresentes.video ? Style.formatChipReady :""}`}
                         >
                           Vídeo
-                        </span>
-                        <span
-                          className={`${Style.formatChip} ${resumo.formatosPresentes.slides ? Style.formatChipReady : ""}`}
+</span>
+<span
+                          className={`${Style.formatChip} ${resumo.formatosPresentes.slides ? Style.formatChipReady :""}`}
                         >
                           Slides
-                        </span>
-                        <span
-                          className={`${Style.formatChip} ${resumo.formatosPresentes.audio ? Style.formatChipReady : ""}`}
+</span>
+<span
+                          className={`${Style.formatChip} ${resumo.formatosPresentes.audio ? Style.formatChipReady :""}`}
                         >
                           Áudio
-                        </span>
-                        <span
-                          className={`${Style.formatChip} ${resumo.formatosPresentes.pdf ? Style.formatChipReady : ""}`}
+</span>
+<span
+                          className={`${Style.formatChip} ${resumo.formatosPresentes.pdf ? Style.formatChipReady :""}`}
                         >
                           PDF
-                        </span>
-                        <span
-                          className={`${Style.formatChip} ${resumo.formatosPresentes.quiz ? Style.formatChipReady : ""}`}
+</span>
+<span
+                          className={`${Style.formatChip} ${resumo.formatosPresentes.quiz ? Style.formatChipReady :""}`}
                         >
                           Quiz
-                        </span>
-                      </div>
+</span>
+</div>
 
-                      <div className={Style.progressBlock}>
-                        <div className={Style.progressInfo}>
-                          <span>
+<div className={Style.progressBlock}>
+<div className={Style.progressInfo}>
+<span>
                             {resumo.temMatriculas
-                              ? `Conclusão (${pluralizar(resumo.totalMatriculas, "aluno", "alunos")})`
-                              : "Prontidão Materiais IA"}
-                          </span>
-                          <span className={Style.progressValue}>
+                              ?`Conclusão (${pluralizar(resumo.totalMatriculas,"aluno","alunos")})`
+                              :"Prontidão Materiais IA"}
+</span>
+<span className={Style.progressValue}>
                             {resumo.temMatriculas
-                              ? `${resumo.mediaProgresso}%`
-                              : `${resumo.coberturaIaPercent}%`}
-                          </span>
-                        </div>
-                        <div className={Style.progressTrack}>
-                          <div
+                              ?`${resumo.mediaProgresso}%`
+                              :`${resumo.coberturaIaPercent}%`}
+</span>
+</div>
+<div className={Style.progressTrack}>
+<div
                             className={
                               resumo.temMatriculas
                                 ? Style.progressFillBlue
                                 : Style.progressFill
                             }
                             style={{
-                              width: `${
+                              width:`${
                                 resumo.temMatriculas
                                   ? resumo.mediaProgresso
                                   : resumo.coberturaIaPercent
                               }%`,
                             }}
                           />
-                        </div>
-                      </div>
+</div>
+</div>
 
-                      <div className={Style.courseActions}>
+<div className={Style.courseActions}>
                         {podeEditarConteudo ? (
-                          <>
-                            <button
+<>
+<button
                               type="button"
                               className={Style.configButton}
                               onClick={() => setCursoEmEdicao(curso)}
                             >
                               Configurar
-                            </button>
-                            <Link
+</button>
+<Link
                               to={`/estudio-ia?cursoId=${curso.id}&passo=2`}
                               className={Style.configButton}
-                              style={{ textDecoration: "none", textAlign: "center" }}
+                              style={{ textDecoration:"none", textAlign:"center" }}
                               title="Editar módulos, aulas e publicar no Wizard de 3 etapas"
                             >
-                              {estaAtivo ? "Módulos" : "Revisar"}
-                            </Link>
-                            <button
+                              {estaAtivo ?"Módulos" :"Revisar"}
+</Link>
+<button
                               type="button"
                               className={Style.toggleButton}
                               onClick={() => alternarStatusCurso(curso)}
                               disabled={alternandoId === curso.id}
-                              title={estaAtivo ? "Pausar curso" : "Publicar curso"}
+                              title={estaAtivo ?"Pausar curso" :"Publicar curso"}
                             >
                               {alternandoId === curso.id
-                                ? "..."
+                                ?"..."
                                 : estaAtivo
-                                ? "Pausar"
-                                : "Publicar"}
-                            </button>
-                            <Link
+                                ?"Pausar"
+                                :"Publicar"}
+</button>
+<Link
                               to={`/aula?id=${curso.id}&preview=gestor`}
                               className={Style.previewButton}
                               title="Visualizar como aluno"
                             >
                               Abrir
-                            </Link>
-                            <button
+</Link>
+<button
                               type="button"
                               className={Style.deleteButton}
                               aria-label="Excluir curso"
                               onClick={() => excluirCurso(curso.id, curso.titulo)}
                             >
-                              <img src={trash} alt="Excluir" />
-                            </button>
-                          </>
+<img src={trash} alt="Excluir" />
+</button>
+</>
                         ) : (
-                          <Link
+<Link
                             to={`/aula?id=${curso.id}&preview=gestor`}
                             className={Style.previewButton}
-                            style={{ width: "100%", textAlign: "center" }}
+                            style={{ width:"100%", textAlign:"center" }}
                             title="Assistir e visualizar conteúdos do curso"
                           >
                             Assistir Curso
-                          </Link>
+</Link>
                         )}
-                      </div>
-                    </div>
-                  </article>
+</div>
+</div>
+</article>
                 );
               })}
-            </div>
-          </div>
+</div>
+</div>
         )}
-      </section>
+</section>
 
       {cursoEmEdicao && (
-        <EditCourseModal
+<EditCourseModal
           key={cursoEmEdicao.id}
           curso={cursoEmEdicao}
           urlBackend={URL_BACKEND}
@@ -909,13 +909,13 @@ function Creator() {
         />
       )}
 
-      <ConfirmDialogModal
+<ConfirmDialogModal
         aberto={Boolean(cursoParaExcluir)}
         titulo="Excluir curso permanentemente"
         descricao={
           cursoParaExcluir
-            ? `Tem certeza de que deseja excluir o curso "${cursoParaExcluir.titulo}"? Esta ação removerá os módulos, materiais e matrículas associadas.`
-            : ""
+            ?`Tem certeza de que deseja excluir o curso"${cursoParaExcluir.titulo}"? Esta ação removerá os módulos, materiais e matrículas associadas.`
+            :""
         }
         textoConfirmar="Sim, excluir curso"
         textoCancelar="Cancelar"
@@ -924,7 +924,7 @@ function Creator() {
         onConfirmar={confirmarExclusaoCurso}
         onCancelar={() => setCursoParaExcluir(null)}
       />
-    </div>
+</div>
   );
 }
 

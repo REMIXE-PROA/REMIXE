@@ -1,18 +1,18 @@
-import { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
-import Style from "./managerDashboard.module.css";
+import { useState, useEffect } from"react";
+import { Link } from"react-router-dom";
+import Style from"./managerDashboard.module.css";
 import {
   DEPARTAMENTOS,
   ROTULOS_DEPARTAMENTO,
   montarPayloadAtualizacaoCurso,
-} from "./dashboardMetrics";
-import { resolverUrlMidia } from "../../utils/apiConfig";
+} from"./dashboardMetrics";
+import { resolverUrlMidia } from"../../utils/apiConfig";
 
 function EditCourseModal({ curso, urlBackend, onFechar, onSalvo }) {
-  const [titulo, setTitulo] = useState(() => curso?.titulo || "");
-  const [subDescricao, setSubDescricao] = useState(() => curso?.subDescricao || "");
-  const [descricao, setDescricao] = useState(() => curso?.descricao || "");
-  const [imagemCapa, setImagemCapa] = useState(() => curso?.imagemCapa || "");
+  const [titulo, setTitulo] = useState(() => curso?.titulo ||"");
+  const [subDescricao, setSubDescricao] = useState(() => curso?.subDescricao ||"");
+  const [descricao, setDescricao] = useState(() => curso?.descricao ||"");
+  const [imagemCapa, setImagemCapa] = useState(() => curso?.imagemCapa ||"");
   const [opcoesCapa, setOpcoesCapa] = useState([]);
   const [carregandoCapa, setCarregandoCapa] = useState(false);
   const [cargaHoraria, setCargaHoraria] = useState(() => curso?.cargaHoraria || 1);
@@ -27,7 +27,7 @@ function EditCourseModal({ curso, urlBackend, onFechar, onSalvo }) {
     () => curso?.tentativasQuiz ?? 3
   );
   const [criterioConclusao, setCriterioConclusao] = useState(
-    () => curso?.criterioConclusao || "TODAS_AULAS"
+    () => curso?.criterioConclusao ||"TODAS_AULAS"
   );
   const [emitirCertificado, setEmitirCertificado] = useState(
     () => curso?.emitirCertificado !== false
@@ -38,12 +38,12 @@ function EditCourseModal({ curso, urlBackend, onFechar, onSalvo }) {
   const [permitirContinuarOndeParou] = useState(
     () => curso?.permitirContinuarOndeParou !== false
   );
-  const [nomeTurma, setNomeTurma] = useState(() => curso?.nomeTurma || "Turma Atual");
+  const [nomeTurma, setNomeTurma] = useState(() => curso?.nomeTurma ||"Turma Atual");
   const [dataInicioTurma, setDataInicioTurma] = useState(
-    () => (curso?.dataInicioTurma ? String(curso.dataInicioTurma).slice(0, 10) : "")
+    () => (curso?.dataInicioTurma ? String(curso.dataInicioTurma).slice(0, 10) :"")
   );
   const [dataFimTurma, setDataFimTurma] = useState(
-    () => (curso?.dataFimTurma ? String(curso.dataFimTurma).slice(0, 10) : "")
+    () => (curso?.dataFimTurma ? String(curso.dataFimTurma).slice(0, 10) :"")
   );
   const [prazoDiasAcesso, setPrazoDiasAcesso] = useState(
     () => (curso?.prazoDiasAcesso === 0 ? 0 : curso?.prazoDiasAcesso ?? 90)
@@ -72,15 +72,15 @@ function EditCourseModal({ curso, urlBackend, onFechar, onSalvo }) {
     setCarregandoCapa(true);
     try {
       const resp = await fetch(`${urlBackend}/cursos/${curso.id}/gerar-capa-editorial`, {
-        method: "POST",
+        method:"POST",
       });
       if (resp.ok) {
         const dados = await resp.json();
         if (dados?.imagemCapa) {
           setImagemCapa(dados.imagemCapa);
           setOpcoesCapa((prev) => [
-            { id: `ed_${Date.now()}`, rotulo: "Capa Temática do Curso", url: dados.imagemCapa },
-            ...prev.filter((p) => p.id !== "editorial"),
+            { id:`ed_${Date.now()}`, rotulo:"Capa Temática do Curso", url: dados.imagemCapa },
+            ...prev.filter((p) => p.id !=="editorial"),
           ]);
         }
       }
@@ -97,8 +97,8 @@ function EditCourseModal({ curso, urlBackend, onFechar, onSalvo }) {
     setCarregandoCapa(true);
     try {
       const resp = await fetch(`${urlBackend}/cursos/${curso.id}/upload-capa`, {
-        method: "POST",
-        headers: { "x-nome-arquivo": encodeURIComponent(arq.name) },
+        method:"POST",
+        headers: {"x-nome-arquivo": encodeURIComponent(arq.name) },
         body: arq,
       });
       if (resp.ok) {
@@ -106,7 +106,7 @@ function EditCourseModal({ curso, urlBackend, onFechar, onSalvo }) {
         if (dados?.imagemCapa) {
           setImagemCapa(dados.imagemCapa);
           setOpcoesCapa((prev) => [
-            { id: `up_${Date.now()}`, rotulo: arq.name, url: dados.imagemCapa },
+            { id:`up_${Date.now()}`, rotulo: arq.name, url: dados.imagemCapa },
             ...prev,
           ]);
         }
@@ -121,7 +121,7 @@ function EditCourseModal({ curso, urlBackend, onFechar, onSalvo }) {
   useEffect(() => {
     if (!curso) return;
     const onKeyDown = (e) => {
-      if (e.key === "Escape" && !salvando && !sincronizando) {
+      if (e.key ==="Escape" && !salvando && !sincronizando) {
         onFechar();
       }
     };
@@ -147,7 +147,7 @@ function EditCourseModal({ curso, urlBackend, onFechar, onSalvo }) {
       return;
     }
 
-    if (dataInicioTurma && dataFimTurma && dataFimTurma < dataInicioTurma) {
+    if (dataInicioTurma && dataFimTurma && dataFimTurma< dataInicioTurma) {
       setErro("A data de encerramento da turma não pode ser anterior ao início.");
       return;
     }
@@ -167,11 +167,11 @@ function EditCourseModal({ curso, urlBackend, onFechar, onSalvo }) {
         notaMinimaAprovacao: Math.min(100, Math.max(0, Number(notaMinimaAprovacao) || 70)),
         tentativasQuiz: Math.max(1, Number(tentativasQuiz) || 3),
         criterioConclusao,
-        nomeTurma: nomeTurma.trim() || "Turma Atual",
+        nomeTurma: nomeTurma.trim() ||"Turma Atual",
         dataInicioTurma: dataInicioTurma || null,
         dataFimTurma: dataFimTurma || null,
         prazoDiasAcesso:
-          prazoDiasAcesso === "" || prazoDiasAcesso === null
+          prazoDiasAcesso ==="" || prazoDiasAcesso === null
             ? 90
             : Math.max(0, Number(prazoDiasAcesso) || 0),
         atualizarPeriodoTurma: true,
@@ -179,14 +179,14 @@ function EditCourseModal({ curso, urlBackend, onFechar, onSalvo }) {
       });
 
       const resp = await fetch(`${urlBackend}/cursos/${curso.id}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
+        method:"PUT",
+        headers: {"Content-Type":"application/json" },
         body: JSON.stringify(payload),
       });
 
       if (!resp.ok) {
         const errBody = await resp.json().catch(() => ({}));
-        throw new Error(errBody?.erro || `Erro HTTP ${resp.status}`);
+        throw new Error(errBody?.erro ||`Erro HTTP ${resp.status}`);
       }
 
       const cursoAtualizado = await resp.json();
@@ -207,15 +207,15 @@ function EditCourseModal({ curso, urlBackend, onFechar, onSalvo }) {
     setSincronizando(true);
     try {
       const resp = await fetch(
-        `${urlBackend}/cursos/sincronizar-materiais-shorts?cursoId=${curso.id}`,
-        { method: "POST" }
+`${urlBackend}/cursos/sincronizar-materiais-shorts?cursoId=${curso.id}`,
+        { method:"POST" }
       );
       if (!resp.ok) {
         throw new Error(`Erro HTTP ${resp.status}`);
       }
       const res = await resp.json();
       setMensagem(
-        `Sincronização concluída! Recursos atualizados: ${res.recursosAtualizados ?? 0}.`
+`Sincronização concluída! Recursos atualizados: ${res.recursosAtualizados ?? 0}.`
       );
       onSalvo(null, true);
     } catch (err) {
@@ -227,7 +227,7 @@ function EditCourseModal({ curso, urlBackend, onFechar, onSalvo }) {
   };
 
   return (
-    <div
+<div
       className={Style.modalBackdrop}
       onClick={(e) => {
         if (e.target === e.currentTarget && !salvando && !sincronizando) {
@@ -235,53 +235,53 @@ function EditCourseModal({ curso, urlBackend, onFechar, onSalvo }) {
         }
       }}
     >
-      <div className={Style.modalDialog} role="dialog" aria-modal="true" aria-labelledby="modal-curso-titulo">
-        <div className={Style.modalHeader}>
-          <div>
-            <h2 id="modal-curso-titulo" className={Style.modalTitle}>
+<div className={Style.modalDialog} role="dialog" aria-modal="true" aria-labelledby="modal-curso-titulo">
+<div className={Style.modalHeader}>
+<div>
+<h2 id="modal-curso-titulo" className={Style.modalTitle}>
               Configurar Curso #{curso.id}
-            </h2>
-            <p className={Style.modalSubtitle}>
+</h2>
+<p className={Style.modalSubtitle}>
               Edite informações, visibilidade por setor e regras de aprovação
-            </p>
-          </div>
-          <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-            <Link
+</p>
+</div>
+<div style={{ display:"flex", alignItems:"center", gap:"10px" }}>
+<Link
               to={`/Informacoes?cursoId=${curso.id}&passo=2`}
               style={{
-                padding: "8px 14px",
-                borderRadius: "10px",
-                backgroundColor: "var(--rx-accent-soft)",
-                border: "1px solid var(--rx-accent-border)",
-                color: "var(--rx-accent-text)",
-                fontSize: "0.82rem",
-                fontWeight: "700",
-                textDecoration: "none",
+                padding:"8px 14px",
+                borderRadius:"10px",
+                backgroundColor:"var(--rx-accent-soft)",
+                border:"1px solid var(--rx-accent-border)",
+                color:"var(--rx-accent-text)",
+                fontSize:"0.82rem",
+                fontWeight:"700",
+                textDecoration:"none",
               }}
             >
-              ✏️ Editar Módulos no Wizard
-            </Link>
-            <button
+              Editar Módulos no Wizard
+</Link>
+<button
               type="button"
               className={Style.modalCloseBtn}
               onClick={onFechar}
               disabled={salvando || sincronizando}
               aria-label="Fechar modal"
             >
-              ✕
-            </button>
-          </div>
-        </div>
+              
+</button>
+</div>
+</div>
 
-        <form onSubmit={salvarAlteracoes} className={Style.modalBody}>
-          {erro && <div className={Style.feedbackError}>{erro}</div>}
-          {mensagem && <div className={Style.feedbackSuccess}>{mensagem}</div>}
+<form onSubmit={salvarAlteracoes} className={Style.modalBody}>
+          {erro &&<div className={Style.feedbackError}>{erro}</div>}
+          {mensagem &&<div className={Style.feedbackSuccess}>{mensagem}</div>}
 
-          <div className={Style.formField}>
-            <label htmlFor="edit-titulo" className={Style.formLabel}>
+<div className={Style.formField}>
+<label htmlFor="edit-titulo" className={Style.formLabel}>
               Título do Curso *
-            </label>
-            <input
+</label>
+<input
               id="edit-titulo"
               className={Style.formInput}
               type="text"
@@ -289,148 +289,148 @@ function EditCourseModal({ curso, urlBackend, onFechar, onSalvo }) {
               onChange={(e) => setTitulo(e.target.value)}
               required
             />
-          </div>
+</div>
 
-          <div className={Style.formField}>
-            <label htmlFor="edit-subdesc" className={Style.formLabel}>
+<div className={Style.formField}>
+<label htmlFor="edit-subdesc" className={Style.formLabel}>
               Sub-descrição / Resumo curto
-            </label>
-            <input
+</label>
+<input
               id="edit-subdesc"
               className={Style.formInput}
               type="text"
               value={subDescricao}
               onChange={(e) => setSubDescricao(e.target.value)}
             />
-          </div>
+</div>
 
-          <div className={Style.formField}>
-            <label className={Style.formLabel}>
+<div className={Style.formField}>
+<label className={Style.formLabel}>
               Capa do Curso (Frames reais do vídeo ou imagem personalizada)
-            </label>
-            <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+</label>
+<div style={{ display:"flex", flexDirection:"column", gap:"10px" }}>
               {opcoesCapa.length > 0 && (
-                <div
+<div
                   style={{
-                    display: "grid",
-                    gridTemplateColumns: "repeat(auto-fill, minmax(120px, 1fr))",
-                    gap: "8px",
+                    display:"grid",
+                    gridTemplateColumns:"repeat(auto-fill, minmax(120px, 1fr))",
+                    gap:"8px",
                   }}
                 >
                   {opcoesCapa.map((op) => {
                     const ativa = imagemCapa === op.url;
                     return (
-                      <button
+<button
                         key={op.id}
                         type="button"
                         onClick={() => setImagemCapa(op.url)}
                         style={{
-                          padding: "5px",
-                          borderRadius: "10px",
-                          border: ativa ? "2px solid var(--rx-accent)" : "1px solid var(--rx-border-strong)",
-                          background: ativa ? "var(--rx-accent-soft)" : "transparent",
-                          cursor: "pointer",
-                          textAlign: "left",
+                          padding:"5px",
+                          borderRadius:"10px",
+                          border: ativa ?"2px solid var(--rx-accent)" :"1px solid var(--rx-border-strong)",
+                          background: ativa ?"var(--rx-accent-soft)" :"transparent",
+                          cursor:"pointer",
+                          textAlign:"left",
                         }}
                       >
-                        <img
+<img
                           src={resolverUrlMidia(op.url)}
                           alt={op.rotulo}
                           style={{
-                            width: "100%",
-                            aspectRatio: "16/9",
-                            objectFit: "cover",
-                            borderRadius: "6px",
-                            display: "block",
+                            width:"100%",
+                            aspectRatio:"16/9",
+                            objectFit:"cover",
+                            borderRadius:"6px",
+                            display:"block",
                           }}
                         />
-                        <span style={{ fontSize: "11px", fontWeight: 700, display: "block", marginTop: "4px" }}>
-                          {ativa ? "✓ " : ""}
+<span style={{ fontSize:"11px", fontWeight: 700, display:"block", marginTop:"4px" }}>
+                          {ativa ?"" :""}
                           {op.rotulo}
-                        </span>
-                      </button>
+</span>
+</button>
                     );
                   })}
-                </div>
+</div>
               )}
-              <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
-                <button
+<div style={{ display:"flex", gap:"8px", flexWrap:"wrap" }}>
+<button
                   type="button"
                   onClick={handleGerarCapaTematicaModal}
                   disabled={carregandoCapa}
                   style={{
-                    padding: "6px 12px",
-                    borderRadius: "8px",
-                    border: "1px solid var(--rx-accent)",
-                    background: "var(--rx-accent-soft)",
-                    color: "var(--rx-accent-text)",
-                    fontSize: "12px",
+                    padding:"6px 12px",
+                    borderRadius:"8px",
+                    border:"1px solid var(--rx-accent)",
+                    background:"var(--rx-accent-soft)",
+                    color:"var(--rx-accent-text)",
+                    fontSize:"12px",
                     fontWeight: 700,
-                    cursor: "pointer",
+                    cursor:"pointer",
                   }}
                 >
-                  {carregandoCapa ? "Gerando..." : "✨ Gerar Capa Temática do Curso"}
-                </button>
-                <label
+                  {carregandoCapa ?"Gerando..." :"Gerar Capa Temática do Curso"}
+</button>
+<label
                   style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: "6px",
-                    padding: "6px 12px",
-                    borderRadius: "8px",
-                    border: "1px solid var(--rx-accent)",
-                    fontSize: "12px",
+                    display:"inline-flex",
+                    alignItems:"center",
+                    gap:"6px",
+                    padding:"6px 12px",
+                    borderRadius:"8px",
+                    border:"1px solid var(--rx-accent)",
+                    fontSize:"12px",
                     fontWeight: 700,
-                    cursor: "pointer",
+                    cursor:"pointer",
                   }}
                 >
-                  <span>📁 Enviar Imagem de Capa Própria</span>
-                  <input
+<span>Enviar Imagem de Capa Própria</span>
+<input
                     type="file"
                     accept="image/*"
                     onChange={handleUploadCapaModal}
                     disabled={carregandoCapa}
                     hidden
                   />
-                </label>
-              </div>
-            </div>
-          </div>
+</label>
+</div>
+</div>
+</div>
 
-          <div className={Style.formField}>
-            <label htmlFor="edit-desc" className={Style.formLabel}>
+<div className={Style.formField}>
+<label htmlFor="edit-desc" className={Style.formLabel}>
               Descrição Completa do Curso
-            </label>
-            <textarea
+</label>
+<textarea
               id="edit-desc"
               className={Style.formTextarea}
               rows={3}
               value={descricao}
               onChange={(e) => setDescricao(e.target.value)}
             />
-          </div>
+</div>
 
-          <div className={Style.formRow3}>
-            <div className={Style.formField}>
-              <label htmlFor="edit-status" className={Style.formLabel}>
+<div className={Style.formRow3}>
+<div className={Style.formField}>
+<label htmlFor="edit-status" className={Style.formLabel}>
                 Status
-              </label>
-              <select
+</label>
+<select
                 id="edit-status"
                 className={Style.formSelect}
-                value={ativo ? "true" : "false"}
-                onChange={(e) => setAtivo(e.target.value === "true")}
+                value={ativo ?"true" :"false"}
+                onChange={(e) => setAtivo(e.target.value ==="true")}
               >
-                <option value="true">Publicado (Ativo)</option>
-                <option value="false">Pausado (Rascunho)</option>
-              </select>
-            </div>
+<option value="true">Publicado (Ativo)</option>
+<option value="false">Pausado (Rascunho)</option>
+</select>
+</div>
 
-            <div className={Style.formField}>
-              <label htmlFor="edit-carga" className={Style.formLabel}>
+<div className={Style.formField}>
+<label htmlFor="edit-carga" className={Style.formLabel}>
                 Carga Horária (h)
-              </label>
-              <input
+</label>
+<input
                 id="edit-carga"
                 className={Style.formInput}
                 type="number"
@@ -438,30 +438,30 @@ function EditCourseModal({ curso, urlBackend, onFechar, onSalvo }) {
                 value={cargaHoraria}
                 onChange={(e) => setCargaHoraria(e.target.value)}
               />
-            </div>
+</div>
 
-            <div className={Style.formField}>
-              <label htmlFor="edit-criterio" className={Style.formLabel}>
+<div className={Style.formField}>
+<label htmlFor="edit-criterio" className={Style.formLabel}>
                 Critério de Conclusão
-              </label>
-              <select
+</label>
+<select
                 id="edit-criterio"
                 className={Style.formSelect}
                 value={criterioConclusao}
                 onChange={(e) => setCriterioConclusao(e.target.value)}
               >
-                <option value="TODAS_AULAS">Completar todas as aulas</option>
-                <option value="AVALIACOES">Aprovação nas avaliações</option>
-              </select>
-            </div>
-          </div>
+<option value="TODAS_AULAS">Completar todas as aulas</option>
+<option value="AVALIACOES">Aprovação nas avaliações</option>
+</select>
+</div>
+</div>
 
-          <div className={Style.formRow2}>
-            <div className={Style.formField}>
-              <label htmlFor="edit-nota" className={Style.formLabel}>
+<div className={Style.formRow2}>
+<div className={Style.formField}>
+<label htmlFor="edit-nota" className={Style.formLabel}>
                 Nota mínima de aprovação (%)
-              </label>
-              <input
+</label>
+<input
                 id="edit-nota"
                 className={Style.formInput}
                 type="number"
@@ -470,13 +470,13 @@ function EditCourseModal({ curso, urlBackend, onFechar, onSalvo }) {
                 value={notaMinimaAprovacao}
                 onChange={(e) => setNotaMinimaAprovacao(e.target.value)}
               />
-            </div>
+</div>
 
-            <div className={Style.formField}>
-              <label htmlFor="edit-tentativas" className={Style.formLabel}>
+<div className={Style.formField}>
+<label htmlFor="edit-tentativas" className={Style.formLabel}>
                 Tentativas no Quiz antes da trava
-              </label>
-              <input
+</label>
+<input
                 id="edit-tentativas"
                 className={Style.formInput}
                 type="number"
@@ -485,40 +485,40 @@ function EditCourseModal({ curso, urlBackend, onFechar, onSalvo }) {
                 value={tentativasQuiz}
                 onChange={(e) => setTentativasQuiz(e.target.value)}
               />
-            </div>
-          </div>
+</div>
+</div>
 
-          <div className={Style.formField}>
-            <span className={Style.formLabel}>Visibilidade por Departamento</span>
-            <div className={Style.deptCheckGrid}>
+<div className={Style.formField}>
+<span className={Style.formLabel}>Visibilidade por Departamento</span>
+<div className={Style.deptCheckGrid}>
               {DEPARTAMENTOS.map((dept) => {
                 const marcado = visibilidade.includes(dept);
                 return (
-                  <label
+<label
                     key={dept}
-                    className={`${Style.checkPill} ${marcado ? Style.checkPillSelected : ""}`}
+                    className={`${Style.checkPill} ${marcado ? Style.checkPillSelected :""}`}
                   >
-                    <input
+<input
                       type="checkbox"
                       checked={marcado}
                       onChange={() => alternarDepartamento(dept)}
                     />
-                    <span>{ROTULOS_DEPARTAMENTO[dept] || dept}</span>
-                  </label>
+<span>{ROTULOS_DEPARTAMENTO[dept] || dept}</span>
+</label>
                 );
               })}
-            </div>
-            <p className={Style.fieldHint}>
+</div>
+<p className={Style.fieldHint}>
               Deixe todos desmarcados para liberar o curso para toda a empresa.
-            </p>
-          </div>
+</p>
+</div>
 
-          <div className={Style.formRow2}>
-            <div className={Style.formField}>
-              <label htmlFor="edit-turma" className={Style.formLabel}>
+<div className={Style.formRow2}>
+<div className={Style.formField}>
+<label htmlFor="edit-turma" className={Style.formLabel}>
                 Identificação da Turma
-              </label>
-              <input
+</label>
+<input
                 id="edit-turma"
                 className={Style.formInput}
                 type="text"
@@ -526,13 +526,13 @@ function EditCourseModal({ curso, urlBackend, onFechar, onSalvo }) {
                 value={nomeTurma}
                 onChange={(e) => setNomeTurma(e.target.value)}
               />
-            </div>
+</div>
 
-            <div className={Style.formField}>
-              <label htmlFor="edit-prazo-dias" className={Style.formLabel}>
+<div className={Style.formField}>
+<label htmlFor="edit-prazo-dias" className={Style.formLabel}>
                 Validade após matrícula (dias)
-              </label>
-              <input
+</label>
+<input
                 id="edit-prazo-dias"
                 className={Style.formInput}
                 type="number"
@@ -541,101 +541,101 @@ function EditCourseModal({ curso, urlBackend, onFechar, onSalvo }) {
                 value={prazoDiasAcesso}
                 onChange={(e) => setPrazoDiasAcesso(e.target.value)}
               />
-              <p className={Style.fieldHint}>
+<p className={Style.fieldHint}>
                 Evita matrículas abertas por tempo indefinido (0 = somente pelas datas da turma).
-              </p>
-            </div>
-          </div>
+</p>
+</div>
+</div>
 
-          <div className={Style.formRow2}>
-            <div className={Style.formField}>
-              <label htmlFor="edit-inicio-turma" className={Style.formLabel}>
+<div className={Style.formRow2}>
+<div className={Style.formField}>
+<label htmlFor="edit-inicio-turma" className={Style.formLabel}>
                 Abertura da Turma (opcional)
-              </label>
-              <input
+</label>
+<input
                 id="edit-inicio-turma"
                 className={Style.formInput}
                 type="date"
                 value={dataInicioTurma}
                 onChange={(e) => setDataInicioTurma(e.target.value)}
               />
-            </div>
+</div>
 
-            <div className={Style.formField}>
-              <label htmlFor="edit-fim-turma" className={Style.formLabel}>
+<div className={Style.formField}>
+<label htmlFor="edit-fim-turma" className={Style.formLabel}>
                 Encerramento da Turma (opcional)
-              </label>
-              <input
+</label>
+<input
                 id="edit-fim-turma"
                 className={Style.formInput}
                 type="date"
                 value={dataFimTurma}
                 onChange={(e) => setDataFimTurma(e.target.value)}
               />
-            </div>
-          </div>
+</div>
+</div>
 
-          <div className={Style.formField}>
-            <span className={Style.formLabel}>Comportamento & Certificação</span>
-            <div className={Style.deptCheckGrid}>
-              <label className={`${Style.checkPill} ${emitirCertificado ? Style.checkPillSelected : ""}`}>
-                <input
+<div className={Style.formField}>
+<span className={Style.formLabel}>Comportamento & Certificação</span>
+<div className={Style.deptCheckGrid}>
+<label className={`${Style.checkPill} ${emitirCertificado ? Style.checkPillSelected :""}`}>
+<input
                   type="checkbox"
                   checked={emitirCertificado}
                   onChange={(e) => setEmitirCertificado(e.target.checked)}
                 />
-                <span>Emitir certificado ao concluir</span>
-              </label>
-              <label className={`${Style.checkPill} ${salvarProgressoAutomaticamente ? Style.checkPillSelected : ""}`}>
-                <input
+<span>Emitir certificado ao concluir</span>
+</label>
+<label className={`${Style.checkPill} ${salvarProgressoAutomaticamente ? Style.checkPillSelected :""}`}>
+<input
                   type="checkbox"
                   checked={salvarProgressoAutomaticamente}
                   onChange={(e) => setSalvarProgressoAutomaticamente(e.target.checked)}
                 />
-                <span>Salvar progresso automático</span>
-              </label>
-            </div>
-          </div>
+<span>Salvar progresso automático</span>
+</label>
+</div>
+</div>
 
-          <div className={Style.syncBox}>
-            <div>
-              <strong style={{ fontSize: "0.84rem", color: "var(--rx-text-primary)" }}>
+<div className={Style.syncBox}>
+<div>
+<strong style={{ fontSize:"0.84rem", color:"var(--rx-text-primary)" }}>
                 Materiais Multimodais IA
-              </strong>
-              <p className={Style.fieldHint}>
+</strong>
+<p className={Style.fieldHint}>
                 Garante que todas as aulas tenham Vídeo, Slides, Áudio e PDF gerados.
-              </p>
-            </div>
-            <button
+</p>
+</div>
+<button
               type="button"
               className={Style.syncBtn}
               onClick={sincronizarMateriais}
               disabled={sincronizando || salvando}
             >
-              {sincronizando ? "Sincronizando..." : "⚡ Sincronizar Materiais"}
-            </button>
-          </div>
+              {sincronizando ?"Sincronizando..." :"Sincronizar Materiais"}
+</button>
+</div>
 
-          <div className={Style.modalFooter} style={{ margin: "4px -24px -20px" }}>
-            <button
+<div className={Style.modalFooter} style={{ margin:"4px -24px -20px" }}>
+<button
               type="button"
               className={Style.btnSecondary}
               onClick={onFechar}
               disabled={salvando || sincronizando}
             >
               Cancelar
-            </button>
-            <button
+</button>
+<button
               type="submit"
               className={Style.btnPrimary}
               disabled={salvando || sincronizando}
             >
-              {salvando ? "Salvando..." : "Salvar alterações"}
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+              {salvando ?"Salvando..." :"Salvar alterações"}
+</button>
+</div>
+</form>
+</div>
+</div>
   );
 }
 

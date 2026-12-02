@@ -1,12 +1,12 @@
-import { useMemo, useState } from "react";
-import Style from "./materialTextoAula.module.css";
+import { useMemo, useState } from"react";
+import Style from"./materialTextoAula.module.css";
 import {
   criarRegexBusca,
   textoContemBusca,
   dividirTextoComDestaque,
   parsearSlidesTexto,
-} from "../../utils/textoAulaParser";
-import { pluralizar } from "../../utils/certificadosApi";
+} from"../../utils/textoAulaParser";
+import { pluralizar } from"../../utils/certificadosApi";
 
 function TextoDestacado({ texto, regexBusca }) {
   const partes = useMemo(
@@ -15,21 +15,21 @@ function TextoDestacado({ texto, regexBusca }) {
   );
 
   return (
-    <>
+<>
       {partes.map((p, idx) =>
         p.destaque ? (
-          <mark key={idx} className={Style.highlight}>
+<mark key={idx} className={Style.highlight}>
             {p.texto}
-          </mark>
+</mark>
         ) : (
-          <span key={idx}>{p.texto}</span>
+<span key={idx}>{p.texto}</span>
         )
       )}
-    </>
+</>
   );
 }
 
-function BotaoCopiar({ texto, label = "📋 Copiar texto" }) {
+function BotaoCopiar({ texto, label ="Copiar texto" }) {
   const [copiado, setCopiado] = useState(false);
 
   if (!texto) return null;
@@ -45,16 +45,16 @@ function BotaoCopiar({ texto, label = "📋 Copiar texto" }) {
   };
 
   return (
-    <button type="button" className={Style.copyBtn} onClick={handleCopiar}>
-      {copiado ? "✓ Copiado!" : label}
-    </button>
+<button type="button" className={Style.copyBtn} onClick={handleCopiar}>
+      {copiado ?"Copiado!" : label}
+</button>
   );
 }
 
 function BarraBusca({ valor, onChange, placeholder, contadorTexto }) {
   return (
-    <div className={Style.searchBarRow}>
-      <input
+<div className={Style.searchBarRow}>
+<input
         type="search"
         className={Style.searchInput}
         value={valor}
@@ -62,94 +62,94 @@ function BarraBusca({ valor, onChange, placeholder, contadorTexto }) {
         placeholder={placeholder}
         aria-label={placeholder}
       />
-      {contadorTexto && <span className={Style.fallbackBadge}>{contadorTexto}</span>}
+      {contadorTexto &&<span className={Style.fallbackBadge}>{contadorTexto}</span>}
       {valor && (
-        <button
+<button
           type="button"
           className={Style.clearSearchBtn}
           onClick={() => onChange("")}
         >
           Limpar
-        </button>
+</button>
       )}
-    </div>
+</div>
   );
 }
 
 export function SlidesTextoFallback({ topicosSlides, conteudoTexto }) {
-  const textoFonte = String(topicosSlides || "").trim();
+  const textoFonte = String(topicosSlides ||"").trim();
   const slides = useMemo(() => parsearSlidesTexto(textoFonte), [textoFonte]);
 
   if (slides.length === 0) {
-    const apoio = String(conteudoTexto || "").trim();
+    const apoio = String(conteudoTexto ||"").trim();
     if (!apoio) {
       return (
-        <p style={{ marginTop: "14px", color: "var(--rx-text-soft)", fontSize: "0.95rem" }}>
+<p style={{ marginTop:"14px", color:"var(--rx-text-soft)", fontSize:"0.95rem" }}>
           Esta aula ainda não possui arquivo de apresentação nem tópicos cadastrados.
-        </p>
+</p>
       );
     }
     return (
-      <div className={Style.fallbackCard}>
-        <div className={Style.fallbackHeader}>
-          <div className={Style.fallbackTitleWrap}>
-            <h3 className={Style.fallbackTitle}>Roteiro da Apresentação</h3>
-            <span className={Style.fallbackBadge}>Leitura em texto</span>
-          </div>
-          <BotaoCopiar texto={apoio} label="📋 Copiar roteiro" />
-        </div>
-        <div className={Style.readingBody}>
+<div className={Style.fallbackCard}>
+<div className={Style.fallbackHeader}>
+<div className={Style.fallbackTitleWrap}>
+<h3 className={Style.fallbackTitle}>Roteiro da Apresentação</h3>
+<span className={Style.fallbackBadge}>Leitura em texto</span>
+</div>
+<BotaoCopiar texto={apoio} label="Copiar roteiro" />
+</div>
+<div className={Style.readingBody}>
           {apoio
             .split(/\r?\n\s*\r?\n/)
             .filter(Boolean)
             .map((p, idx) => (
-              <p key={idx} className={Style.readingParagraph}>
+<p key={idx} className={Style.readingParagraph}>
                 {p}
-              </p>
+</p>
             ))}
-        </div>
-      </div>
+</div>
+</div>
     );
   }
 
   return (
-    <div className={Style.fallbackCard}>
-      <div className={Style.fallbackHeader}>
-        <div className={Style.fallbackTitleWrap}>
-          <h3 className={Style.fallbackTitle}>Slides &amp; Tópicos da Aula</h3>
-          <span className={Style.fallbackBadge}>
-            {pluralizar(slides.length, "tópico", "tópicos")}
-          </span>
-        </div>
-        <BotaoCopiar texto={textoFonte} label="📋 Copiar tópicos" />
-      </div>
+<div className={Style.fallbackCard}>
+<div className={Style.fallbackHeader}>
+<div className={Style.fallbackTitleWrap}>
+<h3 className={Style.fallbackTitle}>Slides &amp; Tópicos da Aula</h3>
+<span className={Style.fallbackBadge}>
+            {pluralizar(slides.length,"tópico","tópicos")}
+</span>
+</div>
+<BotaoCopiar texto={textoFonte} label="Copiar tópicos" />
+</div>
 
-      <div className={Style.slidesGrid}>
+<div className={Style.slidesGrid}>
         {slides.map((slide) => (
-          <article key={slide.numero} className={Style.slideCard}>
-            <span className={Style.slideBadge}>Slide {slide.numero}</span>
-            <h4 className={Style.slideTitle}>{slide.titulo}</h4>
+<article key={slide.numero} className={Style.slideCard}>
+<span className={Style.slideBadge}>Slide {slide.numero}</span>
+<h4 className={Style.slideTitle}>{slide.titulo}</h4>
             {slide.itens.length > 0 && (
-              <ul className={Style.slideBullets}>
+<ul className={Style.slideBullets}>
                 {slide.itens.map((item, idx) => (
-                  <li key={idx}>{item}</li>
+<li key={idx}>{item}</li>
                 ))}
-              </ul>
+</ul>
             )}
-          </article>
+</article>
         ))}
-      </div>
-    </div>
+</div>
+</div>
   );
 }
 
 export function ResumoTextoFallback({ resumoAula, conteudoTexto }) {
-  const textoPrincipal = String(resumoAula || conteudoTexto || "").trim();
+  const textoPrincipal = String(resumoAula || conteudoTexto ||"").trim();
   if (!textoPrincipal) {
     return (
-      <p style={{ marginTop: "14px", color: "var(--rx-text-soft)", fontSize: "0.95rem" }}>
+<p style={{ marginTop:"14px", color:"var(--rx-text-soft)", fontSize:"0.95rem" }}>
         Esta aula ainda não possui resumo em PDF nem resumo em texto cadastrado.
-      </p>
+</p>
     );
   }
 
@@ -159,23 +159,23 @@ export function ResumoTextoFallback({ resumoAula, conteudoTexto }) {
     .filter(Boolean);
 
   return (
-    <div className={Style.fallbackCard}>
-      <div className={Style.fallbackHeader}>
-        <div className={Style.fallbackTitleWrap}>
-          <h3 className={Style.fallbackTitle}>Resumo Estruturado da Aula</h3>
-          <span className={Style.fallbackBadge}>Leitura rápida</span>
-        </div>
-        <BotaoCopiar texto={textoPrincipal} label="📋 Copiar resumo" />
-      </div>
+<div className={Style.fallbackCard}>
+<div className={Style.fallbackHeader}>
+<div className={Style.fallbackTitleWrap}>
+<h3 className={Style.fallbackTitle}>Resumo Estruturado da Aula</h3>
+<span className={Style.fallbackBadge}>Leitura rápida</span>
+</div>
+<BotaoCopiar texto={textoPrincipal} label="Copiar resumo" />
+</div>
 
-      <div className={Style.readingBody}>
+<div className={Style.readingBody}>
         {paragrafos.map((p, idx) => (
-          <p key={idx} className={Style.readingParagraph}>
+<p key={idx} className={Style.readingParagraph}>
             {p}
-          </p>
+</p>
         ))}
-      </div>
-    </div>
+</div>
+</div>
   );
 }
 
@@ -186,7 +186,7 @@ export function DocumentacaoTextoFallback({
 }) {
   const [termoBusca, setTermoBusca] = useState("");
   const textoFonte = String(
-    transcricaoCompleta || resumoAula || conteudoTexto || ""
+    transcricaoCompleta || resumoAula || conteudoTexto ||""
   ).trim();
   const regexBusca = useMemo(() => criarRegexBusca(termoBusca), [termoBusca]);
 
@@ -206,46 +206,46 @@ export function DocumentacaoTextoFallback({
 
   if (!textoFonte) {
     return (
-      <p style={{ marginTop: "14px", color: "var(--rx-text-soft)", fontSize: "0.95rem" }}>
+<p style={{ marginTop:"14px", color:"var(--rx-text-soft)", fontSize:"0.95rem" }}>
         Esta aula ainda não possui documentação em PDF nem transcrição cadastrada.
-      </p>
+</p>
     );
   }
 
   return (
-    <div className={Style.fallbackCard}>
-      <div className={Style.fallbackHeader}>
-        <div className={Style.fallbackTitleWrap}>
-          <h3 className={Style.fallbackTitle}>Transcrição &amp; Documentação em Texto</h3>
-          <span className={Style.fallbackBadge}>Conteúdo completo</span>
-        </div>
-        <BotaoCopiar texto={textoFonte} label="📋 Copiar texto" />
-      </div>
+<div className={Style.fallbackCard}>
+<div className={Style.fallbackHeader}>
+<div className={Style.fallbackTitleWrap}>
+<h3 className={Style.fallbackTitle}>Transcrição &amp; Documentação em Texto</h3>
+<span className={Style.fallbackBadge}>Conteúdo completo</span>
+</div>
+<BotaoCopiar texto={textoFonte} label="Copiar texto" />
+</div>
 
-      <BarraBusca
+<BarraBusca
         valor={termoBusca}
         onChange={setTermoBusca}
         placeholder="Pesquisar termos na documentação..."
         contadorTexto={
           termoBusca.trim()
-            ? pluralizar(filtrados.length, "trecho", "trechos")
+            ? pluralizar(filtrados.length,"trecho","trechos")
             : null
         }
       />
 
       {filtrados.length === 0 ? (
-        <div className={Style.emptySearch}>
+<div className={Style.emptySearch}>
           Nenhum trecho encontrado para &ldquo;{termoBusca.trim()}&rdquo;.
-        </div>
+</div>
       ) : (
-        <div className={Style.readingBody}>
+<div className={Style.readingBody}>
           {filtrados.map((p, idx) => (
-            <p key={idx} className={Style.readingParagraph}>
-              <TextoDestacado texto={p} regexBusca={regexBusca} />
-            </p>
+<p key={idx} className={Style.readingParagraph}>
+<TextoDestacado texto={p} regexBusca={regexBusca} />
+</p>
           ))}
-        </div>
+</div>
       )}
-    </div>
+</div>
   );
 }

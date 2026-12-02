@@ -1,21 +1,21 @@
-import { useState, useEffect, useCallback, useRef } from "react";
-import Styles from "./css/quiz.module.css";
-import { pluralizar } from "../utils/certificadosApi";
-import { URL_BACKEND, MENSAGEM_ERRO_CONEXAO } from "../utils/apiConfig";
+import { useState, useEffect, useCallback, useRef } from"react";
+import Styles from"./css/quiz.module.css";
+import { pluralizar } from"../utils/certificadosApi";
+import { URL_BACKEND, MENSAGEM_ERRO_CONEXAO } from"../utils/apiConfig";
 
 const LETRAS = {
-    1: "A",
-    2: "B",
-    3: "C",
-    4: "D"
+    1:"A",
+    2:"B",
+    3:"C",
+    4:"D"
 };
 
 const RECURSOS_REVISAO = [
-    { aba: "original", label: "Assistir Vídeo da Aula" },
-    { aba: "organizacao", label: "Consultar Apresentação (PDF)" },
-    { aba: "revisao", label: "Estudar Resumo (PDF / Áudio)" },
-    { aba: "documentacao", label: "Ler Documentação (PDF)" },
-    { aba: "tutor", label: "Revisar com Tutor IA" }
+    { aba:"original", label:"Assistir Vídeo da Aula" },
+    { aba:"organizacao", label:"Consultar Apresentação (PDF)" },
+    { aba:"revisao", label:"Estudar Resumo (PDF / Áudio)" },
+    { aba:"documentacao", label:"Ler Documentação (PDF)" },
+    { aba:"tutor", label:"Revisar com Tutor IA" }
 ];
 
 function Quiz({
@@ -44,10 +44,10 @@ function Quiz({
     const estaBloqueado = !modoPraticaLivre && Boolean(bloqueado);
     const [comando, setComando] = useState("Gerando uma pergunta inédita sobre esta aula...");
     const [alternativas, setAlternativas] = useState({
-        1: "",
-        2: "",
-        3: "",
-        4: ""
+        1:"",
+        2:"",
+        3:"",
+        4:""
     });
     const [slotCorreto, setSlotCorreto] = useState(1);
     const [explicacao, setExplicacao] = useState("");
@@ -76,8 +76,8 @@ function Quiz({
 
         try {
             const resposta = await fetch(`${URL_BACKEND}/quiz`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
+                method:"POST",
+                headers: {"Content-Type":"application/json" },
                 signal,
                 body: JSON.stringify({
                     recursoId: recursoId || null,
@@ -90,28 +90,28 @@ function Quiz({
             if (signal?.aborted) return;
 
             if (!resposta.ok) {
-                setComando(objeto.erro || "Erro ao gerar questão.");
+                setComando(objeto.erro ||"Erro ao gerar questão.");
                 return;
             }
 
-            const comandoFinal = objeto.comando || `Questão sobre ${tituloAulaRef.current || "a aula"}`;
+            const comandoFinal = objeto.comando ||`Questão sobre ${tituloAulaRef.current ||"a aula"}`;
             setComando(comandoFinal);
             setAlternativas({
-                1: objeto.alternativa1 || "Alternativa A",
-                2: objeto.alternativa2 || "Alternativa B",
-                3: objeto.alternativa3 || "Alternativa C",
-                4: objeto.alternativa4 || "Alternativa D"
+                1: objeto.alternativa1 ||"Alternativa A",
+                2: objeto.alternativa2 ||"Alternativa B",
+                3: objeto.alternativa3 ||"Alternativa C",
+                4: objeto.alternativa4 ||"Alternativa D"
             });
             if (objeto.respostaCorreta) {
                 setSlotCorreto(Number(objeto.respostaCorreta));
             }
-            setExplicacao(objeto.explicacao || "");
+            setExplicacao(objeto.explicacao ||"");
 
-            if (typeof aoRegistrarPerguntaRef.current === "function") {
+            if (typeof aoRegistrarPerguntaRef.current ==="function") {
                 aoRegistrarPerguntaRef.current(comandoFinal);
             }
         } catch (erro) {
-            if (erro?.name === "AbortError") return;
+            if (erro?.name ==="AbortError") return;
             console.error("Erro na requisição do quiz:", erro);
             setComando(MENSAGEM_ERRO_CONEXAO);
         } finally {
@@ -138,10 +138,10 @@ function Quiz({
     }, [recursoId, cursoId, estaBloqueado, carregarNovaQuestao]);
 
     const classeAlternativa = (num) => {
-        if (carregando) return `${Styles.alternativas} ${Styles.alternativaDesabilitada}`;
+        if (carregando) return`${Styles.alternativas} ${Styles.alternativaDesabilitada}`;
         if (selecionada === null) return Styles.alternativas;
-        if (num === slotCorreto) return `${Styles.alternativas} ${Styles.certo}`;
-        return `${Styles.alternativas} ${Styles.errado}`;
+        if (num === slotCorreto) return`${Styles.alternativas} ${Styles.certo}`;
+        return`${Styles.alternativas} ${Styles.errado}`;
     };
 
     const responder = (num) => {
@@ -152,29 +152,29 @@ function Quiz({
         if (modoPraticaLivre) return;
 
         if (num === slotCorreto) {
-            if (typeof aoAcertarQuiz === "function") {
+            if (typeof aoAcertarQuiz ==="function") {
                 aoAcertarQuiz();
             }
         } else {
-            if (typeof aoErrarQuiz === "function") {
+            if (typeof aoErrarQuiz ==="function") {
                 aoErrarQuiz();
             }
         }
     };
 
     const renderBotoesRevisao = () => (
-        <div className={Styles.bloqueioBotoes}>
+<div className={Styles.bloqueioBotoes}>
             {RECURSOS_REVISAO.map((recurso) => (
-                <button
+<button
                     key={recurso.aba}
                     type="button"
                     className={Styles.btnRecurso}
                     onClick={() => aoIrParaRecurso && aoIrParaRecurso(recurso.aba)}
                 >
                     {recurso.label}
-                </button>
+</button>
             ))}
-        </div>
+</div>
     );
 
     const acertouAgora = selecionada !== null && selecionada === slotCorreto;
@@ -184,218 +184,218 @@ function Quiz({
     const limiteTentativas = Math.max(1, Number(tentativasMax) || 3);
     const errosAtuais = Math.max(0, Number(errosConsecutivos) || 0);
     const tentativasRestantes = Math.max(0, limiteTentativas - errosAtuais);
-    const travouAposErroAgora = !modoPraticaLivre && errouAgora && (estaBloqueado || tentativasRestantes <= 0);
+    const travouAposErroAgora = !modoPraticaLivre && errouAgora && (estaBloqueado || tentativasRestantes<= 0);
 
     // Quando bloqueado antes de abrir a tela (tentou voltar sem revisar nenhum conteúdo), mostra apenas a trava
     if (bloqueadoAntesDeCarregar) {
         return (
-            <div className={Styles.fundo}>
-                <div className={Styles.bloqueioCard}>
-                    <h3 className={Styles.bloqueioTitulo}>
+<div className={Styles.fundo}>
+<div className={Styles.bloqueioCard}>
+<h3 className={Styles.bloqueioTitulo}>
                         Tentativa bloqueada até a revisão do conteúdo
-                    </h3>
-                    <p className={Styles.bloqueioTexto}>
-                        Você atingiu o limite de {pluralizar(limiteTentativas, "tentativa", "tentativas")} nesta aula sem acerto. Para
+</h3>
+<p className={Styles.bloqueioTexto}>
+                        Você atingiu o limite de {pluralizar(limiteTentativas,"tentativa","tentativas")} nesta aula sem acerto. Para
                         desbloquear novas tentativas sobre este tema, revise com pelo menos um dos recursos abaixo:
-                    </p>
+</p>
                     {renderBotoesRevisao()}
-                </div>
-            </div>
+</div>
+</div>
         );
     }
 
     return (
-        <div className={Styles.fundo}>
+<div className={Styles.fundo}>
             {modoPraticaLivre ? (
-                <div className={Styles.quizMetaRow}>
-                    <span className={`${Styles.quizMetaPill} ${Styles.quizMetaPillOk}`}>
+<div className={Styles.quizMetaRow}>
+<span className={`${Styles.quizMetaPill} ${Styles.quizMetaPillOk}`}>
                         Prática livre (Biblioteca) • não altera nota nem progresso do curso
-                    </span>
-                </div>
+</span>
+</div>
             ) : (
-                <div className={Styles.quizMetaRow}>
-                    <span className={`${Styles.quizMetaPill} ${tentativasRestantes <= 1 ? Styles.quizMetaPillWarn : ""}`}>
+<div className={Styles.quizMetaRow}>
+<span className={`${Styles.quizMetaPill} ${tentativasRestantes<= 1 ? Styles.quizMetaPillWarn :""}`}>
                         Tentativas antes da revisão: {tentativasRestantes} de {limiteTentativas}
-                    </span>
+</span>
 
                     {(exigeNotaMinima || totalTentativasCurso > 0) && notaAtualCurso !== null && (
-                        <span
+<span
                             className={`${Styles.quizMetaPill} ${
                                 exigeNotaMinima
                                     ? notaAtualCurso >= notaMinimaCurso
                                         ? Styles.quizMetaPillOk
                                         : Styles.quizMetaPillWarn
-                                    : ""
+                                    :""
                             }`}
                         >
                             Média no curso: {Math.round(notaAtualCurso)}%
-                            {exigeNotaMinima ? ` (mín. ${notaMinimaCurso}%)` : ""}
-                        </span>
+                            {exigeNotaMinima ?` (mín. ${notaMinimaCurso}%)` :""}
+</span>
                     )}
-                </div>
+</div>
             )}
 
             {!modoPraticaLivre && pendenteMediaCurso && (
-                <div className={Styles.pendingGradeBanner}>
-                    Todas as aulas foram respondidas, mas sua média no curso está em{" "}
-                    <strong>{Math.round(notaAtualCurso || 0)}%</strong> (mínimo exigido:{" "}
-                    <strong>{notaMinimaCurso}%</strong>). Pratique novas questões para subir sua nota e liberar o certificado.
-                </div>
+<div className={Styles.pendingGradeBanner}>
+                    Todas as aulas foram respondidas, mas sua média no curso está em{""}
+<strong>{Math.round(notaAtualCurso || 0)}%</strong> (mínimo exigido:{""}
+<strong>{notaMinimaCurso}%</strong>). Pratique novas questões para subir sua nota e liberar o certificado.
+</div>
             )}
 
             {!modoPraticaLivre && jaConcluida && selecionada === null && !pendenteMediaCurso && (
-                <div className={Styles.statusBanner}>
-                    ✓ Você já concluiu esta aula! Responda a esta nova questão para reforçar o conteúdo.
-                </div>
+<div className={Styles.statusBanner}>
+                    Você já concluiu esta aula! Responda a esta nova questão para reforçar o conteúdo.
+</div>
             )}
 
-            <div className={Styles.fundo_quiz}>
+<div className={Styles.fundo_quiz}>
                 {carregando ? (
-                    <div className={Styles.loadingCard} role="status" aria-live="polite">
-                        <div className={Styles.loadingTopRow}>
-                            <div className={Styles.loadingSpinnerWrap} aria-hidden="true">
-                                <span className={Styles.loadingSpinnerOuter} />
-                                <span className={Styles.loadingSpinnerInner} />
-                            </div>
-                            <div className={Styles.loadingTextGroup}>
-                                <span className={Styles.loadingPill}>
+<div className={Styles.loadingCard} role="status" aria-live="polite">
+<div className={Styles.loadingTopRow}>
+<div className={Styles.loadingSpinnerWrap} aria-hidden="true">
+<span className={Styles.loadingSpinnerOuter} />
+<span className={Styles.loadingSpinnerInner} />
+</div>
+<div className={Styles.loadingTextGroup}>
+<span className={Styles.loadingPill}>
                                     MOTOR IA REMIXE • FIXAÇÃO ADAPTATIVA
-                                </span>
-                                <h4 className={Styles.loadingTitle}>
-                                    Elaborando questão inédita sobre &ldquo;{tituloAula || "esta aula"}&rdquo;
-                                </h4>
-                                <p className={Styles.loadingSub}>
+</span>
+<h4 className={Styles.loadingTitle}>
+                                    Elaborando questão inédita sobre &ldquo;{tituloAula ||"esta aula"}&rdquo;
+</h4>
+<p className={Styles.loadingSub}>
                                     Sintetizando os conceitos centrais da aula para montar um desafio prático contextualizado...
-                                </p>
-                            </div>
-                        </div>
+</p>
+</div>
+</div>
 
-                        <div className={Styles.loadingProgressTrack} aria-hidden="true">
-                            <div className={Styles.loadingProgressBar} />
-                        </div>
+<div className={Styles.loadingProgressTrack} aria-hidden="true">
+<div className={Styles.loadingProgressBar} />
+</div>
 
-                        <div className={Styles.loadingStepsRow} aria-hidden="true">
-                            <span className={Styles.loadingStepChip}>1. Mapeando conceitos</span>
-                            <span className={Styles.loadingStepChip}>2. Formulando enunciado</span>
-                            <span className={Styles.loadingStepChip}>3. Calibrando alternativas</span>
-                        </div>
-                    </div>
+<div className={Styles.loadingStepsRow} aria-hidden="true">
+<span className={Styles.loadingStepChip}>1. Mapeando conceitos</span>
+<span className={Styles.loadingStepChip}>2. Formulando enunciado</span>
+<span className={Styles.loadingStepChip}>3. Calibrando alternativas</span>
+</div>
+</div>
                 ) : (
-                    <div className={`${Styles.comando} ${Styles.quizReveal}`}>
-                        <p className={Styles.comando_texto}>{comando}</p>
-                    </div>
+<div className={`${Styles.comando} ${Styles.quizReveal}`}>
+<p className={Styles.comando_texto}>{comando}</p>
+</div>
                 )}
 
-                <div className={Styles.grid_alternativas}>
+<div className={Styles.grid_alternativas}>
                     {[1, 2, 3, 4].map((num) => (
-                        <div
+<div
                             key={num}
-                            className={`${classeAlternativa(num)} ${!carregando ? Styles.quizReveal : ""}`}
+                            className={`${classeAlternativa(num)} ${!carregando ? Styles.quizReveal :""}`}
                             onClick={() => responder(num)}
                         >
-                            <div className={Styles.ajuste_texto}>
-                                <div className={`${Styles.quadrado} ${carregando ? Styles.quadradoLoading : ""}`}>
+<div className={Styles.ajuste_texto}>
+<div className={`${Styles.quadrado} ${carregando ? Styles.quadradoLoading :""}`}>
                                     {LETRAS[num]}
-                                </div>
+</div>
                                 {carregando ? (
-                                    <div className={Styles.skeletonLines} aria-hidden="true">
-                                        <span
+<div className={Styles.skeletonLines} aria-hidden="true">
+<span
                                             className={Styles.skeletonBar}
-                                            style={{ width: num % 2 === 0 ? "78%" : "88%" }}
+                                            style={{ width: num % 2 === 0 ?"78%" :"88%" }}
                                         />
-                                        <span
+<span
                                             className={Styles.skeletonBarShort}
-                                            style={{ width: num % 2 === 0 ? "52%" : "44%" }}
+                                            style={{ width: num % 2 === 0 ?"52%" :"44%" }}
                                         />
-                                    </div>
+</div>
                                 ) : (
-                                    <p className={Styles.alternativaTexto}>
+<p className={Styles.alternativaTexto}>
                                         {alternativas[num]}
-                                    </p>
+</p>
                                 )}
-                            </div>
-                        </div>
+</div>
+</div>
                     ))}
-                </div>
+</div>
 
                 {selecionada !== null && (
-                    <div
+<div
                         className={`${Styles.feedbackBanner} ${
                             acertouAgora ? Styles.feedbackCerto : Styles.feedbackErrado
                         }`}
                     >
-                        <span>
+<span>
                             {modoPraticaLivre
                                 ? acertouAgora
-                                    ? "Resposta correta! Exercício de revisão concluído (não altera seu progresso nem nota no curso)."
-                                    : "Resposta incorreta. A alternativa correta foi destacada em roxo para sua revisão."
+                                    ?"Resposta correta! Exercício de revisão concluído (não altera seu progresso nem nota no curso)."
+                                    :"Resposta incorreta. A alternativa correta foi destacada em roxo para sua revisão."
                                 : acertouAgora
                                 ? temProximaAula
-                                    ? "Resposta correta! Esta aula foi concluída e a próxima aula foi desbloqueada."
-                                    : "Resposta correta! Você concluiu todas as aulas deste curso."
+                                    ?"Resposta correta! Esta aula foi concluída e a próxima aula foi desbloqueada."
+                                    :"Resposta correta! Você concluiu todas as aulas deste curso."
                                 : tentativasRestantes > 0
-                                ? `Resposta incorreta. Você ainda tem ${pluralizar(tentativasRestantes, "tentativa", "tentativas")} nesta aula antes da revisão obrigatória.`
-                                : "Resposta incorreta. A alternativa correta foi destacada em roxo."}
-                        </span>
-                        {explicacao && <p className={Styles.explicacaoTexto}>{explicacao}</p>}
-                    </div>
+                                ?`Resposta incorreta. Você ainda tem ${pluralizar(tentativasRestantes,"tentativa","tentativas")} nesta aula antes da revisão obrigatória.`
+                                :"Resposta incorreta. A alternativa correta foi destacada em roxo."}
+</span>
+                        {explicacao &&<p className={Styles.explicacaoTexto}>{explicacao}</p>}
+</div>
                 )}
 
                 {travouAposErroAgora && (
-                    <div className={Styles.bloqueioCard}>
-                        <h3 className={Styles.bloqueioTitulo}>
+<div className={Styles.bloqueioCard}>
+<h3 className={Styles.bloqueioTitulo}>
                             Revise o conteúdo para desbloquear novas tentativas
-                        </h3>
-                        <p className={Styles.bloqueioTexto}>
-                            Você atingiu o limite de {pluralizar(limiteTentativas, "erro seguido", "erros seguidos")} nesta aula. Escolha e
+</h3>
+<p className={Styles.bloqueioTexto}>
+                            Você atingiu o limite de {pluralizar(limiteTentativas,"erro seguido","erros seguidos")} nesta aula. Escolha e
                             interaja com um dos outros recursos para liberar novas tentativas:
-                        </p>
+</p>
                         {renderBotoesRevisao()}
-                    </div>
+</div>
                 )}
 
-                {!carregando && typeof aoReportarErro === "function" && (
-                    <div className={Styles.quizReportRow}>
-                        <button
+                {!carregando && typeof aoReportarErro ==="function" && (
+<div className={Styles.quizReportRow}>
+<button
                             type="button"
                             className={Styles.btnReportarQuestao}
                             onClick={() => {
                                 const resumoAlternativa =
                                     selecionada !== null
-                                        ? ` (Marcada: ${LETRAS[selecionada]} — ${alternativas[selecionada] || ""})`
-                                        : "";
+                                        ?` (Marcada: ${LETRAS[selecionada]} — ${alternativas[selecionada] ||""})`
+                                        :"";
                                 aoReportarErro(`${comando}${resumoAlternativa}`);
                             }}
                         >
-                            ⚑ Reportar questão confusa / erro no gabarito
-                        </button>
-                    </div>
+                            Reportar questão confusa / erro no gabarito
+</button>
+</div>
                 )}
-            </div>
+</div>
 
             {!travouAposErroAgora && !estaBloqueado && (modoPraticaLivre ? (acertouAgora || errouAgora) : (jaConcluida || acertouAgora || errouAgora)) && (
-                <div className={Styles.acoesRow}>
-                    <button
+<div className={Styles.acoesRow}>
+<button
                         type="button"
                         onClick={() => carregarNovaQuestao()}
                         className={errouAgora ? Styles.btnPrimario : Styles.btnSecundario}
                         disabled={carregando}
                     >
-                        {errouAgora ? "Tentar Nova Pergunta →" : "Praticar Nova Questão"}
-                    </button>
+                        {errouAgora ?"Tentar Nova Pergunta →" :"Praticar Nova Questão"}
+</button>
 
                     {!modoPraticaLivre && temProximaAula && (jaConcluida || acertouAgora) && (
-                        <button
+<button
                             type="button"
                             onClick={aoIrParaProximaAula}
                             className={Styles.btnPrimario}
                         >
                             Próxima Aula →
-                        </button>
+</button>
                     )}
-                </div>
+</div>
             )}
-        </div>
+</div>
     );
 }
 

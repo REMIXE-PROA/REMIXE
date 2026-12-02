@@ -512,24 +512,49 @@ public class YoutubeShortsService {
      * Para uploads de PDF ou PPTX avulso, anexa os materiais gerados diretamente no recurso principal.
      */
     @Transactional
-    public void anexarMateriaisNoRecursoPrincipal(File arquivoEntrada, RecursoEducacional recursoPrincipal, Curso curso) {
-        anexarMateriaisNoRecursoPrincipal(arquivoEntrada, recursoPrincipal, curso, null);
+    public List<RecursoEducacional> anexarMateriaisNoRecursoPrincipal(File arquivoEntrada, RecursoEducacional recursoPrincipal, Curso curso) {
+        return anexarMateriaisNoRecursoPrincipal(arquivoEntrada, recursoPrincipal, curso, null);
     }
 
     @Transactional
-    public void anexarMateriaisNoRecursoPrincipal(File arquivoEntrada, RecursoEducacional recursoPrincipal, Curso curso, String jobId) {
+    public List<RecursoEducacional> anexarMateriaisNoRecursoPrincipal(File arquivoEntrada, RecursoEducacional recursoPrincipal, Curso curso, String jobId) {
+        List<RecursoEducacional> recursosGerados = new ArrayList<>();
+        recursosGerados.add(recursoPrincipal);
+
         JsonNode mat = executarNodeGeradorMateriais(arquivoEntrada, jobId, 1, curso != null ? curso.getTitulo() : null);
-        if (mat == null) return;
+        if (mat == null) return recursosGerados;
 
-        JsonNode primeiroShort = mat.path("shorts").isArray() && mat.path("shorts").size() > 0
-                ? mat.path("shorts").get(0)
-                : mat;
+        JsonNode shortsArr = mat.path("shorts");
+        if (shortsArr.isArray() && shortsArr.size() > 0) {
+            JsonNode primeiroShort = shortsArr.get(0);
+            String tituloPrimeiro = primeiroShort.path("titulo").asText("").trim();
+            if (!tituloPrimeiro.isEmpty() && shortsArr.size() > 1) {
+                recursoPrincipal.setTitulo(tituloPrimeiro);
+            }
+            aplicarMateriaisNoRecurso(recursoPrincipal, primeiroShort);
 
-        aplicarMateriaisNoRecurso(recursoPrincipal, primeiroShort);
+            for (int i = 1; i < shortsArr.size(); i++) {
+                JsonNode modNode = shortsArr.get(i);
+                RecursoEducacional extra = new RecursoEducacional();
+                String tituloMod = modNode.path("titulo").asText("").trim();
+                extra.setTitulo(!tituloMod.isEmpty() ? tituloMod : (curso.getTitulo() + " — Módulo " + (i + 1)));
+                extra.setNomeModulo(recursoPrincipal.getNomeModulo() != null ? recursoPrincipal.getNomeModulo() : "Aulas do Curso");
+                extra.setTipo(recursoPrincipal.getTipo() != null ? recursoPrincipal.getTipo() : TipoRecurso.DOCUMENTO);
+                extra.setUrlArquivo(recursoPrincipal.getUrlArquivo());
+                extra.setOrdem(i + 1);
+                extra.setCurso(curso);
+                aplicarMateriaisNoRecurso(extra, modNode);
+                recursosGerados.add(extra);
+            }
+        } else {
+            aplicarMateriaisNoRecurso(recursoPrincipal, mat);
+        }
+
         if (recursoPrincipal.getResumoAula() != null && !recursoPrincipal.getResumoAula().isBlank()) {
             curso.setDescricao(recursoPrincipal.getResumoAula());
             cursoRepository.save(curso);
         }
+        return recursosGerados;
     }
 
     /**

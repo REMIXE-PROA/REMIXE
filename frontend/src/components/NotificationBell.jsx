@@ -1,12 +1,12 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
-import Style from "./css/header.module.css";
+import { useCallback, useEffect, useMemo, useRef, useState } from"react";
+import { useLocation, useNavigate } from"react-router-dom";
+import Style from"./css/header.module.css";
 import {
   buscarNotificacoesUsuario,
   lerNotificacoesLidas,
   salvarNotificacoesLidas,
-} from "../utils/notificacoesApi";
-import { flexionar } from "../utils/certificadosApi";
+} from"../utils/notificacoesApi";
+import { flexionar } from"../utils/certificadosApi";
 
 function NotificationBell({ usuario, aberto, onAlternar, onFechar }) {
   const location = useLocation();
@@ -17,7 +17,7 @@ function NotificationBell({ usuario, aberto, onAlternar, onFechar }) {
   const usuarioId = usuario?.id || null;
   const [notificacoes, setNotificacoes] = useState([]);
   const [carregando, setCarregando] = useState(false);
-  const [filtro, setFiltro] = useState("todas"); // "todas" | "naoLidas"
+  const [filtro, setFiltro] = useState("todas"); //"todas" |"naoLidas"
   const [idsLidas, setIdsLidas] = useState(() => lerNotificacoesLidas(usuarioId));
 
   const recarregarNotificacoes = useCallback(
@@ -45,7 +45,7 @@ function NotificationBell({ usuario, aberto, onAlternar, onFechar }) {
   useEffect(() => {
     if (!usuarioId) return undefined;
     const agora = Date.now();
-    if (agora - ultimaAtualizacaoRef.current < 20000 && ultimaAtualizacaoRef.current > 0) {
+    if (agora - ultimaAtualizacaoRef.current< 20000 && ultimaAtualizacaoRef.current > 0) {
       return undefined;
     }
 
@@ -72,7 +72,7 @@ function NotificationBell({ usuario, aberto, onAlternar, onFechar }) {
       }
     };
     const aoPressionarEsc = (e) => {
-      if (e.key === "Escape") {
+      if (e.key ==="Escape") {
         onFechar();
       }
     };
@@ -90,7 +90,7 @@ function NotificationBell({ usuario, aberto, onAlternar, onFechar }) {
   );
 
   const listaExibida = useMemo(() => {
-    if (filtro === "naoLidas") {
+    if (filtro ==="naoLidas") {
       return notificacoes.filter((n) => !idsLidas.has(n.id));
     }
     return notificacoes;
@@ -125,13 +125,13 @@ function NotificationBell({ usuario, aberto, onAlternar, onFechar }) {
     }
   };
 
-  const badgeTexto = naoLidasCount > 9 ? "9+" : String(naoLidasCount);
+  const badgeTexto = naoLidasCount > 9 ?"9+" : String(naoLidasCount);
 
   return (
-    <div className={Style.notifWrap} ref={bellWrapRef}>
-      <button
+<div className={Style.notifWrap} ref={bellWrapRef}>
+<button
         type="button"
-        className={`${Style.notifBellBtn} ${aberto ? Style.notifBellBtnActive : ""}`}
+        className={`${Style.notifBellBtn} ${aberto ? Style.notifBellBtnActive :""}`}
         onClick={() => {
           const vaiAbrir = !aberto;
           onAlternar();
@@ -141,13 +141,13 @@ function NotificationBell({ usuario, aberto, onAlternar, onFechar }) {
         }}
         aria-label={
           naoLidasCount > 0
-            ? `Notificações (${naoLidasCount} não lidas)`
-            : "Notificações"
+            ?`Notificações (${naoLidasCount} não lidas)`
+            :"Notificações"
         }
         aria-expanded={aberto}
         title="Notificações"
       >
-        <svg
+<svg
           width="19"
           height="19"
           viewBox="0 0 24 24"
@@ -158,38 +158,38 @@ function NotificationBell({ usuario, aberto, onAlternar, onFechar }) {
           strokeLinejoin="round"
           aria-hidden="true"
         >
-          <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
-          <path d="M13.73 21a2 2 0 0 1-3.46 0" />
-        </svg>
+<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+<path d="M13.73 21a2 2 0 0 1-3.46 0" />
+</svg>
 
         {naoLidasCount > 0 && (
-          <span className={Style.notifBadge}>{badgeTexto}</span>
+<span className={Style.notifBadge}>{badgeTexto}</span>
         )}
-      </button>
+</button>
 
       {aberto && (
-        <div className={Style.notifMenu} role="region" aria-label="Central de notificações">
-          <div className={Style.notifHeader}>
-            <div className={Style.notifHeaderLeft}>
-              <h3 className={Style.notifTitle}>Notificações</h3>
+<div className={Style.notifMenu} role="region" aria-label="Central de notificações">
+<div className={Style.notifHeader}>
+<div className={Style.notifHeaderLeft}>
+<h3 className={Style.notifTitle}>Notificações</h3>
               {naoLidasCount > 0 && (
-                <span className={Style.notifNewPill}>
-                  {naoLidasCount} {flexionar(naoLidasCount, "nova", "novas")}
-                </span>
+<span className={Style.notifNewPill}>
+                  {naoLidasCount} {flexionar(naoLidasCount,"nova","novas")}
+</span>
               )}
-            </div>
+</div>
 
-            <div className={Style.notifHeaderActions}>
+<div className={Style.notifHeaderActions}>
               {naoLidasCount > 0 && (
-                <button
+<button
                   type="button"
                   className={Style.notifActionLink}
                   onClick={marcarTodasComoLidas}
                 >
                   Marcar lidas
-                </button>
+</button>
               )}
-              <button
+<button
                 type="button"
                 className={Style.notifRefreshBtn}
                 onClick={() => recarregarNotificacoes(false)}
@@ -198,99 +198,99 @@ function NotificationBell({ usuario, aberto, onAlternar, onFechar }) {
                 aria-label="Atualizar notificações"
               >
                 ↻
-              </button>
-            </div>
-          </div>
+</button>
+</div>
+</div>
 
           {notificacoes.length > 0 && (
-            <div className={Style.notifFilterBar}>
-              <button
+<div className={Style.notifFilterBar}>
+<button
                 type="button"
                 className={`${Style.notifFilterBtn} ${
-                  filtro === "todas" ? Style.notifFilterBtnActive : ""
+                  filtro ==="todas" ? Style.notifFilterBtnActive :""
                 }`}
                 onClick={() => setFiltro("todas")}
               >
                 Todas ({notificacoes.length})
-              </button>
-              <button
+</button>
+<button
                 type="button"
                 className={`${Style.notifFilterBtn} ${
-                  filtro === "naoLidas" ? Style.notifFilterBtnActive : ""
+                  filtro ==="naoLidas" ? Style.notifFilterBtnActive :""
                 }`}
                 onClick={() => setFiltro("naoLidas")}
               >
                 Não lidas ({naoLidasCount})
-              </button>
-            </div>
+</button>
+</div>
           )}
 
-          <div className={Style.notifList}>
+<div className={Style.notifList}>
             {carregando && notificacoes.length === 0 ? (
-              <div className={Style.notifEmpty}>Buscando novidades e prazos...</div>
+<div className={Style.notifEmpty}>Buscando novidades e prazos...</div>
             ) : listaExibida.length === 0 ? (
-              <div className={Style.notifEmpty}>
+<div className={Style.notifEmpty}>
                 {notificacoes.length === 0
-                  ? "Tudo em dia! Nenhum aviso pendente no momento."
-                  : "Você já leu todas as notificações atuais."}
-              </div>
+                  ?"Tudo em dia! Nenhum aviso pendente no momento."
+                  :"Você já leu todas as notificações atuais."}
+</div>
             ) : (
               listaExibida.map((item) => {
                 const lida = idsLidas.has(item.id);
                 const classeTom =
-                  item.tom === "urgente"
+                  item.tom ==="urgente"
                     ? Style.notifIconUrgente
-                    : item.tom === "alerta"
+                    : item.tom ==="alerta"
                     ? Style.notifIconAlerta
-                    : item.tom === "novidade"
+                    : item.tom ==="novidade"
                     ? Style.notifIconNovidade
-                    : item.tom === "conquista"
+                    : item.tom ==="conquista"
                     ? Style.notifIconConquista
                     : Style.notifIconAndamento;
 
                 return (
-                  <div
+<div
                     key={item.id}
-                    className={`${Style.notifItem} ${!lida ? Style.notifItemUnread : ""}`}
+                    className={`${Style.notifItem} ${!lida ? Style.notifItemUnread :""}`}
                   >
-                    <button
+<button
                       type="button"
                       className={Style.notifItemMain}
                       onClick={() => abrirDestino(item)}
                     >
-                      <div className={`${Style.notifIconCircle} ${classeTom}`}>
+<div className={`${Style.notifIconCircle} ${classeTom}`}>
                         {item.icone}
-                      </div>
-                      <div className={Style.notifItemBody}>
-                        <div className={Style.notifItemTop}>
-                          <span className={Style.notifTag}>{item.tag}</span>
-                          {!lida && <span className={Style.unreadDot} title="Não lida" />}
-                        </div>
-                        <p className={Style.notifItemTitle}>{item.titulo}</p>
-                        <p className={Style.notifItemMsg}>{item.mensagem}</p>
-                        <span className={Style.notifItemCta}>{item.ctaTexto} →</span>
-                      </div>
-                    </button>
+</div>
+<div className={Style.notifItemBody}>
+<div className={Style.notifItemTop}>
+<span className={Style.notifTag}>{item.tag}</span>
+                          {!lida &&<span className={Style.unreadDot} title="Não lida" />}
+</div>
+<p className={Style.notifItemTitle}>{item.titulo}</p>
+<p className={Style.notifItemMsg}>{item.mensagem}</p>
+<span className={Style.notifItemCta}>{item.ctaTexto} →</span>
+</div>
+</button>
 
                     {!lida && (
-                      <button
+<button
                         type="button"
                         className={Style.notifMarkOneBtn}
                         onClick={() => marcarComoLida(item.id)}
                         title="Marcar como lida"
-                        aria-label={`Marcar "${item.titulo}" como lida`}
+                        aria-label={`Marcar"${item.titulo}" como lida`}
                       >
-                        ✓
-                      </button>
+                        
+</button>
                     )}
-                  </div>
+</div>
                 );
               })
             )}
-          </div>
-        </div>
+</div>
+</div>
       )}
-    </div>
+</div>
   );
 }
 

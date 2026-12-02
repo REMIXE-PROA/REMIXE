@@ -22,6 +22,10 @@ import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.time.LocalDateTime;
 import java.util.Base64;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 @Entity
 @Table(name = "tb_usuario")
@@ -80,6 +84,10 @@ public class Usuario {
     private String preferenciasJson;
 
     @JsonIgnore
+    @Column(columnDefinition = "LONGTEXT")
+    private String telemetriaFormatosJson;
+
+    @JsonIgnore
     private String codigoRecuperacao;
 
     @JsonIgnore
@@ -90,6 +98,151 @@ public class Usuario {
 
     @Transient
     private String token;
+
+    private static final String[] FORMATOS_RASTREADOS = {
+            "VIDEO", "APRESENTACAO", "RESUMO_PDF", "AUDIO", "DOCUMENTACAO", "TUTOR_IA"
+    };
+
+    public static Map<String, Integer> extrairMapaTelemetria(String json) {
+        Map<String, Integer> mapa = new LinkedHashMap<>();
+        for (String f : FORMATOS_RASTREADOS) {
+            mapa.put(f, 0);
+        }
+        if (json == null || json.isBlank()) {
+            return mapa;
+        }
+        for (String f : FORMATOS_RASTREADOS) {
+            Pattern p = Pattern.compile("\"" + f + "\"\\s*:\\s*(\\d+)");
+            Matcher m = p.matcher(json);
+            if (m.find()) {
+                try {
+                    mapa.put(f, Math.max(0, Integer.parseInt(m.group(1))));
+                } catch (NumberFormatException ignored) {
+                }
+            }
+        }
+        return mapa;
+    }
+
+    public static String serializarMapaTelemetria(Map<String, Integer> mapa) {
+        StringBuilder sb = new StringBuilder("{");
+        boolean primeiro = true;
+        for (String f : FORMATOS_RASTREADOS) {
+            if (!primeiro) sb.append(",");
+            primeiro = false;
+            int val = Math.max(0, mapa.getOrDefault(f, 0));
+            sb.append("\"").append(f).append("\":").append(val);
+        }
+        sb.append("}");
+        return sb.toString();
+    }
+
+    public static String atualizarTelemetriaJson(String jsonAtual, String formatoBruto, int segundosDelta, int interacoesDelta) {
+        Map<String, Integer> mapa = extrairMapaTelemetria(jsonAtual);
+        String fmt = normalizarChaveFormato(formatoBruto);
+        if (fmt != null) {
+            int peso = Math.max(0, segundosDelta) + (Math.max(0, interacoesDelta) * 35);
+            mapa.put(fmt, Math.min(999_999, mapa.getOrDefault(fmt, 0) + peso));
+        }
+        return serializarMapaTelemetria(mapa);
+    }
+
+    public static String normalizarChaveFormato(String raw) {
+        if (raw == null) return null;
+        String u = raw.trim().toUpperCase();
+        return switch (u) {
+            case "VIDEO", "ORIGINAL", "SHORTS" -> "VIDEO";
+            case "APRESENTACAO", "ORGANIZACAO", "SLIDES" -> "APRESENTACAO";
+            case "RESUMO_PDF", "RESUMO", "REVISAO", "PDF" -> "RESUMO_PDF";
+            case "AUDIO", "PODCAST", "MP3" -> "AUDIO";
+            case "DOCUMENTACAO", "DOC", "TRANSCRICAO" -> "DOCUMENTACAO";
+            case "TUTOR_IA", "TUTOR" -> "TUTOR_IA";
+            default -> null;
+        };
+    }
+
+    @JsonProperty("perfilAprendizagem")
+    public Map<String, Object> getPerfilAprendizagem() {
+        return calcularPerfilAprendizagem(this.telemetriaFormatosJson);
+    }
+
+    public static Map<String, Object> calcularPerfilAprendizagem(String json) {
+        Map<String, Integer> segundos = extrairMapaTelemetria(json);
+        int somaTotal = 0;
+        String dominante = "EM_DESCOBERTA";
+        int maiorValor = 0;
+
+        for (Map.Entry<String, Integer> entry : segundos.entrySet()) {
+            int v = entry.getValue() != null ? entry.getValue() : 0;
+            somaTotal += v;
+            if (v > maiorValor) {
+                maiorValor = v;
+                dominante = entry.getKey();
+            }
+        }
+
+        Map<String, Integer> distribuicao = new LinkedHashMap<>();
+        for (String f : FORMATOS_RASTREADOS) {
+            int pct = somaTotal > 0 ? Math.round((segundos.getOrDefault(f, 0) * 100.0f) / somaTotal) : 0;
+            distribuicao.put(f, pct);
+        }
+
+        if (somaTotal < 15) {
+            dominante = "EM_DESCOBERTA";
+        }
+
+        String rotulo = switch (dominante) {
+            case "VIDEO" -> "Vídeo";
+            case "APRESENTACAO" -> "Apresentação (Slides)";
+            case "RESUMO_PDF" -> "Resumo em PDF";
+            case "AUDIO" -> "Áudio Narrado";
+            case "DOCUMENTACAO" -> "Documentação Técnica";
+            case "TUTOR_IA" -> "Tutor IA";
+            default -> "Em descoberta";
+        };
+
+        String icone = switch (dominante) {
+            case "VIDEO" -> "video";
+            case "APRESENTACAO" -> "slides";
+            case "RESUMO_PDF" -> "pdf";
+            case "AUDIO" -> "audio";
+            case "DOCUMENTACAO" -> "doc";
+            case "TUTOR_IA" -> "tutor";
+            default -> "sparkles";
+        };
+
+        String estiloCognitivo = switch (dominante) {
+            case "VIDEO" -> "Visual-Dinâmico";
+            case "APRESENTACAO" -> "Visual-Estruturado";
+            case "RESUMO_PDF" -> "Leitor Sintético";
+            case "AUDIO" -> "Auditivo";
+            case "DOCUMENTACAO" -> "Leitor Analítico";
+            case "TUTOR_IA" -> "Aprendiz Interativo";
+            default -> "Multimodal em calibração";
+        };
+
+        String abaRecomendada = switch (dominante) {
+            case "APRESENTACAO" -> "organizacao";
+            case "RESUMO_PDF", "AUDIO" -> "revisao";
+            case "DOCUMENTACAO" -> "documentacao";
+            case "TUTOR_IA" -> "tutor";
+            default -> "original";
+        };
+
+        int pctDominante = somaTotal >= 15 ? distribuicao.getOrDefault(dominante, 0) : 0;
+
+        Map<String, Object> resultado = new LinkedHashMap<>();
+        resultado.put("formatoPreferido", dominante);
+        resultado.put("rotuloFormato", rotulo);
+        resultado.put("iconeFormato", icone);
+        resultado.put("estiloCognitivo", estiloCognitivo);
+        resultado.put("abaRecomendada", abaRecomendada);
+        resultado.put("percentualDominante", pctDominante);
+        resultado.put("totalSegundosEngajamento", somaTotal);
+        resultado.put("distribuicao", distribuicao);
+        resultado.put("segundosPorFormato", segundos);
+        return resultado;
+    }
 
     private static final String PREFIXO_HASH_PBKDF2 = "$pbkdf2$";
     private static final int ITERACOES_PBKDF2 = 65536;

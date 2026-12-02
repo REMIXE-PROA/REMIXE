@@ -56,9 +56,6 @@ public class UsuarioService {
     @Autowired
     ReporteErroAulaRepository reporteErroAulaRepository;
 
-    @Autowired
-    EmailService emailService;
-
     @Value("${app.demo-mode:true}")
     private boolean demoMode;
 
@@ -114,17 +111,12 @@ public class UsuarioService {
                 )
         );
 
-        boolean enviadoPorEmail = emailService.enviarCodigoVerificacaoCadastro(emailNormalizado, codigo);
         Map<String, Object> resp = new HashMap<>();
-        resp.put("mensagem", enviadoPorEmail
-                ? "Código de verificação de 6 dígitos enviado para o seu e-mail."
-                : "Código de verificação de 6 dígitos gerado.");
+        resp.put("mensagem", "Código de verificação de 6 dígitos gerado.");
         resp.put("emailMascarado", mascararEmail(emailNormalizado));
         resp.put("expiraEmMinutos", EXPIRACAO_CODIGO_MINUTOS);
-        resp.put("enviadoPorSmtp", enviadoPorEmail);
-        if (!enviadoPorEmail) {
-            resp.put("codigoDemonstracao", codigo);
-        }
+        resp.put("enviadoPorSmtp", false);
+        resp.put("codigoDemonstracao", codigo);
         return resp;
     }
 
@@ -231,21 +223,7 @@ public class UsuarioService {
                 usuario.setMatricula(dto.matricula().isBlank() ? null : dto.matricula().trim());
             }
         }
-        Usuario salvo = repository.save(usuario);
-        if (estavaInativo) {
-            String nomeEmpresa = salvo.getEmpresa() != null
-                    ? (salvo.getEmpresa().getNomeFantasia() != null
-                            ? salvo.getEmpresa().getNomeFantasia()
-                            : salvo.getEmpresa().getRazaoSocial())
-                    : "REMIXE";
-            emailService.enviarNotificacaoAprovacaoContaAsync(
-                    salvo.getEmail(),
-                    salvo.getNome(),
-                    nomeEmpresa,
-                    salvo.getNivelAcesso() != null ? salvo.getNivelAcesso().name() : "ALUNO"
-            );
-        }
-        return salvo;
+        return repository.save(usuario);
     }
 
     @Transactional
@@ -343,6 +321,32 @@ public class UsuarioService {
         return usuario.getPreferenciasJson();
     }
 
+    @Transactional(readOnly = true)
+    public Map<String, Object> obterPerfilAprendizagem(Long id) {
+        Usuario usuario = repository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Usuário não encontrado."));
+        return usuario.getPerfilAprendizagem();
+    }
+
+    @Transactional
+    public Map<String, Object> registrarTelemetriaFormato(
+            Long id,
+            String formato,
+            Integer segundosDelta,
+            Integer interacoesDelta) {
+        Usuario usuario = repository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Usuário não encontrado."));
+        String novoJson = Usuario.atualizarTelemetriaJson(
+                usuario.getTelemetriaFormatosJson(),
+                formato,
+                segundosDelta != null ? segundosDelta : 0,
+                interacoesDelta != null ? interacoesDelta : 0
+        );
+        usuario.setTelemetriaFormatosJson(novoJson);
+        repository.save(usuario);
+        return usuario.getPerfilAprendizagem();
+    }
+
     @Transactional
     public Map<String, Object> solicitarRecuperacaoSenha(SolicitarRecuperacaoDTO dto) {
         String emailNormalizado = dto.email().trim().toLowerCase();
@@ -359,23 +363,12 @@ public class UsuarioService {
         usuario.setTentativasCodigoRecuperacao(0);
         repository.save(usuario);
 
-        boolean enviadoPorSmtp = emailService.enviarCodigoRecuperacaoSenha(
-                emailNormalizado,
-                usuario.getNome(),
-                codigo
-        );
-
         Map<String, Object> resposta = new HashMap<>();
-        resposta.put("mensagem", enviadoPorSmtp
-                ? "Código de verificação de 6 dígitos enviado para o seu e-mail."
-                : "Código de verificação de 6 dígitos gerado.");
+        resposta.put("mensagem", "Código de verificação de 6 dígitos gerado.");
         resposta.put("emailMascarado", mascararEmail(emailNormalizado));
         resposta.put("expiraEmMinutos", EXPIRACAO_CODIGO_MINUTOS);
-        resposta.put("enviadoPorSmtp", enviadoPorSmtp);
-        if (!enviadoPorSmtp) {
-            System.out.println("[REMIXE-AUTH] Código de recuperação para " + emailNormalizado + ": " + codigo);
-            resposta.put("codigoDemonstracao", codigo);
-        }
+        resposta.put("enviadoPorSmtp", false);
+        resposta.put("codigoDemonstracao", codigo);
         return resposta;
     }
 

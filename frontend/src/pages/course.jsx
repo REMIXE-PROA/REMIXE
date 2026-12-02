@@ -1,27 +1,27 @@
-import { useState, useEffect, useRef, useCallback } from "react";
-import { useSearchParams, Link } from "react-router-dom";
-import Quiz from "../components/quiz.jsx";
-import CertificadoModal from "../components/aluno/CertificadoModal.jsx";
-import TutorIaAula from "../components/aluno/TutorIaAula.jsx";
-import AvaliarAulaModal from "../components/aluno/AvaliarAulaModal.jsx";
-import ReportarErroModal from "../components/aluno/ReportarErroModal.jsx";
-import { carregarFeedbacksAlunoCurso } from "../utils/feedbacksApi";
+import { useState, useEffect, useRef, useCallback } from"react";
+import { useSearchParams, Link } from"react-router-dom";
+import Quiz from"../components/quiz.jsx";
+import CertificadoModal from"../components/aluno/CertificadoModal.jsx";
+import TutorIaAula from"../components/aluno/TutorIaAula.jsx";
+import AvaliarAulaModal from"../components/aluno/AvaliarAulaModal.jsx";
+import ReportarErroModal from"../components/aluno/ReportarErroModal.jsx";
+import { carregarFeedbacksAlunoCurso } from"../utils/feedbacksApi";
 import {
     SlidesTextoFallback,
     ResumoTextoFallback,
     DocumentacaoTextoFallback,
-} from "../components/aluno/MaterialTextoAula.jsx";
-import Style from "../components/css/course.module.css";
-import Header from "../components/header.jsx";
-import Footer from "../components/footer.jsx";
-import pythonCover from "../assets/Placa-mãe gamer ROG Strix de alta tecnologia iluminada com circuitos integrados.png";
+} from"../components/aluno/MaterialTextoAula.jsx";
+import Style from"../components/css/course.module.css";
+import Header from"../components/header.jsx";
+import Footer from"../components/footer.jsx";
+import pythonCover from"../assets/Placa-mãe gamer ROG Strix de alta tecnologia iluminada com circuitos integrados.png";
 import {
     lerUsuarioLogado,
     avaliarValidadeCurso,
     verificarRequisitoConclusaoCurso,
     usuarioPodeAcessarCurso,
-} from "../utils/progressoCurso";
-import { pluralizar } from "../utils/certificadosApi";
+} from"../utils/progressoCurso";
+import { pluralizar } from"../utils/certificadosApi";
 import {
     obterUidAluno,
     lerAulasFavoritas,
@@ -30,17 +30,23 @@ import {
     salvarNotaAula,
     registrarResultadoQuiz,
     registrarConclusaoCursoGamificacao,
-} from "../utils/alunoStorage";
-import { URL_BACKEND, resolverUrlMidia } from "../utils/apiConfig";
+} from"../utils/alunoStorage";
+import { URL_BACKEND, resolverUrlMidia } from"../utils/apiConfig";
+import {
+    buscarPerfilAprendizagemUsuario,
+    enviarTelemetriaFormatoUsuario,
+    obterMetaModalidade,
+} from"../utils/telemetriaAprendizagem";
+import IconeModalidade from"../components/common/IconeModalidade.jsx";
 
 function gerarChavesCurso(idUsuario, idCurso) {
-    const uid = idUsuario || "anon";
+    const uid = idUsuario ||"anon";
     return {
-        progresso: `remixe_aulas_concluidas_${uid}_${idCurso}`,
-        bloqueio: `remixe_quiz_bloqueio_${uid}_${idCurso}`,
-        erros: `remixe_quiz_erros_${uid}_${idCurso}`,
-        historico: `remixe_quiz_historico_${uid}_${idCurso}`,
-        tempoVideo: `remixe_tempo_video_${uid}_${idCurso}`,
+        progresso:`remixe_aulas_concluidas_${uid}_${idCurso}`,
+        bloqueio:`remixe_quiz_bloqueio_${uid}_${idCurso}`,
+        erros:`remixe_quiz_erros_${uid}_${idCurso}`,
+        historico:`remixe_quiz_historico_${uid}_${idCurso}`,
+        tempoVideo:`remixe_tempo_video_${uid}_${idCurso}`,
     };
 }
 
@@ -71,15 +77,15 @@ function extrairEstadoQuizMatricula(mat) {
 
 function deveIgnorarAtalhoTeclado(evento) {
     if (!evento || evento.ctrlKey || evento.metaKey || evento.altKey) return true;
-    if (typeof document !== "undefined" && document.querySelector('[role="dialog"]')) {
+    if (typeof document !=="undefined" && document.querySelector('[role="dialog"]')) {
         return true;
     }
-    const alvo = evento.target || (typeof document !== "undefined" ? document.activeElement : null);
-    const tag = alvo?.tagName?.toLowerCase() || "";
-    if (tag === "textarea" || tag === "select" || alvo?.isContentEditable) {
+    const alvo = evento.target || (typeof document !=="undefined" ? document.activeElement : null);
+    const tag = alvo?.tagName?.toLowerCase() ||"";
+    if (tag ==="textarea" || tag ==="select" || alvo?.isContentEditable) {
         return true;
     }
-    if (tag === "input" && alvo.type !== "range") {
+    if (tag ==="input" && alvo.type !=="range") {
         return true;
     }
     return false;
@@ -106,21 +112,21 @@ function useAtalhosPlayer({ ativo, alternarPlayPause, moverSegundos, alternarTel
         if (!ativo) return undefined;
         const aoPressionarTecla = (e) => {
             if (deveIgnorarAtalhoTeclado(e)) return;
-            const tecla = String(e.key || "").toLowerCase();
+            const tecla = String(e.key ||"").toLowerCase();
 
-            if (e.code === "Space" || e.key === " ") {
+            if (e.code ==="Space" || e.key ==="") {
                 e.preventDefault();
                 acoesRef.current.alternarPlayPause?.();
-            } else if (e.key === "ArrowLeft") {
+            } else if (e.key ==="ArrowLeft") {
                 e.preventDefault();
                 acoesRef.current.moverSegundos?.(-5);
-            } else if (e.key === "ArrowRight") {
+            } else if (e.key ==="ArrowRight") {
                 e.preventDefault();
                 acoesRef.current.moverSegundos?.(5);
-            } else if (tecla === "f") {
+            } else if (tecla ==="f") {
                 e.preventDefault();
                 acoesRef.current.alternarTelaCheia?.();
-            } else if (tecla === "m") {
+            } else if (tecla ==="m") {
                 e.preventDefault();
                 acoesRef.current.alternarMute?.();
             }
@@ -143,20 +149,20 @@ function formatarTempo(segundos) {
     const s = Math.max(0, Math.floor(Number(segundos) || 0));
     const min = Math.floor(s / 60);
     const rem = s % 60;
-    return `${String(min).padStart(2, "0")}:${String(rem).padStart(2, "0")}`;
+    return`${String(min).padStart(2,"0")}:${String(rem).padStart(2,"0")}`;
 }
 
 function formatarTextoApoio(texto) {
-    if (!texto) return "";
+    if (!texto) return"";
     return String(texto)
-        .replace(/^N\s+esta\s+aula/i, "Nesta aula")
-        .replace(/\s*Tópicos Principais:\s*/gi, "\n\nTópicos Principais:\n")
-        .replace(/(?:^|\s+)-\s+/g, "\n• ")
+        .replace(/^N\s+esta\s+aula/i,"Nesta aula")
+        .replace(/\s*Tópicos Principais:\s*/gi,"\n\nTópicos Principais:\n")
+        .replace(/(?:^|\s+)-\s+/g,"\n•")
         .trim();
 }
 
 function obterTextoApoioUnificado(rec) {
-    if (!rec) return "";
+    if (!rec) return"";
     if (rec.resumoAula) {
         return formatarTextoApoio(rec.resumoAula);
     }
@@ -165,15 +171,15 @@ function obterTextoApoioUnificado(rec) {
     }
     if (rec.conteudoTexto) {
         return rec.conteudoTexto
-            .replace(/^Gancho:\s*/im, "")
-            .replace(/\n*Contexto:\s*/im, "\n\n")
+            .replace(/^Gancho:\s*/im,"")
+            .replace(/\n*Contexto:\s*/im,"\n\n")
             .trim();
     }
-    return "";
+    return"";
 }
 
 function obterTextoLegendaAula(rec) {
-    if (!rec) return "";
+    if (!rec) return"";
     if (rec.transcricaoCompleta && rec.transcricaoCompleta.trim()) {
         return rec.transcricaoCompleta.trim();
     }
@@ -181,17 +187,17 @@ function obterTextoLegendaAula(rec) {
 }
 
 function construirBlocosLegenda(texto, duracaoTotalSeg) {
-    const limpo = String(texto || "")
-        .replace(/\s+/g, " ")
+    const limpo = String(texto ||"")
+        .replace(/\s+/g,"")
         .trim();
     if (!limpo) return [];
-    const palavras = limpo.split(" ").filter(Boolean);
+    const palavras = limpo.split("").filter(Boolean);
     if (palavras.length === 0) return [];
 
     const TAMANHO_BLOCO = 13;
     const blocosTexto = [];
-    for (let i = 0; i < palavras.length; i += TAMANHO_BLOCO) {
-        blocosTexto.push(palavras.slice(i, i + TAMANHO_BLOCO).join(" "));
+    for (let i = 0; i< palavras.length; i += TAMANHO_BLOCO) {
+        blocosTexto.push(palavras.slice(i, i + TAMANHO_BLOCO).join(""));
     }
 
     const dur = Math.max(5, Number(duracaoTotalSeg) || 60);
@@ -199,7 +205,7 @@ function construirBlocosLegenda(texto, duracaoTotalSeg) {
     let acumuladoSeg = 0;
 
     return blocosTexto.map((trecho, idx) => {
-        const qtd = trecho.split(" ").length;
+        const qtd = trecho.split("").length;
         const fatia =
             idx === blocosTexto.length - 1
                 ? Math.max(1, dur - acumuladoSeg)
@@ -212,10 +218,10 @@ function construirBlocosLegenda(texto, duracaoTotalSeg) {
 }
 
 function obterLegendaNoSegundo(blocos, segundoAtual) {
-    if (!Array.isArray(blocos) || blocos.length === 0) return "";
+    if (!Array.isArray(blocos) || blocos.length === 0) return"";
     const s = Math.max(0, Number(segundoAtual) || 0);
-    const achado = blocos.find((b) => s >= b.ini && s <= b.fim);
-    return achado ? achado.texto : blocos[blocos.length - 1]?.texto || "";
+    const achado = blocos.find((b) => s >= b.ini && s<= b.fim);
+    return achado ? achado.texto : blocos[blocos.length - 1]?.texto ||"";
 }
 
 /**
@@ -228,7 +234,7 @@ function PlayerRecorteOriginal({
     tempoIni,
     tempoFim,
     tempoInicial = 0,
-    textoLegenda = "",
+    textoLegenda ="",
     salvarProgressoAutomaticamente = true,
     aoAlterarReproducao,
     aoSalvarTempo,
@@ -267,7 +273,7 @@ function PlayerRecorteOriginal({
     const legendaAtual =
         legendasAtivas && blocosLegenda.length > 0
             ? obterLegendaNoSegundo(blocosLegenda, tempoRelativo)
-            : "";
+            :"";
 
     const mostrarOsd = useCallback((texto, duracaoMs = 950) => {
         setMensagemOsd(texto);
@@ -301,7 +307,7 @@ function PlayerRecorteOriginal({
                 videoEl && Number.isFinite(videoEl.currentTime) && videoEl.currentTime >= cfg.inicio
                     ? Math.max(0, videoEl.currentTime - cfg.inicio)
                     : cfg.ultimoRel;
-            if (relAtual > 0.5 && relAtual < cfg.duracaoClip - 1.5) {
+            if (relAtual > 0.5 && relAtual< cfg.duracaoClip - 1.5) {
                 salvarRef.current?.(relAtual, true);
             }
         };
@@ -320,7 +326,7 @@ function PlayerRecorteOriginal({
         const retomar =
             salvarProgressoAutomaticamente &&
             Number(tempoInicial) > 1 &&
-            Number(tempoInicial) < duracaoClipCalculada - 2
+            Number(tempoInicial)< duracaoClipCalculada - 2
                 ? Number(tempoInicial)
                 : 0;
 
@@ -335,7 +341,7 @@ function PlayerRecorteOriginal({
 
     const aoAtualizarTempo = (e) => {
         const v = e.currentTarget;
-        if (v.currentTime < inicio - 0.25) {
+        if (v.currentTime< inicio - 0.25) {
             v.currentTime = inicio;
         }
         const rel = Math.max(0, v.currentTime - inicio);
@@ -363,7 +369,7 @@ function PlayerRecorteOriginal({
         if (!v) return;
 
         if (v.paused || finalizado || v.currentTime >= fimEfetivo - 0.15) {
-            if (v.currentTime >= fimEfetivo - 0.15 || v.currentTime < inicio) {
+            if (v.currentTime >= fimEfetivo - 0.15 || v.currentTime< inicio) {
                 v.currentTime = inicio;
                 setTempoRelativo(0);
             }
@@ -393,7 +399,7 @@ function PlayerRecorteOriginal({
         if (salvarProgressoAutomaticamente) {
             salvarRef.current?.(novoRel, true);
         }
-        mostrarOsd(delta < 0 ? `↺ ${delta}s` : `↻ +${delta}s`);
+        mostrarOsd(delta< 0 ?`↺ ${delta}s` :`↻ +${delta}s`);
     };
 
     const aoArrastarBarra = (e) => {
@@ -416,7 +422,7 @@ function PlayerRecorteOriginal({
         const prox = !mutado;
         v.muted = prox;
         setMutado(prox);
-        mostrarOsd(prox ? "🔇 Mudo" : "🔊 Som ativado");
+        mostrarOsd(prox ?"Mudo" :"Som ativado");
     };
 
     const alterarVolume = (e) => {
@@ -447,7 +453,7 @@ function PlayerRecorteOriginal({
             mostrarOsd("Sair da tela cheia");
         } else if (el.requestFullscreen) {
             el.requestFullscreen().catch(() => {});
-            mostrarOsd("⛶ Tela cheia");
+            mostrarOsd("Tela cheia");
         }
     };
 
@@ -462,34 +468,34 @@ function PlayerRecorteOriginal({
     const percentual = Math.min(100, Math.max(0, (tempoRelativo / duracaoClip) * 100));
 
     return (
-        <div
+<div
             ref={containerRef}
             onContextMenu={(e) => e.preventDefault()}
             style={{
-                position: "relative",
-                width: "100%",
-                borderRadius: "16px",
-                overflow: "hidden",
-                backgroundColor: "#000",
-                boxShadow: "0 8px 24px rgba(15, 23, 42, 0.15)",
-                display: "flex",
-                flexDirection: "column",
-                justifyContent: "center",
-                userSelect: "none"
+                position:"relative",
+                width:"100%",
+                borderRadius:"16px",
+                overflow:"hidden",
+                backgroundColor:"#000",
+                boxShadow:"0 8px 24px rgba(15, 23, 42, 0.15)",
+                display:"flex",
+                flexDirection:"column",
+                justifyContent:"center",
+                userSelect:"none"
             }}
         >
-            <div
+<div
                 onClick={alternarPlayPause}
                 style={{
-                    position: "relative",
-                    width: "100%",
-                    cursor: "pointer",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center"
+                    position:"relative",
+                    width:"100%",
+                    cursor:"pointer",
+                    display:"flex",
+                    alignItems:"center",
+                    justifyContent:"center"
                 }}
             >
-                <video
+<video
                     ref={videoRef}
                     src={src}
                     playsInline
@@ -498,115 +504,115 @@ function PlayerRecorteOriginal({
                     onTimeUpdate={aoAtualizarTempo}
                     onPlay={() => {
                         setReproduzindo(true);
-                        if (typeof aoAlterarReproducao === "function") aoAlterarReproducao(true);
+                        if (typeof aoAlterarReproducao ==="function") aoAlterarReproducao(true);
                     }}
                     onPause={(e) => {
                         setReproduzindo(false);
-                        if (typeof aoAlterarReproducao === "function") aoAlterarReproducao(false);
+                        if (typeof aoAlterarReproducao ==="function") aoAlterarReproducao(false);
                         if (salvarProgressoAutomaticamente) {
                             const rel = Math.max(0, e.currentTarget.currentTime - inicio);
-                            if (rel < duracaoClip - 1.5) {
+                            if (rel< duracaoClip - 1.5) {
                                 salvarRef.current?.(rel, true);
                             }
                         }
                     }}
                     onEnded={() => {
                         setReproduzindo(false);
-                        if (typeof aoAlterarReproducao === "function") aoAlterarReproducao(false);
+                        if (typeof aoAlterarReproducao ==="function") aoAlterarReproducao(false);
                         if (salvarProgressoAutomaticamente) {
                             salvarRef.current?.(0, true);
                         }
                     }}
                     style={{
-                        width: "100%",
-                        aspectRatio: "16 / 9",
-                        objectFit: "contain",
-                        display: "block",
-                        backgroundColor: "#000"
+                        width:"100%",
+                        aspectRatio:"16 / 9",
+                        objectFit:"contain",
+                        display:"block",
+                        backgroundColor:"#000"
                     }}
                 />
 
             {mensagemOsd && (
-                    <div
+<div
                         style={{
-                            position: "absolute",
-                            top: "14px",
-                            left: "14px",
-                            padding: "6px 12px",
-                            borderRadius: "999px",
-                            backgroundColor: "rgba(15, 23, 42, 0.85)",
-                            border: "1px solid rgba(255,255,255,0.22)",
-                            color: "#FFFFFF",
-                            fontSize: "0.8rem",
-                            fontWeight: "700",
-                            pointerEvents: "none",
+                            position:"absolute",
+                            top:"14px",
+                            left:"14px",
+                            padding:"6px 12px",
+                            borderRadius:"999px",
+                            backgroundColor:"rgba(15, 23, 42, 0.85)",
+                            border:"1px solid rgba(255,255,255,0.22)",
+                            color:"#FFFFFF",
+                            fontSize:"0.8rem",
+                            fontWeight:"700",
+                            pointerEvents:"none",
                         }}
                     >
                         {mensagemOsd}
-                    </div>
+</div>
                 )}
 
                 {!reproduzindo && (
-                    <div
+<div
                         style={{
-                            position: "absolute",
-                            width: "64px",
-                            height: "64px",
-                            borderRadius: "50%",
-                            backgroundColor: "rgba(139, 92, 246, 0.92)",
-                            color: "#FFFFFF",
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "center",
-                            fontSize: "26px",
-                            boxShadow: "0 6px 20px rgba(0,0,0,0.45)",
-                            transition: "transform 0.15s ease"
+                            position:"absolute",
+                            width:"64px",
+                            height:"64px",
+                            borderRadius:"50%",
+                            backgroundColor:"rgba(139, 92, 246, 0.92)",
+                            color:"#FFFFFF",
+                            display:"flex",
+                            alignItems:"center",
+                            justifyContent:"center",
+                            fontSize:"26px",
+                            boxShadow:"0 6px 20px rgba(0,0,0,0.45)",
+                            transition:"transform 0.15s ease"
                         }}
                     >
-                        {finalizado ? "↻" : "▶"}
-                    </div>
+                        {finalizado ?"↻" :"▶"}
+</div>
                 )}
 
                 {legendaAtual && (
-                    <div
+<div
                         aria-live="polite"
                         style={{
-                            position: "absolute",
-                            bottom: "14px",
-                            left: "50%",
-                            transform: "translateX(-50%)",
-                            maxWidth: "88%",
-                            padding: "6px 14px",
-                            borderRadius: "8px",
-                            backgroundColor: "rgba(15, 23, 42, 0.84)",
-                            color: "#FFFFFF",
-                            fontSize: "0.92rem",
-                            fontWeight: "600",
-                            lineHeight: "1.4",
-                            textAlign: "center",
-                            pointerEvents: "none",
-                            boxShadow: "0 4px 12px rgba(0,0,0,0.35)",
+                            position:"absolute",
+                            bottom:"14px",
+                            left:"50%",
+                            transform:"translateX(-50%)",
+                            maxWidth:"88%",
+                            padding:"6px 14px",
+                            borderRadius:"8px",
+                            backgroundColor:"rgba(15, 23, 42, 0.84)",
+                            color:"#FFFFFF",
+                            fontSize:"0.92rem",
+                            fontWeight:"600",
+                            lineHeight:"1.4",
+                            textAlign:"center",
+                            pointerEvents:"none",
+                            boxShadow:"0 4px 12px rgba(0,0,0,0.35)",
                         }}
                     >
                         {legendaAtual}
-                    </div>
+</div>
                 )}
-            </div>
+</div>
 
             {/* BARRA DE CONTROLES CUSTOMIZADA (00:00 ATÉ DURAÇÃO DO RECORTE) */}
-            <div
+<div
                 style={{
-                    width: "100%",
-                    background: "linear-gradient(180deg, rgba(15,23,42,0.88) 0%, rgba(15,23,42,0.98) 100%)",
-                    padding: "10px 16px 12px",
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: "8px",
-                    color: "#FFFFFF"
+                    width:"100%",
+                    background:"linear-gradient(180deg, rgba(15,23,42,0.88) 0%, rgba(15,23,42,0.98) 100%)",
+                    padding:"10px 16px 12px",
+                    display:"flex",
+                    flexDirection:"column",
+                    gap:"8px",
+                    color:"#FFFFFF"
                 }}
             >
                 {/* Linha do tempo exclusiva do trecho (0% a 100%) */}
-                <input
+<input
                     type="range"
                     min={0}
                     max={duracaoClip}
@@ -614,65 +620,65 @@ function PlayerRecorteOriginal({
                     value={tempoRelativo}
                     onChange={aoArrastarBarra}
                     style={{
-                        width: "100%",
-                        height: "6px",
-                        cursor: "pointer",
-                        accentColor: "#8B5CF6",
-                        background: `linear-gradient(to right, #8B5CF6 ${percentual}%, #475569 ${percentual}%)`,
-                        borderRadius: "999px"
+                        width:"100%",
+                        height:"6px",
+                        cursor:"pointer",
+                        accentColor:"#8B5CF6",
+                        background:`linear-gradient(to right, #8B5CF6 ${percentual}%, #475569 ${percentual}%)`,
+                        borderRadius:"999px"
                     }}
                 />
 
-                <div
+<div
                     style={{
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "space-between",
-                        gap: "12px",
-                        flexWrap: "wrap"
+                        display:"flex",
+                        alignItems:"center",
+                        justifyContent:"space-between",
+                        gap:"12px",
+                        flexWrap:"wrap"
                     }}
                 >
-                    <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-                        <button
+<div style={{ display:"flex", alignItems:"center", gap:"12px" }}>
+<button
                             type="button"
                             onClick={alternarPlayPause}
-                            aria-label={reproduzindo ? "Pausar vídeo" : "Reproduzir vídeo"}
+                            aria-label={reproduzindo ?"Pausar vídeo" :"Reproduzir vídeo"}
                             style={{
-                                background: "none",
-                                border: "none",
-                                color: "#FFFFFF",
-                                fontSize: "1.1rem",
-                                fontWeight: "700",
-                                cursor: "pointer",
-                                padding: "2px 6px"
+                                background:"none",
+                                border:"none",
+                                color:"#FFFFFF",
+                                fontSize:"1.1rem",
+                                fontWeight:"700",
+                                cursor:"pointer",
+                                padding:"2px 6px"
                             }}
-                            title={reproduzindo ? "Pausar (Espaço)" : "Reproduzir (Espaço)"}
+                            title={reproduzindo ?"Pausar (Espaço)" :"Reproduzir (Espaço)"}
                         >
-                            {reproduzindo ? "⏸" : finalizado ? "↻" : "▶"}
-                        </button>
+                            {reproduzindo ?"⏸" : finalizado ?"↻" :"▶"}
+</button>
 
-                        <span style={{ fontSize: "0.85rem", fontWeight: "600", fontVariantNumeric: "tabular-nums", color: "#E2E8F0" }}>
+<span style={{ fontSize:"0.85rem", fontWeight:"600", fontVariantNumeric:"tabular-nums", color:"#E2E8F0" }}>
                             {formatarTempo(tempoRelativo)} / {formatarTempo(duracaoClip)}
-                        </span>
+</span>
 
-                        <div style={{ display: "flex", alignItems: "center", gap: "6px", marginLeft: "4px" }}>
-                            <button
+<div style={{ display:"flex", alignItems:"center", gap:"6px", marginLeft:"4px" }}>
+<button
                                 type="button"
                                 onClick={alternarMute}
-                                aria-label={mutado ? "Ativar som" : "Silenciar som"}
+                                aria-label={mutado ?"Ativar som" :"Silenciar som"}
                                 style={{
-                                    background: "none",
-                                    border: "none",
-                                    color: "#FFFFFF",
-                                    fontSize: "1rem",
-                                    cursor: "pointer",
-                                    padding: "2px"
+                                    background:"none",
+                                    border:"none",
+                                    color:"#FFFFFF",
+                                    fontSize:"1rem",
+                                    cursor:"pointer",
+                                    padding:"2px"
                                 }}
-                                title={mutado ? "Ativar som (M)" : "Silenciar (M)"}
+                                title={mutado ?"Ativar som (M)" :"Silenciar (M)"}
                             >
-                                {mutado || volume === 0 ? "🔇" : "🔊"}
-                            </button>
-                            <input
+                                {mutado || volume === 0 ?"" :""}
+</button>
+<input
                                 type="range"
                                 aria-label="Controle de volume"
                                 min={0}
@@ -680,75 +686,75 @@ function PlayerRecorteOriginal({
                                 step={0.05}
                                 value={mutado ? 0 : volume}
                                 onChange={alterarVolume}
-                                style={{ width: "68px", cursor: "pointer", accentColor: "#8B5CF6" }}
+                                style={{ width:"68px", cursor:"pointer", accentColor:"#8B5CF6" }}
                             />
-                        </div>
-                    </div>
+</div>
+</div>
 
-                    <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-                        <span style={{ fontSize: "0.72rem", color: "#94A3B8" }}>
+<div style={{ display:"flex", alignItems:"center", gap:"10px" }}>
+<span style={{ fontSize:"0.72rem", color:"#94A3B8" }}>
                             Espaço • ←/→ 5s • F • M
-                        </span>
+</span>
 
                         {blocosLegenda.length > 0 && (
-                            <button
+<button
                                 type="button"
                                 onClick={() => setLegendasAtivas((v) => !v)}
-                                aria-label={legendasAtivas ? "Desativar legendas" : "Ativar legendas"}
+                                aria-label={legendasAtivas ?"Desativar legendas" :"Ativar legendas"}
                                 aria-pressed={legendasAtivas}
                                 style={{
-                                    background: legendasAtivas ? "#8B5CF6" : "rgba(255,255,255,0.12)",
-                                    border: "1px solid rgba(255,255,255,0.25)",
-                                    borderRadius: "6px",
-                                    color: "#FFFFFF",
-                                    fontSize: "0.75rem",
-                                    fontWeight: "800",
-                                    padding: "4px 8px",
-                                    cursor: "pointer",
+                                    background: legendasAtivas ?"#8B5CF6" :"rgba(255,255,255,0.12)",
+                                    border:"1px solid rgba(255,255,255,0.25)",
+                                    borderRadius:"6px",
+                                    color:"#FFFFFF",
+                                    fontSize:"0.75rem",
+                                    fontWeight:"800",
+                                    padding:"4px 8px",
+                                    cursor:"pointer",
                                 }}
-                                title={legendasAtivas ? "Ocultar legendas (CC)" : "Mostrar legendas (CC)"}
+                                title={legendasAtivas ?"Ocultar legendas (CC)" :"Mostrar legendas (CC)"}
                             >
                                 CC
-                            </button>
+</button>
                         )}
 
-                        <button
+<button
                             type="button"
                             onClick={alternarVelocidade}
                             style={{
-                                background: "rgba(255,255,255,0.12)",
-                                border: "1px solid rgba(255,255,255,0.2)",
-                                borderRadius: "6px",
-                                color: "#FFFFFF",
-                                fontSize: "0.78rem",
-                                fontWeight: "700",
-                                padding: "4px 8px",
-                                cursor: "pointer"
+                                background:"rgba(255,255,255,0.12)",
+                                border:"1px solid rgba(255,255,255,0.2)",
+                                borderRadius:"6px",
+                                color:"#FFFFFF",
+                                fontSize:"0.78rem",
+                                fontWeight:"700",
+                                padding:"4px 8px",
+                                cursor:"pointer"
                             }}
                             title="Velocidade de reprodução"
                         >
                             {velocidade}x
-                        </button>
+</button>
 
-                        <button
+<button
                             type="button"
                             onClick={alternarTelaCheia}
                             style={{
-                                background: "none",
-                                border: "none",
-                                color: "#FFFFFF",
-                                fontSize: "1.1rem",
-                                cursor: "pointer",
-                                padding: "2px 6px"
+                                background:"none",
+                                border:"none",
+                                color:"#FFFFFF",
+                                fontSize:"1.1rem",
+                                cursor:"pointer",
+                                padding:"2px 6px"
                             }}
                             title="Tela cheia (F)"
                         >
-                            ⛶
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </div>
+                            
+</button>
+</div>
+</div>
+</div>
+</div>
     );
 }
 
@@ -757,7 +763,7 @@ function PlayerVideoSimples({
     ehVideoVertical,
     mostrarAtalhos = true,
     tempoInicial = 0,
-    textoLegenda = "",
+    textoLegenda ="",
     salvarProgressoAutomaticamente = true,
     aoAlterarReproducao,
     aoSalvarTempo,
@@ -774,7 +780,7 @@ function PlayerVideoSimples({
     const legendaAtual =
         legendasAtivas && blocosLegenda.length > 0
             ? obterLegendaNoSegundo(blocosLegenda, tempoAtual)
-            : "";
+            :"";
 
     const salvarAutoSimpleRef = useRef(salvarProgressoAutomaticamente);
     const ultimoTempoSimpleRef = useRef(0);
@@ -801,7 +807,7 @@ function PlayerVideoSimples({
                 videoEl && Number.isFinite(videoEl.currentTime) && videoEl.currentTime > 0
                     ? videoEl.currentTime
                     : ultimoTempoSimpleRef.current;
-            if (atual > 0.5 && atual < dur - 1.5) {
+            if (atual > 0.5 && atual< dur - 1.5) {
                 salvarRef.current?.(atual, true);
             }
         };
@@ -830,7 +836,7 @@ function PlayerVideoSimples({
             if (salvarProgressoAutomaticamente) {
                 salvarRef.current?.(alvo, true);
             }
-            mostrarOsd(delta < 0 ? `↺ ${delta}s` : `↻ +${delta}s`);
+            mostrarOsd(delta< 0 ?`↺ ${delta}s` :`↻ +${delta}s`);
         },
         alternarTelaCheia: () => {
             const v = videoRef.current;
@@ -845,13 +851,13 @@ function PlayerVideoSimples({
             const v = videoRef.current;
             if (!v) return;
             v.muted = !v.muted;
-            mostrarOsd(v.muted ? "🔇 Mudo" : "🔊 Som ativado");
+            mostrarOsd(v.muted ?"Mudo" :"Som ativado");
         },
     });
 
     return (
-        <div style={{ position: "relative", width: "100%", maxWidth: ehVideoVertical ? "320px" : "680px" }}>
-            <video
+<div style={{ position:"relative", width:"100%", maxWidth: ehVideoVertical ?"320px" :"680px" }}>
+<video
                 ref={videoRef}
                 controls
                 preload="metadata"
@@ -863,7 +869,7 @@ function PlayerVideoSimples({
                     if (
                         salvarProgressoAutomaticamente &&
                         Number(tempoInicial) > 1 &&
-                        (dur <= 0 || Number(tempoInicial) < dur - 2)
+                        (dur<= 0 || Number(tempoInicial)< dur - 2)
                     ) {
                         v.currentTime = Number(tempoInicial);
                         mostrarOsd(`▶ Retomando de ${formatarTempo(tempoInicial)}`, 2200);
@@ -884,7 +890,7 @@ function PlayerVideoSimples({
                     aoAlterarReproducao?.(false);
                     const v = e.currentTarget;
                     const dur = Number.isFinite(v.duration) ? v.duration : Infinity;
-                    if (salvarProgressoAutomaticamente && v.currentTime < dur - 1.5) {
+                    if (salvarProgressoAutomaticamente && v.currentTime< dur - 1.5) {
                         salvarRef.current?.(v.currentTime, true);
                     }
                 }}
@@ -895,86 +901,86 @@ function PlayerVideoSimples({
                     }
                 }}
                 style={{
-                    width: "100%",
-                    maxHeight: ehVideoVertical ? "560px" : "440px",
-                    borderRadius: "16px",
-                    background: "#000",
-                    boxShadow: "0 8px 24px rgba(15, 23, 42, 0.15)",
-                    display: "block",
+                    width:"100%",
+                    maxHeight: ehVideoVertical ?"560px" :"440px",
+                    borderRadius:"16px",
+                    background:"#000",
+                    boxShadow:"0 8px 24px rgba(15, 23, 42, 0.15)",
+                    display:"block",
                 }}
             />
             {legendaAtual && (
-                <div
+<div
                     aria-live="polite"
                     style={{
-                        position: "absolute",
-                        bottom: mostrarAtalhos ? "74px" : "52px",
-                        left: "50%",
-                        transform: "translateX(-50%)",
-                        width: "88%",
-                        padding: "5px 12px",
-                        borderRadius: "8px",
-                        backgroundColor: "rgba(15, 23, 42, 0.84)",
-                        color: "#FFFFFF",
-                        fontSize: "0.86rem",
-                        fontWeight: "600",
-                        lineHeight: "1.35",
-                        textAlign: "center",
-                        pointerEvents: "none",
+                        position:"absolute",
+                        bottom: mostrarAtalhos ?"74px" :"52px",
+                        left:"50%",
+                        transform:"translateX(-50%)",
+                        width:"88%",
+                        padding:"5px 12px",
+                        borderRadius:"8px",
+                        backgroundColor:"rgba(15, 23, 42, 0.84)",
+                        color:"#FFFFFF",
+                        fontSize:"0.86rem",
+                        fontWeight:"600",
+                        lineHeight:"1.35",
+                        textAlign:"center",
+                        pointerEvents:"none",
                     }}
                 >
                     {legendaAtual}
-                </div>
+</div>
             )}
             {blocosLegenda.length > 0 && (
-                <button
+<button
                     type="button"
                     onClick={() => setLegendasAtivas((v) => !v)}
-                    aria-label={legendasAtivas ? "Desativar legendas" : "Ativar legendas"}
+                    aria-label={legendasAtivas ?"Desativar legendas" :"Ativar legendas"}
                     aria-pressed={legendasAtivas}
                     style={{
-                        position: "absolute",
-                        top: "12px",
-                        right: "12px",
-                        padding: "4px 9px",
-                        borderRadius: "6px",
-                        border: "1px solid rgba(255,255,255,0.3)",
-                        backgroundColor: legendasAtivas ? "rgba(139, 92, 246, 0.92)" : "rgba(15, 23, 42, 0.75)",
-                        color: "#FFFFFF",
-                        fontSize: "0.73rem",
-                        fontWeight: "800",
-                        cursor: "pointer",
+                        position:"absolute",
+                        top:"12px",
+                        right:"12px",
+                        padding:"4px 9px",
+                        borderRadius:"6px",
+                        border:"1px solid rgba(255,255,255,0.3)",
+                        backgroundColor: legendasAtivas ?"rgba(139, 92, 246, 0.92)" :"rgba(15, 23, 42, 0.75)",
+                        color:"#FFFFFF",
+                        fontSize:"0.73rem",
+                        fontWeight:"800",
+                        cursor:"pointer",
                     }}
-                    title={legendasAtivas ? "Ocultar legendas (CC)" : "Mostrar legendas (CC)"}
+                    title={legendasAtivas ?"Ocultar legendas (CC)" :"Mostrar legendas (CC)"}
                 >
-                    CC {legendasAtivas ? "ON" : "OFF"}
-                </button>
+                    CC {legendasAtivas ?"ON" :"OFF"}
+</button>
             )}
             {mensagemOsd && (
-                <div
+<div
                     style={{
-                        position: "absolute",
-                        top: "14px",
-                        left: "14px",
-                        padding: "6px 12px",
-                        borderRadius: "999px",
-                        backgroundColor: "rgba(15, 23, 42, 0.85)",
-                        border: "1px solid rgba(255,255,255,0.22)",
-                        color: "#FFFFFF",
-                        fontSize: "0.8rem",
-                        fontWeight: "700",
-                        pointerEvents: "none",
+                        position:"absolute",
+                        top:"14px",
+                        left:"14px",
+                        padding:"6px 12px",
+                        borderRadius:"999px",
+                        backgroundColor:"rgba(15, 23, 42, 0.85)",
+                        border:"1px solid rgba(255,255,255,0.22)",
+                        color:"#FFFFFF",
+                        fontSize:"0.8rem",
+                        fontWeight:"700",
+                        pointerEvents:"none",
                     }}
                 >
                     {mensagemOsd}
-                </div>
+</div>
             )}
             {mostrarAtalhos && (
-                <p style={{ margin: "8px 0 0", fontSize: "0.75rem", color: "var(--rx-text-soft)", fontWeight: "600" }}>
+<p style={{ margin:"8px 0 0", fontSize:"0.75rem", color:"var(--rx-text-soft)", fontWeight:"600" }}>
                     Atalhos no vídeo: Espaço (Play/Pausa) • ← / → (5s) • F (Tela cheia) • M (Mudo)
-                </p>
+</p>
             )}
-        </div>
+</div>
     );
 }
 
@@ -983,13 +989,13 @@ function Course() {
     const cursoIdParam = searchParams.get("id");
     const aulaParam = searchParams.get("aula");
     const modoUrl = searchParams.get("modo");
-    const modoBiblioteca = searchParams.get("origem") === "biblioteca";
-    const modoPreviewGestor = searchParams.get("preview") === "gestor";
-    const abasPermitidasBiblioteca = ["original", "organizacao", "revisao", "documentacao", "tutor", "fixacao"];
+    const modoBiblioteca = searchParams.get("origem") ==="biblioteca";
+    const modoPreviewGestor = searchParams.get("preview") ==="gestor";
+    const abasPermitidasBiblioteca = ["original","organizacao","revisao","documentacao","tutor","fixacao"];
     const abaInicialResolvida =
         modoBiblioteca && !abasPermitidasBiblioteca.includes(modoUrl)
-            ? "revisao"
-            : modoUrl || "original";
+            ?"revisao"
+            : modoUrl ||"original";
 
     const [usuarioLogado] = useState(lerUsuarioLogado);
     const uidAluno = obterUidAluno(usuarioLogado);
@@ -997,7 +1003,7 @@ function Course() {
     const [curso, setCurso] = useState(null);
     const [recursoAtual, setRecursoAtual] = useState(null);
     const [abaAtiva, setAbaAtiva] = useState(abaInicialResolvida);
-    const [modoVideo, setModoVideo] = useState("original"); // "original" primeiro, "short" em segundo
+    const [modoVideo, setModoVideo] = useState("original"); //"original" primeiro,"short" em segundo
     const [carregando, setCarregando] = useState(true);
     const [aulasConcluidas, setAulasConcluidas] = useState([]);
     const [bloqueioPorAula, setBloqueioPorAula] = useState({});
@@ -1012,6 +1018,10 @@ function Course() {
     const [perguntasVistasPorAula, setPerguntasVistasPorAula] = useState({});
     const [perguntasVistasBiblioteca, setPerguntasVistasBiblioteca] = useState({});
     const [midiaReproduzindo, setMidiaReproduzindo] = useState(false);
+    const [audioResumoTocando, setAudioResumoTocando] = useState(false);
+    const [perfilAprendizagem, setPerfilAprendizagem] = useState(
+        () => usuarioLogado?.perfilAprendizagem || null
+    );
     const [fixacaoSessaoKey, setFixacaoSessaoKey] = useState(1);
     const segundosRevisaoRef = useRef(0);
 
@@ -1031,7 +1041,7 @@ function Course() {
     const [mostrarModalAvaliacao, setMostrarModalAvaliacao] = useState(false);
     const [anotacoesAbertasPorAula, setAnotacoesAbertasPorAula] = useState({});
     const [listaAulasAberta, setListaAulasAberta] = useState(
-        () => typeof window === "undefined" || window.innerWidth > 900
+        () => typeof window ==="undefined" || window.innerWidth > 900
     );
 
     const matriculaIdRef = useRef(null);
@@ -1040,9 +1050,9 @@ function Course() {
     const ultimoSyncLocalRef = useRef(0);
     const ultimoSyncServidorRef = useRef(0);
 
-    const idUsuarioChave = usuarioLogado?.id || "anon";
-    const ehPerfilGestor = ["GESTOR", "ADMIN", "SUPER_ADMIN"].includes(
-        String(usuarioLogado?.nivelAcesso || "").toUpperCase()
+    const idUsuarioChave = usuarioLogado?.id ||"anon";
+    const ehPerfilGestor = ["GESTOR","ADMIN","SUPER_ADMIN"].includes(
+        String(usuarioLogado?.nivelAcesso ||"").toUpperCase()
     );
 
     useEffect(() => {
@@ -1083,7 +1093,7 @@ function Course() {
                     let salvasLocal = [];
                     try {
                         const salvas = JSON.parse(
-                            localStorage.getItem(chaves.progresso) || "[]"
+                            localStorage.getItem(chaves.progresso) ||"[]"
                         );
                         salvasLocal = Array.isArray(salvas) ? salvas : [];
                     } catch {
@@ -1105,12 +1115,12 @@ function Course() {
                                         : null;
                                 }
                                 if (!mat) {
-                                    const nivelAtual = String(usuarioAtual?.nivelAcesso || "").toUpperCase();
+                                    const nivelAtual = String(usuarioAtual?.nivelAcesso ||"").toUpperCase();
                                     const ehAdminOuSuper =
-                                        nivelAtual === "ADMIN" || nivelAtual === "SUPER_ADMIN";
+                                        nivelAtual ==="ADMIN" || nivelAtual ==="SUPER_ADMIN";
                                     const podePreview =
                                         (ehAdminOuSuper && (modoPreviewGestor || dadosCurso.ativo === false)) ||
-                                        (nivelAtual === "GESTOR" && modoPreviewGestor && dadosCurso.ativo !== false);
+                                        (nivelAtual ==="GESTOR" && modoPreviewGestor && dadosCurso.ativo !== false);
                                     if (!podePreview) {
                                         setNaoMatriculado(true);
                                         setCarregando(false);
@@ -1128,8 +1138,8 @@ function Course() {
                                     if (pendentesSync.length > 0) {
                                         for (const rid of pendentesSync) {
                                             const resConcluir = await fetch(
-                                                `${URL_BACKEND}/matriculas/${mat.id}/recursos/${rid}/concluir`,
-                                                { method: "POST" }
+`${URL_BACKEND}/matriculas/${mat.id}/recursos/${rid}/concluir`,
+                                                { method:"POST" }
                                             ).catch(() => null);
                                             if (resConcluir?.ok) {
                                                 mat = await resConcluir.json();
@@ -1139,8 +1149,8 @@ function Course() {
                                             ? Math.min(100, Math.round((unificados.length * 100) / listaFinal.length))
                                             : 0;
                                         const resProg = await fetch(`${URL_BACKEND}/matriculas/${mat.id}/progresso`, {
-                                            method: "PATCH",
-                                            headers: { "Content-Type": "application/json" },
+                                            method:"PATCH",
+                                            headers: {"Content-Type":"application/json" },
                                             body: JSON.stringify({ percentual: pctSync }),
                                         }).catch(() => null);
                                         if (resProg?.ok) {
@@ -1207,9 +1217,9 @@ function Course() {
                         if (dadosCurso.salvarProgressoAutomaticamente !== false) {
                             try {
                                 const lido = JSON.parse(
-                                    localStorage.getItem(chaves.tempoVideo) || "{}"
+                                    localStorage.getItem(chaves.tempoVideo) ||"{}"
                                 );
-                                if (lido && typeof lido === "object") {
+                                if (lido && typeof lido ==="object") {
                                     tempoLocal = lido;
                                 }
                             } catch {
@@ -1243,17 +1253,17 @@ function Course() {
                         } else {
                             try {
                                 const blq = JSON.parse(
-                                    localStorage.getItem(chaves.bloqueio) || "{}"
+                                    localStorage.getItem(chaves.bloqueio) ||"{}"
                                 );
-                                setBloqueioPorAula(blq && typeof blq === "object" ? blq : {});
+                                setBloqueioPorAula(blq && typeof blq ==="object" ? blq : {});
                             } catch {
                                 setBloqueioPorAula({});
                             }
                             try {
                                 const errLocal = JSON.parse(
-                                    localStorage.getItem(chaves.erros) || "{}"
+                                    localStorage.getItem(chaves.erros) ||"{}"
                                 );
-                                setErrosPorAula(errLocal && typeof errLocal === "object" ? errLocal : {});
+                                setErrosPorAula(errLocal && typeof errLocal ==="object" ? errLocal : {});
                             } catch {
                                 setErrosPorAula({});
                             }
@@ -1270,9 +1280,9 @@ function Course() {
 
                         try {
                             const hist = JSON.parse(
-                                localStorage.getItem(chaves.historico) || "{}"
+                                localStorage.getItem(chaves.historico) ||"{}"
                             );
-                            setPerguntasVistasPorAula(hist && typeof hist === "object" ? hist : {});
+                            setPerguntasVistasPorAula(hist && typeof hist ==="object" ? hist : {});
                         } catch {
                             setPerguntasVistasPorAula({});
                         }
@@ -1340,8 +1350,8 @@ function Course() {
         if (matId && (forcar || agora - ultimoSyncServidorRef.current >= 5000)) {
             ultimoSyncServidorRef.current = agora;
             fetch(`${URL_BACKEND}/matriculas/${matId}/aulas/${recursoId}/tempo`, {
-                method: "PATCH",
-                headers: { "Content-Type": "application/json" },
+                method:"PATCH",
+                headers: {"Content-Type":"application/json" },
                 body: JSON.stringify({ tempoSegundos: tempoLimpo }),
                 keepalive: Boolean(forcar),
             }).catch(() => {});
@@ -1370,7 +1380,7 @@ function Course() {
         setResumoMatricula(resumo);
         persistirJsonLocal(chaves.bloqueio, blqDb);
         persistirJsonLocal(chaves.erros, errDb);
-        if (matAtualizada.status === "CONCLUIDA") {
+        if (matAtualizada.status ==="CONCLUIDA") {
             registrarConclusaoCursoGamificacao(uidAluno, cursoIdAtual);
         }
     }, [cursoIdAtual, idUsuarioChave, uidAluno]);
@@ -1379,7 +1389,7 @@ function Course() {
         if (modoBiblioteca || !recursoId || !cursoIdAtual) return;
         const chaves = gerarChavesCurso(idUsuarioChave, cursoIdAtual);
         const tituloDaAula =
-            curso?.recursos?.find((r) => r.id === recursoId)?.titulo || "Aula";
+            curso?.recursos?.find((r) => r.id === recursoId)?.titulo ||"Aula";
         registrarResultadoQuiz(uidAluno, {
             cursoId: cursoIdAtual,
             cursoTitulo: curso?.titulo,
@@ -1411,7 +1421,7 @@ function Course() {
             if (
                 totalAulasCurso > 0 &&
                 atualizadas.length >= totalAulasCurso &&
-                String(curso?.criterioConclusao || "").toUpperCase() !== "AVALIACOES"
+                String(curso?.criterioConclusao ||"").toUpperCase() !=="AVALIACOES"
             ) {
                 registrarConclusaoCursoGamificacao(uidAluno, cursoIdAtual);
             }
@@ -1422,8 +1432,8 @@ function Course() {
         const matId = matriculaIdRef.current;
         if (matId) {
             fetch(`${URL_BACKEND}/matriculas/${matId}/quiz/tentativa`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
+                method:"POST",
+                headers: {"Content-Type":"application/json" },
                 body: JSON.stringify({ recursoId, acertou: true }),
             })
                 .then((res) => (res.ok ? res.json() : null))
@@ -1464,7 +1474,7 @@ function Course() {
         const chaves = gerarChavesCurso(idUsuarioChave, cursoIdAtual);
         const tentativasMax = Math.max(1, Number(curso?.tentativasQuiz) || 3);
         const tituloDaAula =
-            curso?.recursos?.find((r) => r.id === recursoId)?.titulo || "Aula";
+            curso?.recursos?.find((r) => r.id === recursoId)?.titulo ||"Aula";
         registrarResultadoQuiz(uidAluno, {
             cursoId: cursoIdAtual,
             cursoTitulo: curso?.titulo,
@@ -1492,8 +1502,8 @@ function Course() {
         const matId = matriculaIdRef.current;
         if (matId) {
             fetch(`${URL_BACKEND}/matriculas/${matId}/quiz/tentativa`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
+                method:"POST",
+                headers: {"Content-Type":"application/json" },
                 body: JSON.stringify({ recursoId, acertou: false }),
             })
                 .then((res) => (res.ok ? res.json() : null))
@@ -1574,8 +1584,8 @@ function Course() {
         const matId = matriculaIdRef.current;
         if (matId) {
             fetch(`${URL_BACKEND}/matriculas/${matId}/quiz/desbloquear`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
+                method:"POST",
+                headers: {"Content-Type":"application/json" },
                 body: JSON.stringify({ recursoId }),
             })
                 .then((res) => (res.ok ? res.json() : null))
@@ -1610,23 +1620,24 @@ function Course() {
 
     const alternarAba = (novaAba) => {
         setMidiaReproduzindo(false);
+        setAudioResumoTocando(false);
         segundosRevisaoRef.current = 0;
-        if (novaAba === "fixacao") {
+        if (novaAba ==="fixacao") {
             setFixacaoSessaoKey((k) => k + 1);
         }
         setAbaAtiva(novaAba);
     };
 
     const aulaDesbloqueada = (idx) => {
-        if (ehPerfilGestor || idx <= 0) return true;
+        if (ehPerfilGestor || idx<= 0) return true;
         const anterior = recursosDoCurso[idx - 1];
         return anterior ? aulasConcluidas.includes(anterior.id) : true;
     };
 
-    const abrirModalReporte = (aba = abaAtiva, enunciado = "") => {
+    const abrirModalReporte = (aba = abaAtiva, enunciado ="") => {
         setModalReporteContexto({
-            abaOrigem: aba || abaAtiva || "original",
-            enunciadoQuestao: enunciado || "",
+            abaOrigem: aba || abaAtiva ||"original",
+            enunciadoQuestao: enunciado ||"",
         });
     };
 
@@ -1642,17 +1653,18 @@ function Course() {
         const indiceAlvo = idx !== undefined ? idx : recursosDoCurso.findIndex((r) => r.id === rec?.id);
         if (!aulaDesbloqueada(indiceAlvo)) return;
         setMidiaReproduzindo(false);
+        setAudioResumoTocando(false);
         segundosRevisaoRef.current = 0;
         setRecursoAtual(rec);
         setModoVideo("original");
         setAbaAtiva((abaAtual) =>
-            forcarAbaOriginal || abaAtual === "fixacao" ? "original" : abaAtual
+            forcarAbaOriginal || abaAtual ==="fixacao" ?"original" : abaAtual
         );
-        if (typeof window !== "undefined") {
-            if (window.innerWidth <= 900) {
+        if (typeof window !=="undefined") {
+            if (window.innerWidth<= 900) {
                 setListaAulasAberta(false);
             }
-            window.scrollTo({ top: 0, behavior: "smooth" });
+            window.scrollTo({ top: 0, behavior:"smooth" });
         }
     };
 
@@ -1663,7 +1675,7 @@ function Course() {
     };
 
     const irParaProximaAula = () => {
-        if (indiceAtual >= 0 && indiceAtual < recursosDoCurso.length - 1) {
+        if (indiceAtual >= 0 && indiceAtual< recursosDoCurso.length - 1) {
             selecionarAula(recursosDoCurso[indiceAtual + 1], indiceAtual + 1);
         }
     };
@@ -1671,8 +1683,8 @@ function Course() {
     const temVideoOriginalMomento = Boolean(recursoAtual?.urlVideoOriginal);
     const temArquivoVideoSimples = Boolean(
         recursoAtual?.urlArquivo &&
-            (recursoAtual.tipo === "VIDEO" ||
-                recursoAtual.tipo === "SHORTS" ||
+            (recursoAtual.tipo ==="VIDEO" ||
+                recursoAtual.tipo ==="SHORTS" ||
                 recursoAtual.urlArquivo.toLowerCase().endsWith(".mp4"))
     );
     const temVideoNaAula = Boolean(temVideoOriginalMomento || temArquivoVideoSimples);
@@ -1680,18 +1692,18 @@ function Course() {
     const tempoFim = Number(recursoAtual?.tempoFim || 0);
 
     const ehVideoVertical =
-        modoVideo === "short" &&
-        recursoAtual?.tipo === "SHORTS" &&
+        modoVideo ==="short" &&
+        recursoAtual?.tipo ==="SHORTS" &&
         recursoAtual?.urlArquivo?.toLowerCase().endsWith(".mp4");
 
-    const urlSlidesAula = recursoAtual?.urlSlides || "";
-    const urlAudioAula = recursoAtual?.urlAudioResumo || "";
-    const urlPdfResumoAula = recursoAtual?.urlPdfResumo || "";
-    const urlPdfTranscricaoAula = recursoAtual?.urlPdfTranscricao || "";
+    const urlSlidesAula = recursoAtual?.urlSlides ||"";
+    const urlAudioAula = recursoAtual?.urlAudioResumo ||"";
+    const urlPdfResumoAula = recursoAtual?.urlPdfResumo ||"";
+    const urlPdfTranscricaoAula = recursoAtual?.urlPdfTranscricao ||"";
 
     const abaEfetiva =
         modoBiblioteca && !abasPermitidasBiblioteca.includes(abaAtiva)
-            ? "revisao"
+            ?"revisao"
             : abaAtiva;
 
     const tentativasMaxCurso = Math.max(1, Number(curso?.tentativasQuiz) || 3);
@@ -1699,7 +1711,7 @@ function Course() {
     const estaBloqueadoAtual = Boolean(
         !modoBiblioteca && recursoAtual?.id && bloqueioPorAula[recursoAtual.id]
     );
-    const requerReproducaoVideo = abaEfetiva === "original" && temVideoNaAula;
+    const requerReproducaoVideo = abaEfetiva ==="original" && temVideoNaAula;
     const metaRevisao = 15;
     const conclusaoInfo = verificarRequisitoConclusaoCurso({
         curso,
@@ -1718,12 +1730,12 @@ function Course() {
     );
 
     useEffect(() => {
-        if (modoBiblioteca || !estaBloqueadoAtual || !recursoAtual?.id || abaEfetiva === "fixacao") {
+        if (modoBiblioteca || !estaBloqueadoAtual || !recursoAtual?.id || abaEfetiva ==="fixacao") {
             return;
         }
 
         const timer = setInterval(() => {
-            if (typeof document !== "undefined" && document.visibilityState !== "visible") {
+            if (typeof document !=="undefined" && document.visibilityState !=="visible") {
                 return;
             }
             if (requerReproducaoVideo && !midiaReproduzindo) {
@@ -1741,10 +1753,91 @@ function Course() {
         return () => clearInterval(timer);
     }, [modoBiblioteca, estaBloqueadoAtual, recursoAtual?.id, abaEfetiva, requerReproducaoVideo, midiaReproduzindo, desbloquearQuizDaAula]);
 
-    const aoInteragirDownloadPdf = () => {
+    useEffect(() => {
+        if (!usuarioLogado?.id) return undefined;
+        let cancelado = false;
+        buscarPerfilAprendizagemUsuario(usuarioLogado.id).then((dados) => {
+            if (!cancelado && dados) {
+                setPerfilAprendizagem(dados);
+            }
+        });
+        return () => {
+            cancelado = true;
+        };
+    }, [usuarioLogado?.id]);
+
+    useEffect(() => {
+        if (!usuarioLogado?.id || carregando || !recursoAtual?.id || abaEfetiva ==="fixacao") {
+            return undefined;
+        }
+        const intervalo = setInterval(() => {
+            if (typeof document !=="undefined" && document.visibilityState !=="visible") {
+                return;
+            }
+            let formatoAtivo = null;
+            if (abaEfetiva ==="original") {
+                if (temVideoNaAula && !midiaReproduzindo) return;
+                formatoAtivo ="VIDEO";
+            } else if (abaEfetiva ==="organizacao") {
+                formatoAtivo ="APRESENTACAO";
+            } else if (abaEfetiva ==="revisao") {
+                formatoAtivo = audioResumoTocando ?"AUDIO" :"RESUMO_PDF";
+            } else if (abaEfetiva ==="documentacao") {
+                formatoAtivo ="DOCUMENTACAO";
+            } else if (abaEfetiva ==="tutor") {
+                formatoAtivo ="TUTOR_IA";
+            }
+            if (!formatoAtivo) return;
+            enviarTelemetriaFormatoUsuario(usuarioLogado.id, {
+                formato: formatoAtivo,
+                segundos: 15,
+                interacoes: 0,
+            }).then((atualizado) => {
+                if (atualizado) {
+                    setPerfilAprendizagem(atualizado);
+                }
+            });
+        }, 15000);
+        return () => clearInterval(intervalo);
+    }, [
+        usuarioLogado?.id,
+        carregando,
+        recursoAtual?.id,
+        abaEfetiva,
+        temVideoNaAula,
+        midiaReproduzindo,
+        audioResumoTocando,
+    ]);
+
+    const registrarInteracaoModalidade = useCallback(
+        (formato) => {
+            if (!usuarioLogado?.id || !formato) return;
+            enviarTelemetriaFormatoUsuario(usuarioLogado.id, {
+                formato,
+                segundos: 0,
+                interacoes: 1,
+            }).then((atualizado) => {
+                if (atualizado) {
+                    setPerfilAprendizagem(atualizado);
+                }
+            });
+        },
+        [usuarioLogado]
+    );
+
+    const aoInteragirDownloadPdf = (formatoTelemetria = null) => {
         if (!modoBiblioteca && estaBloqueadoAtual && recursoAtual?.id) {
             desbloquearQuizDaAula(recursoAtual.id);
         }
+        const fmtResolvido =
+            typeof formatoTelemetria ==="string" && formatoTelemetria
+                ? formatoTelemetria
+                : abaEfetiva ==="organizacao"
+                  ?"APRESENTACAO"
+                  : abaEfetiva ==="documentacao"
+                    ?"DOCUMENTACAO"
+                    :"RESUMO_PDF";
+        registrarInteracaoModalidade(fmtResolvido);
     };
 
     const confirmarMatriculaDireta = async () => {
@@ -1753,8 +1846,8 @@ function Course() {
         setErroTurma("");
         try {
             const resp = await fetch(`${URL_BACKEND}/matriculas`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
+                method:"POST",
+                headers: {"Content-Type":"application/json" },
                 body: JSON.stringify({
                     alunoId: usuarioLogado.id,
                     cursoId: curso.id,
@@ -1765,7 +1858,7 @@ function Course() {
                 setRecargaKey((k) => k + 1);
             } else {
                 const errJson = await resp.json().catch(() => ({}));
-                setErroTurma(errJson?.erro || "Não foi possível realizar a matrícula neste curso.");
+                setErroTurma(errJson?.erro ||"Não foi possível realizar a matrícula neste curso.");
             }
         } catch {
             setErroTurma("Erro de conexão ao realizar matrícula.");
@@ -1778,465 +1871,525 @@ function Course() {
         if (!modoBiblioteca && estaBloqueadoAtual && recursoAtual?.id) {
             desbloquearQuizDaAula(recursoAtual.id);
         }
+        registrarInteracaoModalidade("TUTOR_IA");
     };
 
-    return (
-        <div className={Style.course}>
-            <Header />
+    const metaFormatoPreferido = obterMetaModalidade(perfilAprendizagem?.formatoPreferido);
+    const perfilCalibrado =
+        Boolean(perfilAprendizagem?.formatoPreferido) &&
+        perfilAprendizagem.formatoPreferido !=="EM_DESCOBERTA" &&
+        Number(perfilAprendizagem?.totalSegundosEngajamento || 0) >= 15;
+    const abaIdealUsuario = perfilCalibrado ? perfilAprendizagem.abaRecomendada : null;
 
-            <div className={`${Style.coursePage} ${modoBiblioteca || naoMatriculado ? Style.coursePageBiblioteca : ""}`}>
+    return (
+<div className={Style.course}>
+<Header />
+
+<div className={`${Style.coursePage} ${modoBiblioteca || naoMatriculado ? Style.coursePageBiblioteca :""}`}>
                 {/* MENU LATERAL COM AS AULAS DO CURSO (oculto na consulta direta da Biblioteca ou quando não matriculado) */}
                 {!modoBiblioteca && !naoMatriculado && (
-                <aside className={Style.courseSidebar}>
-                    <div className={Style.sidebarHeader}>
-                        <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
-                            <span className={Style.moduleCount}>
-                                {pluralizar(recursosDoCurso.length, "Aula", "Aulas")}
-                            </span>
+<aside className={Style.courseSidebar}>
+<div className={Style.sidebarHeader}>
+<div style={{ display:"flex", alignItems:"center", gap:"8px", flexWrap:"wrap" }}>
+<span className={Style.moduleCount}>
+                                {pluralizar(recursosDoCurso.length,"Aula","Aulas")}
+</span>
                             {recursosDoCurso.length > 0 && (
-                                <span
+<span
                                     style={{
-                                        padding: "5px 10px",
-                                        borderRadius: "999px",
-                                        backgroundColor: "var(--rx-bg-muted)",
-                                        color: "var(--rx-text-muted)",
-                                        fontSize: "0.78rem",
-                                        fontWeight: "700"
+                                        padding:"5px 10px",
+                                        borderRadius:"999px",
+                                        backgroundColor:"var(--rx-bg-muted)",
+                                        color:"var(--rx-text-muted)",
+                                        fontSize:"0.78rem",
+                                        fontWeight:"700"
                                     }}
                                 >
                                     {aulasConcluidas.length}/{recursosDoCurso.length} Concluídas
-                                </span>
+</span>
                             )}
                             {(conclusaoInfo.exigeMedia || resumoMatricula.totalTentativasQuiz > 0) && (
-                                <span
+<span
                                     style={{
-                                        padding: "5px 10px",
-                                        borderRadius: "999px",
+                                        padding:"5px 10px",
+                                        borderRadius:"999px",
                                         backgroundColor:
                                             conclusaoInfo.exigeMedia && !conclusaoInfo.atingiuMedia
-                                                ? "var(--rx-amber-soft-strong)"
-                                                : "var(--rx-green-soft)",
+                                                ?"var(--rx-amber-soft-strong)"
+                                                :"var(--rx-green-soft)",
                                         color:
                                             conclusaoInfo.exigeMedia && !conclusaoInfo.atingiuMedia
-                                                ? "var(--rx-amber-text-strong)"
-                                                : "var(--rx-green-text)",
-                                        fontSize: "0.78rem",
-                                        fontWeight: "700",
+                                                ?"var(--rx-amber-text-strong)"
+                                                :"var(--rx-green-text)",
+                                        fontSize:"0.78rem",
+                                        fontWeight:"700",
                                     }}
                                     title={
                                         conclusaoInfo.exigeMedia
-                                            ? `Mínimo para aprovação: ${conclusaoInfo.notaMinima}%`
-                                            : "Aproveitamento geral nos quizzes"
+                                            ?`Mínimo para aprovação: ${conclusaoInfo.notaMinima}%`
+                                            :"Aproveitamento geral nos quizzes"
                                     }
                                 >
-                                    Média: {resumoMatricula.totalTentativasQuiz > 0 ? `${conclusaoInfo.notaAtual}%` : "--"}
-                                    {conclusaoInfo.exigeMedia ? ` / ${conclusaoInfo.notaMinima}%` : ""}
-                                </span>
+                                    Média: {resumoMatricula.totalTentativasQuiz > 0 ?`${conclusaoInfo.notaAtual}%` :"--"}
+                                    {conclusaoInfo.exigeMedia ?` / ${conclusaoInfo.notaMinima}%` :""}
+</span>
                             )}
-                        </div>
-                        <h2 className={Style.sidebarTitle}>
-                            {curso ? curso.titulo : "Conteúdo do curso"}
-                        </h2>
+</div>
+<h2 className={Style.sidebarTitle}>
+                            {curso ? curso.titulo :"Conteúdo do curso"}
+</h2>
                         {validadeCurso && (
-                            <p
+<p
                                 style={{
-                                    margin: "8px 0 0 0",
-                                    fontSize: "0.78rem",
-                                    fontWeight: "700",
-                                    color: validadeCurso.bloqueado ? "var(--rx-red-text)" : "var(--rx-text-muted)",
-                                    backgroundColor: validadeCurso.bloqueado ? "var(--rx-red-soft)" : "var(--rx-bg-subtle)",
-                                    border: `1px solid ${validadeCurso.bloqueado ? "var(--rx-red-border)" : "var(--rx-border-subtle)"}`,
-                                    borderRadius: "10px",
-                                    padding: "6px 10px",
+                                    margin:"8px 0 0 0",
+                                    fontSize:"0.78rem",
+                                    fontWeight:"700",
+                                    color: validadeCurso.bloqueado ?"var(--rx-red-text)" :"var(--rx-text-muted)",
+                                    backgroundColor: validadeCurso.bloqueado ?"var(--rx-red-soft)" :"var(--rx-bg-subtle)",
+                                    border:`1px solid ${validadeCurso.bloqueado ?"var(--rx-red-border)" :"var(--rx-border-subtle)"}`,
+                                    borderRadius:"10px",
+                                    padding:"6px 10px",
                                 }}
                             >
                                 ⏱ {validadeCurso.resumo}
-                            </p>
+</p>
                         )}
-                    </div>
+</div>
 
-                    <details
+<details
                         className={Style.moduleCard}
                         open={listaAulasAberta}
                         onToggle={(e) => setListaAulasAberta(e.currentTarget.open)}
                     >
-                        <summary className={Style.moduleSummary}>
-                            <span>
+<summary className={Style.moduleSummary}>
+<span>
                                 Aulas do Curso
                                 {recursosDoCurso.length > 0 && indiceAtual >= 0
-                                    ? ` (${indiceAtual + 1}/${recursosDoCurso.length})`
-                                    : ""}
-                            </span>
-                        </summary>
-                        <ul className={Style.lessonList}>
+                                    ?` (${indiceAtual + 1}/${recursosDoCurso.length})`
+                                    :""}
+</span>
+</summary>
+<ul className={Style.lessonList}>
                             {recursosDoCurso.map((rec, idx) => {
                                 const selecionado = recursoAtual?.id === rec.id;
                                 const concluida = aulasConcluidas.includes(rec.id);
                                 const desbloqueada = aulaDesbloqueada(idx);
                                 return (
-                                    <li
+<li
                                         key={rec.id}
-                                        className={`${Style.lesson} ${selecionado ? Style.lessonCurrent : ""}`}
+                                        className={`${Style.lesson} ${selecionado ? Style.lessonCurrent :""}`}
                                         onClick={() => selecionarAula(rec, idx)}
                                         style={
                                             !desbloqueada
-                                                ? { opacity: 0.5, cursor: "not-allowed" }
+                                                ? { opacity: 0.5, cursor:"not-allowed" }
                                                 : undefined
                                         }
                                         title={
                                             !desbloqueada
-                                                ? "Responda corretamente o quiz da aula anterior para desbloquear esta aula"
+                                                ?"Responda corretamente o quiz da aula anterior para desbloquear esta aula"
                                                 : concluida
-                                                ? "Aula concluída"
-                                                : "Clique para assistir esta aula"
+                                                ?"Aula concluída"
+                                                :"Clique para assistir esta aula"
                                         }
                                     >
-                                        <span
-                                            className={`${Style.lessonStatus} ${concluida ? Style.lessonStatusDone : ""}`}
+<span
+                                            className={`${Style.lessonStatus} ${concluida ? Style.lessonStatusDone :""}`}
                                         />
-                                        <span className={Style.lessonName}>
+<span className={Style.lessonName}>
                                             {idx + 1}. {rec.titulo}
-                                        </span>
-                                    </li>
+</span>
+</li>
                                 );
                             })}
-                        </ul>
-                    </details>
-                </aside>
+</ul>
+</details>
+</aside>
                 )}
 
                 {/* CONTEÚDO MULTIMODAL EXCLUSIVO DA AULA (SHORT) SELECIONADA */}
-                <section className={Style.lessonContent}>
+<section className={Style.lessonContent}>
                     {modoBiblioteca && (
-                        <div className={Style.bibliotecaModeBanner}>
-                            <div className={Style.bibliotecaBannerInfo}>
-                                <span className={Style.bibliotecaBannerTag}>
+<div className={Style.bibliotecaModeBanner}>
+<div className={Style.bibliotecaBannerInfo}>
+<span className={Style.bibliotecaBannerTag}>
                                     Modo Biblioteca • Estudo específico
-                                </span>
-                                <p className={Style.bibliotecaBannerText}>
-                                    {curso?.titulo ? <strong>{curso.titulo}</strong> : "Material de apoio"} — consulta direta aos materiais desta aula sem alterar seu progresso no curso.
-                                </p>
-                            </div>
-                            <div className={Style.bibliotecaBannerActions}>
-                                <Link to="/biblioteca" className={Style.bibliotecaBackBtn}>
+</span>
+<p className={Style.bibliotecaBannerText}>
+                                    {curso?.titulo ?<strong>{curso.titulo}</strong> :"Material de apoio"} — consulta direta aos materiais desta aula sem alterar seu progresso no curso.
+</p>
+</div>
+<div className={Style.bibliotecaBannerActions}>
+<Link to="/biblioteca" className={Style.bibliotecaBackBtn}>
                                     ← Voltar para Biblioteca
-                                </Link>
+</Link>
                                 {curso?.id && (
-                                    <Link to={`/course?id=${curso.id}`} className={Style.bibliotecaFullCourseBtn}>
+<Link to={`/course?id=${curso.id}`} className={Style.bibliotecaFullCourseBtn}>
                                         Ir para o curso completo
-                                    </Link>
+</Link>
                                 )}
-                            </div>
-                        </div>
+</div>
+</div>
                     )}
 
-                    <h3 className={Style.customizeTitle}>
+<h3 className={Style.customizeTitle}>
                         {modoBiblioteca
-                            ? `Materiais desta aula${indiceAtual >= 0 ? ` (Aula ${indiceAtual + 1})` : ""}`
-                            : `Materiais exclusivos desta aula (${indiceAtual >= 0 ? `Aula ${indiceAtual + 1}` : "Aula"})`}
-                    </h3>
+                            ?`Materiais desta aula${indiceAtual >= 0 ?` (Aula ${indiceAtual + 1})` :""}`
+                            :`Materiais exclusivos desta aula (${indiceAtual >= 0 ?`Aula ${indiceAtual + 1}` :"Aula"})`}
+</h3>
 
                     {!modoBiblioteca &&
                         !carregando &&
                         curso?.emitirCertificado !== false &&
                         conclusaoInfo.concluidoReal && (
-                            <div className={Style.certCompletedBanner}>
-                                <div>
-                                    <p className={Style.certCompletedTitle}>
-                                        🎉 Parabéns! Você concluiu 100% deste curso!
-                                    </p>
-                                    <p className={Style.certCompletedSub}>
+<div className={Style.certCompletedBanner}>
+<div>
+<p className={Style.certCompletedTitle}>
+                                        Parabéns! Você concluiu 100% deste curso!
+</p>
+<p className={Style.certCompletedSub}>
                                         Seu certificado corporativo de {curso.cargaHoraria || 1}h já está disponível.
                                         {resumoMatricula.totalTentativasQuiz > 0
-                                            ? ` Aproveitamento nos quizzes: ${conclusaoInfo.notaAtual}%.`
-                                            : ""}
-                                    </p>
-                                </div>
-                                <button
+                                            ?` Aproveitamento nos quizzes: ${conclusaoInfo.notaAtual}%.`
+                                            :""}
+</p>
+</div>
+<button
                                     type="button"
                                     className={Style.certPrimaryBtn}
                                     onClick={() => setMostrarCertificado(true)}
                                 >
-                                    🏆 Emitir Certificado
-                                </button>
-                            </div>
+                                    Emitir Certificado
+</button>
+</div>
                         )}
 
                     {!modoBiblioteca && !carregando && conclusaoInfo.pendenteMedia && (
-                        <div className={Style.pendingGradeBanner}>
-                            <div>
-                                <p className={Style.pendingGradeTitle}>
-                                    🎯 Falta atingir a nota mínima para concluir este curso
-                                </p>
-                                <p className={Style.pendingGradeSub}>
-                                    Você concluiu todas as {recursosDoCurso.length} aulas, mas sua média atual nos quizzes é{" "}
-                                    <strong>{conclusaoInfo.notaAtual}%</strong> (mínimo exigido:{" "}
-                                    <strong>{conclusaoInfo.notaMinima}%</strong>). Pratique novas perguntas na aba Fixação para liberar seu certificado!
-                                </p>
-                            </div>
-                            <button
+<div className={Style.pendingGradeBanner}>
+<div>
+<p className={Style.pendingGradeTitle}>
+                                    Falta atingir a nota mínima para concluir este curso
+</p>
+<p className={Style.pendingGradeSub}>
+                                    Você concluiu todas as {recursosDoCurso.length} aulas, mas sua média atual nos quizzes é{""}
+<strong>{conclusaoInfo.notaAtual}%</strong> (mínimo exigido:{""}
+<strong>{conclusaoInfo.notaMinima}%</strong>). Pratique novas perguntas na aba Fixação para liberar seu certificado!
+</p>
+</div>
+<button
                                 type="button"
                                 className={Style.pendingGradeBtn}
                                 onClick={() => alternarAba("fixacao")}
                             >
-                                ⚡ Praticar Fixação →
-                            </button>
-                        </div>
+                                Praticar Fixação →
+</button>
+</div>
                     )}
 
                     {naoMatriculado ? (
-                        <div
+<div
                             style={{
-                                padding: "36px 28px",
-                                borderRadius: "20px",
-                                border: "1px solid var(--rx-border-strong)",
-                                backgroundColor: "var(--rx-bg-surface)",
-                                boxShadow: "0 12px 28px rgba(15, 23, 42, 0.06)",
-                                display: "flex",
-                                flexDirection: "column",
-                                alignItems: "flex-start",
-                                gap: "14px",
+                                padding:"36px 28px",
+                                borderRadius:"20px",
+                                border:"1px solid var(--rx-border-strong)",
+                                backgroundColor:"var(--rx-bg-surface)",
+                                boxShadow:"0 12px 28px rgba(15, 23, 42, 0.06)",
+                                display:"flex",
+                                flexDirection:"column",
+                                alignItems:"flex-start",
+                                gap:"14px",
                             }}
                         >
-                            <span
+<span
                                 style={{
-                                    padding: "5px 12px",
-                                    borderRadius: "999px",
-                                    backgroundColor: "rgba(245, 158, 11, 0.14)",
-                                    color: "#D97706",
-                                    fontSize: "0.78rem",
-                                    fontWeight: "800",
-                                    textTransform: "uppercase",
-                                    letterSpacing: "0.04em",
+                                    padding:"5px 12px",
+                                    borderRadius:"999px",
+                                    backgroundColor:"rgba(245, 158, 11, 0.14)",
+                                    color:"#D97706",
+                                    fontSize:"0.78rem",
+                                    fontWeight:"800",
+                                    textTransform:"uppercase",
+                                    letterSpacing:"0.04em",
                                 }}
                             >
                                 Acesso Restrito a Alunos Matriculados
-                            </span>
-                            <h2 style={{ margin: 0, fontSize: "1.45rem", color: "var(--rx-text-primary)" }}>
-                                Você ainda não está matriculado em &ldquo;{curso?.titulo || "este curso"}&rdquo;
-                            </h2>
-                            <p style={{ margin: 0, fontSize: "0.96rem", lineHeight: "1.6", color: "var(--rx-text-secondary)", maxWidth: "68ch" }}>
+</span>
+<h2 style={{ margin: 0, fontSize:"1.45rem", color:"var(--rx-text-primary)" }}>
+                                Você ainda não está matriculado em &ldquo;{curso?.titulo ||"este curso"}&rdquo;
+</h2>
+<p style={{ margin: 0, fontSize:"0.96rem", lineHeight:"1.6", color:"var(--rx-text-secondary)", maxWidth:"68ch" }}>
                                 Para assistir às aulas em vídeo, acessar slides em PDF, resumos, documentação técnica, Tutor IA e responder aos quizzes de fixação, confirme sua matrícula abaixo.
-                            </p>
+</p>
                             {erroTurma && (
-                                <p style={{ margin: 0, fontSize: "0.88rem", fontWeight: 700, color: "var(--rx-red-text)" }}>
-                                    ❌ {erroTurma}
-                                </p>
+<p style={{ margin: 0, fontSize:"0.88rem", fontWeight: 700, color:"var(--rx-red-text)" }}>
+                                    {erroTurma}
+</p>
                             )}
-                            <div style={{ display: "flex", alignItems: "center", gap: "12px", flexWrap: "wrap", marginTop: "6px" }}>
-                                <button
+<div style={{ display:"flex", alignItems:"center", gap:"12px", flexWrap:"wrap", marginTop:"6px" }}>
+<button
                                     type="button"
                                     onClick={confirmarMatriculaDireta}
                                     disabled={matriculandoAgora}
                                     style={{
-                                        padding: "12px 22px",
-                                        borderRadius: "12px",
-                                        border: "none",
-                                        backgroundColor: "var(--rx-primary)",
-                                        color: "#FFFFFF",
-                                        fontWeight: "700",
-                                        fontSize: "0.95rem",
-                                        cursor: "pointer",
+                                        padding:"12px 22px",
+                                        borderRadius:"12px",
+                                        border:"none",
+                                        backgroundColor:"var(--rx-primary)",
+                                        color:"#FFFFFF",
+                                        fontWeight:"700",
+                                        fontSize:"0.95rem",
+                                        cursor:"pointer",
                                     }}
                                 >
-                                    {matriculandoAgora ? "Matriculando..." : "✓ Confirmar Matrícula e Acessar Curso →"}
-                                </button>
+                                    {matriculandoAgora ?"Matriculando..." :"Confirmar Matrícula e Acessar Curso →"}
+</button>
                                 {ehPerfilGestor && (
-                                    <button
+<button
                                         type="button"
                                         onClick={() => setNaoMatriculado(false)}
                                         style={{
-                                            padding: "11px 18px",
-                                            borderRadius: "12px",
-                                            border: "1px solid var(--rx-accent-border)",
-                                            backgroundColor: "var(--rx-accent-soft)",
-                                            color: "var(--rx-accent-text)",
-                                            fontWeight: "700",
-                                            fontSize: "0.9rem",
-                                            cursor: "pointer",
+                                            padding:"11px 18px",
+                                            borderRadius:"12px",
+                                            border:"1px solid var(--rx-accent-border)",
+                                            backgroundColor:"var(--rx-accent-soft)",
+                                            color:"var(--rx-accent-text)",
+                                            fontWeight:"700",
+                                            fontSize:"0.9rem",
+                                            cursor:"pointer",
                                         }}
                                     >
-                                        👁 Pré-visualizar como Gestor
-                                    </button>
+                                        Pré-visualizar como Gestor
+</button>
                                 )}
                                 {curso?.id && (
-                                    <Link
+<Link
                                         to={`/presentation?id=${curso.id}`}
                                         style={{
-                                            padding: "11px 18px",
-                                            borderRadius: "12px",
-                                            border: "1px solid var(--rx-border-strong)",
-                                            backgroundColor: "var(--rx-bg-subtle)",
-                                            color: "var(--rx-text-primary)",
-                                            fontWeight: "700",
-                                            fontSize: "0.9rem",
-                                            textDecoration: "none",
+                                            padding:"11px 18px",
+                                            borderRadius:"12px",
+                                            border:"1px solid var(--rx-border-strong)",
+                                            backgroundColor:"var(--rx-bg-subtle)",
+                                            color:"var(--rx-text-primary)",
+                                            fontWeight:"700",
+                                            fontSize:"0.9rem",
+                                            textDecoration:"none",
                                         }}
                                     >
                                         Ver Detalhes do Curso
-                                    </Link>
+</Link>
                                 )}
-                                <Link
+<Link
                                     to="/selecaoCurso"
                                     style={{
-                                        padding: "11px 18px",
-                                        borderRadius: "12px",
-                                        border: "1px solid var(--rx-border-subtle)",
-                                        backgroundColor: "transparent",
-                                        color: "var(--rx-text-muted)",
-                                        fontWeight: "600",
-                                        fontSize: "0.9rem",
-                                        textDecoration: "none",
+                                        padding:"11px 18px",
+                                        borderRadius:"12px",
+                                        border:"1px solid var(--rx-border-subtle)",
+                                        backgroundColor:"transparent",
+                                        color:"var(--rx-text-muted)",
+                                        fontWeight:"600",
+                                        fontSize:"0.9rem",
+                                        textDecoration:"none",
                                     }}
                                 >
                                     ← Voltar para Seleção de Cursos
-                                </Link>
-                            </div>
-                        </div>
+</Link>
+</div>
+</div>
                     ) : cursoBloqueadoPorValidade ? (
-                        <div
+<div
                             style={{
-                                padding: "32px 24px",
-                                borderRadius: "18px",
-                                border: "1px solid var(--rx-red-border)",
-                                backgroundColor: "var(--rx-red-soft)",
-                                color: "var(--rx-red-text)",
-                                display: "flex",
-                                flexDirection: "column",
-                                alignItems: "flex-start",
-                                gap: "12px",
+                                padding:"32px 24px",
+                                borderRadius:"18px",
+                                border:"1px solid var(--rx-red-border)",
+                                backgroundColor:"var(--rx-red-soft)",
+                                color:"var(--rx-red-text)",
+                                display:"flex",
+                                flexDirection:"column",
+                                alignItems:"flex-start",
+                                gap:"12px",
                             }}
                         >
-                            <h2 style={{ margin: 0, fontSize: "1.25rem", color: "var(--rx-red-text)" }}>
+<h2 style={{ margin: 0, fontSize:"1.25rem", color:"var(--rx-red-text)" }}>
                                 Turma indisponível para acesso
-                            </h2>
-                            <p style={{ margin: 0, fontSize: "0.95rem", lineHeight: "1.5" }}>
+</h2>
+<p style={{ margin: 0, fontSize:"0.95rem", lineHeight:"1.5" }}>
                                 {erroTurma || validadeCurso?.resumo}
-                            </p>
-                            <p style={{ margin: 0, fontSize: "0.86rem", color: "var(--rx-red-text)" }}>
+</p>
+<p style={{ margin: 0, fontSize:"0.86rem", color:"var(--rx-red-text)" }}>
                                 Para evitar cursos abertos por tempo indeterminado, cada turma possui um período definido de conclusão. Caso precise de prorrogação ou nova turma, fale com o gestor da sua empresa.
-                            </p>
-                            <Link
-                                to={modoBiblioteca ? "/biblioteca" : "/selecaoCurso"}
+</p>
+<Link
+                                to={modoBiblioteca ?"/biblioteca" :"/selecaoCurso"}
                                 style={{
-                                    marginTop: "6px",
-                                    padding: "10px 18px",
-                                    borderRadius: "10px",
-                                    backgroundColor: "var(--rx-bg-inverse)",
-                                    color: "#FFFFFF",
-                                    fontWeight: "700",
-                                    fontSize: "0.9rem",
-                                    textDecoration: "none",
+                                    marginTop:"6px",
+                                    padding:"10px 18px",
+                                    borderRadius:"10px",
+                                    backgroundColor:"var(--rx-bg-inverse)",
+                                    color:"#FFFFFF",
+                                    fontWeight:"700",
+                                    fontSize:"0.9rem",
+                                    textDecoration:"none",
                                 }}
                             >
-                                {modoBiblioteca ? "← Voltar para Biblioteca" : "← Voltar para Cursos"}
-                            </Link>
-                        </div>
+                                {modoBiblioteca ?"← Voltar para Biblioteca" :"← Voltar para Cursos"}
+</Link>
+</div>
                     ) : (
-                    <>
-                    <div className={Style.chips}>
-                        <button
+<>
+                    {perfilCalibrado && (
+<div
+                            style={{
+                                display:"flex",
+                                justifyContent:"space-between",
+                                alignItems:"center",
+                                flexWrap:"wrap",
+                                gap:"10px",
+                                padding:"10px 14px",
+                                marginBottom:"12px",
+                                borderRadius:"12px",
+                                background: metaFormatoPreferido.fundo,
+                                border:`1px solid ${metaFormatoPreferido.borda}`,
+                            }}
+                        >
+<div style={{ display:"flex", alignItems:"center", gap:"8px", flexWrap:"wrap" }}>
+<IconeModalidade
+                                    formato={perfilAprendizagem.formatoPreferido}
+                                    size={16}
+                                    color={metaFormatoPreferido.cor}
+                                />
+<span style={{ fontSize:"0.84rem", fontWeight:"700", color:"#0F172A" }}>
+                                    Formato recomendado para seu perfil:{""}
+<strong style={{ color: metaFormatoPreferido.cor }}>
+                                        {perfilAprendizagem.rotuloFormato} ({perfilAprendizagem.percentualDominante}%)
+</strong>{""}
+<span style={{ color:"#475569", fontWeight:"600" }}>
+                                        • Estilo {perfilAprendizagem.estiloCognitivo}
+</span>
+</span>
+</div>
+                            {abaIdealUsuario && abaEfetiva !== abaIdealUsuario && (
+<button
+                                    type="button"
+                                    onClick={() => alternarAba(abaIdealUsuario)}
+                                    style={{
+                                        padding:"5px 12px",
+                                        borderRadius:"999px",
+                                        border:`1px solid ${metaFormatoPreferido.cor}`,
+                                        background:"#FFFFFF",
+                                        color: metaFormatoPreferido.cor,
+                                        fontSize:"0.76rem",
+                                        fontWeight:"800",
+                                        cursor:"pointer",
+                                    }}
+                                >
+                                    Ir para meu formato
+</button>
+                            )}
+</div>
+                    )}
+
+<div className={Style.chips}>
+<button
                             type="button"
-                            className={`${Style.chip} ${abaEfetiva === "original" ? Style.chipActive : ""}`}
+                            className={`${Style.chip} ${abaEfetiva ==="original" ? Style.chipActive :""}`}
                             onClick={() => alternarAba("original")}
                         >
-                            Vídeo
-                        </button>
-                        <button
+                            Vídeo{abaIdealUsuario ==="original" ?"" :""}
+</button>
+<button
                             type="button"
-                            className={`${Style.chip} ${abaEfetiva === "organizacao" ? Style.chipActive : ""}`}
+                            className={`${Style.chip} ${abaEfetiva ==="organizacao" ? Style.chipActive :""}`}
                             onClick={() => alternarAba("organizacao")}
                         >
-                            Apresentação
-                        </button>
-                        <button
+                            Apresentação{abaIdealUsuario ==="organizacao" ?"" :""}
+</button>
+<button
                             type="button"
-                            className={`${Style.chip} ${abaEfetiva === "revisao" ? Style.chipActive : ""}`}
+                            className={`${Style.chip} ${abaEfetiva ==="revisao" ? Style.chipActive :""}`}
                             onClick={() => alternarAba("revisao")}
                         >
-                            Resumo
-                        </button>
-                        <button
+                            Resumo{abaIdealUsuario ==="revisao" ?"" :""}
+</button>
+<button
                             type="button"
-                            className={`${Style.chip} ${abaEfetiva === "documentacao" ? Style.chipActive : ""}`}
+                            className={`${Style.chip} ${abaEfetiva ==="documentacao" ? Style.chipActive :""}`}
                             onClick={() => alternarAba("documentacao")}
                         >
-                            Documentação
-                        </button>
-                        <button
+                            Documentação{abaIdealUsuario ==="documentacao" ?"" :""}
+</button>
+<button
                             type="button"
-                            className={`${Style.chip} ${abaEfetiva === "tutor" ? Style.chipActive : ""}`}
+                            className={`${Style.chip} ${abaEfetiva ==="tutor" ? Style.chipActive :""}`}
                             onClick={() => alternarAba("tutor")}
                         >
-                            Tutor IA
-                        </button>
-                        <button
+                            Tutor IA{abaIdealUsuario ==="tutor" ?"" :""}
+</button>
+<button
                             type="button"
-                            className={`${Style.chip} ${abaEfetiva === "fixacao" ? Style.chipActive : ""}`}
+                            className={`${Style.chip} ${abaEfetiva ==="fixacao" ? Style.chipActive :""}`}
                             onClick={() => alternarAba("fixacao")}
                         >
                             Fixação
-                        </button>
-                    </div>
+</button>
+</div>
 
                     {carregando ? (
-                        <p className={Style.lessonDescription}>Carregando conteúdo da aula...</p>
+<p className={Style.lessonDescription}>Carregando conteúdo da aula...</p>
                     ) : !recursoAtual ? (
-                        <p className={Style.lessonDescription}>Nenhuma aula cadastrada neste curso ainda.</p>
+<p className={Style.lessonDescription}>Nenhuma aula cadastrada neste curso ainda.</p>
                     ) : (
-                        <>
+<>
                             {/* 1. CONTEÚDO EM VÍDEO: DESKTOP + MOBILE */}
-                            {abaEfetiva === "original" && (
-                                <div>
-                                    <h1 className={Style.lessonTitle}>
+                            {abaEfetiva ==="original" && (
+<div>
+<h1 className={Style.lessonTitle}>
                                         {indiceAtual + 1}. {recursoAtual.titulo}
-                                    </h1>
+</h1>
 
                                     {temVideoOriginalMomento && (
-                                        <div style={{ display: "flex", flexWrap: "wrap", gap: "10px", marginBottom: "20px" }}>
-                                            <button
+<div style={{ display:"flex", flexWrap:"wrap", gap:"10px", marginBottom:"20px" }}>
+<button
                                                 type="button"
                                                 onClick={() => {
                                                     setMidiaReproduzindo(false);
                                                     setModoVideo("original");
                                                 }}
                                                 style={{
-                                                    padding: "8px 18px",
-                                                    borderRadius: "10px",
-                                                    border: modoVideo === "original" ? "2px solid var(--rx-accent)" : "1px solid var(--rx-border-strong)",
-                                                    backgroundColor: modoVideo === "original" ? "var(--rx-green-soft)" : "var(--rx-bg-surface)",
-                                                    color: modoVideo === "original" ? "var(--rx-green-text)" : "var(--rx-text-secondary)",
-                                                    fontWeight: "700",
-                                                    cursor: "pointer"
+                                                    padding:"8px 18px",
+                                                    borderRadius:"10px",
+                                                    border: modoVideo ==="original" ?"2px solid var(--rx-accent)" :"1px solid var(--rx-border-strong)",
+                                                    backgroundColor: modoVideo ==="original" ?"var(--rx-green-soft)" :"var(--rx-bg-surface)",
+                                                    color: modoVideo ==="original" ?"var(--rx-green-text)" :"var(--rx-text-secondary)",
+                                                    fontWeight:"700",
+                                                    cursor:"pointer"
                                                 }}
                                             >
                                                 Desktop
-                                            </button>
-                                            <button
+</button>
+<button
                                                 type="button"
                                                 onClick={() => {
                                                     setMidiaReproduzindo(false);
                                                     setModoVideo("short");
                                                 }}
                                                 style={{
-                                                    padding: "8px 18px",
-                                                    borderRadius: "10px",
-                                                    border: modoVideo === "short" ? "2px solid var(--rx-accent)" : "1px solid var(--rx-border-strong)",
-                                                    backgroundColor: modoVideo === "short" ? "var(--rx-green-soft)" : "var(--rx-bg-surface)",
-                                                    color: modoVideo === "short" ? "var(--rx-green-text)" : "var(--rx-text-secondary)",
-                                                    fontWeight: "700",
-                                                    cursor: "pointer"
+                                                    padding:"8px 18px",
+                                                    borderRadius:"10px",
+                                                    border: modoVideo ==="short" ?"2px solid var(--rx-accent)" :"1px solid var(--rx-border-strong)",
+                                                    backgroundColor: modoVideo ==="short" ?"var(--rx-green-soft)" :"var(--rx-bg-surface)",
+                                                    color: modoVideo ==="short" ?"var(--rx-green-text)" :"var(--rx-text-secondary)",
+                                                    fontWeight:"700",
+                                                    cursor:"pointer"
                                                 }}
                                             >
                                                 Mobile
-                                            </button>
-                                        </div>
+</button>
+</div>
                                     )}
 
-                                    <div className={ehVideoVertical ? Style.lessonStage : undefined}>
-                                        <div className={Style.mediaColumn}>
-                                            {modoVideo === "original" && temVideoOriginalMomento ? (
-                                                <PlayerRecorteOriginal
+<div className={ehVideoVertical ? Style.lessonStage : undefined}>
+<div className={Style.mediaColumn}>
+                                            {modoVideo ==="original" && temVideoOriginalMomento ? (
+<PlayerRecorteOriginal
                                                     key={`orig_masked_${recursoAtual.id}`}
                                                     src={urlMidia(recursoAtual.urlVideoOriginal)}
                                                     tempoIni={tempoIni}
@@ -2254,11 +2407,11 @@ function Course() {
                                                     }
                                                 />
                                             ) : temArquivoVideoSimples ? (
-                                                <PlayerVideoSimples
+<PlayerVideoSimples
                                                     key={`short_${recursoAtual.id}`}
                                                     src={urlMidia(recursoAtual.urlArquivo)}
                                                     ehVideoVertical={ehVideoVertical}
-                                                    mostrarAtalhos={modoVideo !== "short" && !ehVideoVertical}
+                                                    mostrarAtalhos={modoVideo !=="short" && !ehVideoVertical}
                                                     textoLegenda={obterTextoLegendaAula(recursoAtual)}
                                                     tempoInicial={
                                                         salvarProgressoVideoAtivo
@@ -2273,113 +2426,113 @@ function Course() {
                                                 />
                                             ) : recursoAtual.urlArquivo &&
                                               recursoAtual.urlArquivo.toLowerCase().endsWith(".pdf") ? (
-                                                <div style={{ width: "100%", display: "flex", flexDirection: "column", gap: "15px" }}>
-                                                    <iframe
+<div style={{ width:"100%", display:"flex", flexDirection:"column", gap:"15px" }}>
+<iframe
                                                         src={urlMidia(recursoAtual.urlArquivo)}
-                                                        style={{ width: "100%", height: "560px", border: "1px solid var(--rx-border-strong)", borderRadius: "12px" }}
+                                                        style={{ width:"100%", height:"560px", border:"1px solid var(--rx-border-strong)", borderRadius:"12px" }}
                                                         title={recursoAtual.titulo}
                                                     />
-                                                    <a
+<a
                                                         href={urlMidia(recursoAtual.urlArquivo)}
                                                         target="_blank"
                                                         rel="noopener noreferrer"
                                                         onClick={aoInteragirDownloadPdf}
-                                                        style={{ alignSelf: "flex-start", padding: "12px 20px", background: "var(--rx-primary)", color: "#fff", borderRadius: "8px", textDecoration: "none", fontWeight: "bold" }}
+                                                        style={{ alignSelf:"flex-start", padding:"12px 20px", background:"var(--rx-primary)", color:"#fff", borderRadius:"8px", textDecoration:"none", fontWeight:"bold" }}
                                                     >
-                                                        📥 Baixar PDF
-                                                    </a>
-                                                </div>
+                                                        Baixar PDF
+</a>
+</div>
                                             ) : (
-                                                <div className={Style.videoPlayer}>
-                                                    <img className={Style.Thumb} src={pythonCover} alt="Capa da aula" />
-                                                </div>
+<div className={Style.videoPlayer}>
+<img className={Style.Thumb} src={pythonCover} alt="Capa da aula" />
+</div>
                                             )}
-                                        </div>
+</div>
 
-                                        <div className={Style.infoColumn} style={{ marginTop: ehVideoVertical ? 0 : "20px" }}>
+<div className={Style.infoColumn} style={{ marginTop: ehVideoVertical ? 0 :"20px" }}>
                                             {obterTextoApoioUnificado(recursoAtual) && (
-                                                <p className={Style.lessonDescription}>
+<p className={Style.lessonDescription}>
                                                     {obterTextoApoioUnificado(recursoAtual)}
-                                                </p>
+</p>
                                             )}
-                                        </div>
-                                    </div>
-                                </div>
+</div>
+</div>
+</div>
                             )}
 
                             {/* 2. APRESENTAÇÃO COMPLETA (.PDF) DESTA AULA */}
-                            {abaEfetiva === "organizacao" && (
-                                <div>
-                                    <h1 className={Style.lessonTitle}>
+                            {abaEfetiva ==="organizacao" && (
+<div>
+<h1 className={Style.lessonTitle}>
                                         {indiceAtual + 1}. {recursoAtual.titulo}
-                                    </h1>
+</h1>
                                     {urlSlidesAula ? (
-                                        <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
-                                            <iframe
+<div style={{ display:"flex", flexDirection:"column", gap:"16px" }}>
+<iframe
                                                 key={`pdf_slides_${recursoAtual.id}`}
                                                 src={urlMidia(urlSlidesAula)}
                                                 style={{
-                                                    width: "100%",
-                                                    height: "520px",
-                                                    border: "1px solid var(--rx-border-strong)",
-                                                    borderRadius: "12px",
-                                                    background: "var(--rx-bg-surface)"
+                                                    width:"100%",
+                                                    height:"520px",
+                                                    border:"1px solid var(--rx-border-strong)",
+                                                    borderRadius:"12px",
+                                                    background:"var(--rx-bg-surface)"
                                                 }}
                                                 title={`Apresentação PDF - ${recursoAtual.titulo}`}
                                             />
-                                            <div>
-                                                <a
+<div>
+<a
                                                     href={urlMidia(urlSlidesAula)}
                                                     target="_blank"
                                                     rel="noopener noreferrer"
-                                                    onClick={aoInteragirDownloadPdf}
+                                                    onClick={() => aoInteragirDownloadPdf("APRESENTACAO")}
                                                     style={{
-                                                        display: "inline-block",
-                                                        padding: "12px 22px",
-                                                        background: "var(--rx-primary)",
-                                                        color: "#fff",
-                                                        borderRadius: "10px",
-                                                        textDecoration: "none",
-                                                        fontWeight: "bold"
+                                                        display:"inline-block",
+                                                        padding:"12px 22px",
+                                                        background:"var(--rx-primary)",
+                                                        color:"#fff",
+                                                        borderRadius:"10px",
+                                                        textDecoration:"none",
+                                                        fontWeight:"bold"
                                                     }}
                                                 >
-                                                    📄 Baixar Apresentação em PDF
-                                                </a>
-                                            </div>
-                                        </div>
+                                                    Baixar Apresentação em PDF
+</a>
+</div>
+</div>
                                     ) : (
-                                        <SlidesTextoFallback
+<SlidesTextoFallback
                                             key={`slides_txt_${recursoAtual.id}`}
                                             topicosSlides={recursoAtual.topicosSlides}
                                             conteudoTexto={recursoAtual.conteudoTexto}
                                         />
                                     )}
-                                </div>
+</div>
                             )}
 
                             {/* 3. RESUMO: PDF DO RESUMO ACIMA + ÁUDIO NO MEIO + BOTÃO DE BAIXAR ABAIXO */}
-                            {abaEfetiva === "revisao" && (
-                                <div>
-                                    <h1 className={Style.lessonTitle}>
+                            {abaEfetiva ==="revisao" && (
+<div>
+<h1 className={Style.lessonTitle}>
                                         {indiceAtual + 1}. {recursoAtual.titulo}
-                                    </h1>
+</h1>
 
-                                    <div style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
+<div style={{ display:"flex", flexDirection:"column", gap:"18px" }}>
                                         {urlPdfResumoAula ? (
-                                            <iframe
+<iframe
                                                 key={`pdf_res_${recursoAtual.id}`}
                                                 src={urlMidia(urlPdfResumoAula)}
                                                 style={{
-                                                    width: "100%",
-                                                    height: "520px",
-                                                    border: "1px solid var(--rx-border-strong)",
-                                                    borderRadius: "12px",
-                                                    background: "var(--rx-bg-surface)"
+                                                    width:"100%",
+                                                    height:"520px",
+                                                    border:"1px solid var(--rx-border-strong)",
+                                                    borderRadius:"12px",
+                                                    background:"var(--rx-bg-surface)"
                                                 }}
                                                 title={`Resumo PDF - ${recursoAtual.titulo}`}
                                             />
                                         ) : (
-                                            <ResumoTextoFallback
+<ResumoTextoFallback
                                                 key={`resumo_txt_${recursoAtual.id}`}
                                                 resumoAula={recursoAtual.resumoAula}
                                                 conteudoTexto={recursoAtual.conteudoTexto}
@@ -2387,112 +2540,122 @@ function Course() {
                                         )}
 
                                         {urlAudioAula && (
-                                            <div
+<div
                                                 style={{
-                                                    padding: "14px 18px",
-                                                    background: "var(--rx-bg-subtle)",
-                                                    borderRadius: "12px",
-                                                    border: "1px solid var(--rx-border-subtle)"
+                                                    padding:"14px 18px",
+                                                    background:"var(--rx-bg-subtle)",
+                                                    borderRadius:"12px",
+                                                    border:"1px solid var(--rx-border-subtle)"
                                                 }}
                                             >
-                                                <h4 style={{ margin: "0 0 8px", color: "var(--rx-text-primary)" }}>
-                                                    🎧 Ouvir Resumo Narrado desta Aula:
-                                                </h4>
-                                                <audio
+<h4 style={{ margin:"0 0 8px", color:"var(--rx-text-primary)" }}>
+                                                    Ouvir Resumo Narrado desta Aula:
+</h4>
+<audio
                                                     key={`audio_${recursoAtual.id}`}
                                                     controls
-                                                    onPlay={() => setMidiaReproduzindo(true)}
-                                                    onPause={() => setMidiaReproduzindo(false)}
-                                                    onEnded={() => setMidiaReproduzindo(false)}
+                                                    onPlay={() => {
+                                                        setMidiaReproduzindo(true);
+                                                        setAudioResumoTocando(true);
+                                                        registrarInteracaoModalidade("AUDIO");
+                                                    }}
+                                                    onPause={() => {
+                                                        setMidiaReproduzindo(false);
+                                                        setAudioResumoTocando(false);
+                                                    }}
+                                                    onEnded={() => {
+                                                        setMidiaReproduzindo(false);
+                                                        setAudioResumoTocando(false);
+                                                    }}
                                                     src={urlMidia(urlAudioAula)}
-                                                    style={{ width: "100%", maxWidth: "480px" }}
+                                                    style={{ width:"100%", maxWidth:"480px" }}
                                                 />
-                                            </div>
+</div>
                                         )}
 
                                         {urlPdfResumoAula && (
-                                            <div>
-                                                <a
+<div>
+<a
                                                     href={urlMidia(urlPdfResumoAula)}
                                                     target="_blank"
                                                     rel="noopener noreferrer"
-                                                    onClick={aoInteragirDownloadPdf}
+                                                    onClick={() => aoInteragirDownloadPdf("RESUMO_PDF")}
                                                     style={{
-                                                        display: "inline-block",
-                                                        padding: "12px 22px",
-                                                        background: "var(--rx-primary)",
-                                                        color: "#fff",
-                                                        borderRadius: "10px",
-                                                        textDecoration: "none",
-                                                        fontWeight: "bold"
+                                                        display:"inline-block",
+                                                        padding:"12px 22px",
+                                                        background:"var(--rx-primary)",
+                                                        color:"#fff",
+                                                        borderRadius:"10px",
+                                                        textDecoration:"none",
+                                                        fontWeight:"bold"
                                                     }}
                                                 >
-                                                    📄 Baixar Resumo em PDF
-                                                </a>
-                                            </div>
+                                                    Baixar Resumo em PDF
+</a>
+</div>
                                         )}
-                                    </div>
-                                </div>
+</div>
+</div>
                             )}
 
                             {/* 4. DOCUMENTAÇÃO COMPLETA EM PDF DESTA AULA */}
-                            {abaEfetiva === "documentacao" && (
-                                <div>
-                                    <h1 className={Style.lessonTitle}>
+                            {abaEfetiva ==="documentacao" && (
+<div>
+<h1 className={Style.lessonTitle}>
                                         {indiceAtual + 1}. {recursoAtual.titulo}
-                                    </h1>
+</h1>
                                     {urlPdfTranscricaoAula ? (
-                                        <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
-                                            <iframe
+<div style={{ display:"flex", flexDirection:"column", gap:"16px" }}>
+<iframe
                                                 key={`pdf_tr_${recursoAtual.id}`}
                                                 src={urlMidia(urlPdfTranscricaoAula)}
                                                 style={{
-                                                    width: "100%",
-                                                    height: "520px",
-                                                    border: "1px solid var(--rx-border-strong)",
-                                                    borderRadius: "12px",
-                                                    background: "var(--rx-bg-surface)"
+                                                    width:"100%",
+                                                    height:"520px",
+                                                    border:"1px solid var(--rx-border-strong)",
+                                                    borderRadius:"12px",
+                                                    background:"var(--rx-bg-surface)"
                                                 }}
                                                 title={`Documentação PDF - ${recursoAtual.titulo}`}
                                             />
-                                            <div>
-                                                <a
+<div>
+<a
                                                     href={urlMidia(urlPdfTranscricaoAula)}
                                                     target="_blank"
                                                     rel="noopener noreferrer"
-                                                    onClick={aoInteragirDownloadPdf}
+                                                    onClick={() => aoInteragirDownloadPdf("DOCUMENTACAO")}
                                                     style={{
-                                                        display: "inline-block",
-                                                        padding: "12px 22px",
-                                                        background: "var(--rx-primary)",
-                                                        color: "#fff",
-                                                        borderRadius: "10px",
-                                                        textDecoration: "none",
-                                                        fontWeight: "bold"
+                                                        display:"inline-block",
+                                                        padding:"12px 22px",
+                                                        background:"var(--rx-primary)",
+                                                        color:"#fff",
+                                                        borderRadius:"10px",
+                                                        textDecoration:"none",
+                                                        fontWeight:"bold"
                                                     }}
                                                 >
-                                                    📄 Baixar Documentação em PDF
-                                                </a>
-                                            </div>
-                                        </div>
+                                                    Baixar Documentação em PDF
+</a>
+</div>
+</div>
                                     ) : (
-                                        <DocumentacaoTextoFallback
+<DocumentacaoTextoFallback
                                             key={`doc_txt_${recursoAtual.id}`}
                                             transcricaoCompleta={recursoAtual.transcricaoCompleta}
                                             resumoAula={recursoAtual.resumoAula}
                                             conteudoTexto={recursoAtual.conteudoTexto}
                                         />
                                     )}
-                                </div>
+</div>
                             )}
 
                             {/* 5. TUTOR IA: CHAT CONTEXTUAL SOBRE ESTA AULA */}
-                            {abaEfetiva === "tutor" && (
-                                <div>
-                                    <h1 className={Style.lessonTitle}>
+                            {abaEfetiva ==="tutor" && (
+<div>
+<h1 className={Style.lessonTitle}>
                                         {indiceAtual + 1}. {recursoAtual.titulo}
-                                    </h1>
-                                    <TutorIaAula
+</h1>
+<TutorIaAula
                                         key={`tutor_${recursoAtual.id}`}
                                         cursoId={curso?.id}
                                         recursoId={recursoAtual.id}
@@ -2504,7 +2667,7 @@ function Course() {
                                             setConversasTutorPorAula((prev) => {
                                                 const atuais = prev[rid] || [];
                                                 const proximas =
-                                                    typeof mensagensOuUpdater === "function"
+                                                    typeof mensagensOuUpdater ==="function"
                                                         ? mensagensOuUpdater(atuais)
                                                         : mensagensOuUpdater;
                                                 return { ...prev, [rid]: proximas };
@@ -2512,17 +2675,17 @@ function Course() {
                                         }}
                                         aoRevisarConteudo={aoInteragirTutor}
                                     />
-                                </div>
+</div>
                             )}
 
                             {/* 6. FIXAÇÃO: QUIZ ESPECÍFICO DESTA AULA */}
-                            {abaEfetiva === "fixacao" && (
-                                <div>
-                                    <h1 className={Style.lessonTitle}>
+                            {abaEfetiva ==="fixacao" && (
+<div>
+<h1 className={Style.lessonTitle}>
                                         {indiceAtual + 1}. {recursoAtual.titulo}
-                                    </h1>
-                                    <Quiz
-                                        key={`${recursoAtual.id}_${fixacaoSessaoKey}_${modoBiblioteca ? "bib" : "curso"}`}
+</h1>
+<Quiz
+                                        key={`${recursoAtual.id}_${fixacaoSessaoKey}_${modoBiblioteca ?"bib" :"curso"}`}
                                         cursoId={curso?.id}
                                         recursoId={recursoAtual.id}
                                         tituloAula={recursoAtual.titulo}
@@ -2567,138 +2730,138 @@ function Course() {
                                         }
                                         aoIrParaRecurso={(tab) => alternarAba(tab)}
                                         jaConcluida={modoBiblioteca ? false : aulasConcluidas.includes(recursoAtual.id)}
-                                        temProximaAula={!modoBiblioteca && indiceAtual >= 0 && indiceAtual < recursosDoCurso.length - 1}
+                                        temProximaAula={!modoBiblioteca && indiceAtual >= 0 && indiceAtual< recursosDoCurso.length - 1}
                                         aoIrParaProximaAula={irParaProximaAula}
                                         aoReportarErro={(infoQuestao) => abrirModalReporte("fixacao", infoQuestao)}
                                     />
-                                </div>
+</div>
                             )}
 
-                            {abaEfetiva !== "fixacao" && (
-                                <div className={Style.navButtonsRow} style={{ marginTop: "20px" }}>
+                            {abaEfetiva !=="fixacao" && (
+<div className={Style.navButtonsRow} style={{ marginTop:"20px" }}>
                                     {!modoBiblioteca && (
-                                        <button
+<button
                                             type="button"
                                             className={Style.navBtn}
                                             onClick={irParaAulaAnterior}
-                                            disabled={indiceAtual <= 0}
+                                            disabled={indiceAtual<= 0}
                                         >
                                             ← Aula Anterior
-                                        </button>
+</button>
                                     )}
-                                    <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap", marginLeft: "auto" }}>
-                                        <button
+<div style={{ display:"flex", alignItems:"center", gap:"10px", flexWrap:"wrap", marginLeft:"auto" }}>
+<button
                                             type="button"
                                             className={`${Style.navBtn} ${Style.navBtnPrimary}`}
                                             onClick={() => alternarAba("fixacao")}
                                         >
                                             {modoBiblioteca
-                                                ? "Praticar Fixação (sem nota) →"
-                                                : "Confirmar o que aprendi →"}
-                                        </button>
+                                                ?"Praticar Fixação (sem nota) →"
+                                                :"Confirmar o que aprendi →"}
+</button>
                                         {!modoBiblioteca &&
                                             indiceAtual >= 0 &&
-                                            indiceAtual < recursosDoCurso.length - 1 &&
+                                            indiceAtual< recursosDoCurso.length - 1 &&
                                             aulaDesbloqueada(indiceAtual + 1) && (
-                                                <button
+<button
                                                     type="button"
                                                     className={Style.navBtn}
                                                     onClick={irParaProximaAula}
                                                 >
                                                     Próxima Aula →
-                                                </button>
+</button>
                                             )}
-                                    </div>
-                                </div>
+</div>
+</div>
                             )}
 
                             {/* BARRA INFERIOR: ANOTAÇÕES RECOLHIDA À ESQUERDA + AVALIAR / REPORTAR / FAVORITAR À DIREITA */}
-                            <div className={Style.lessonBottomWrap}>
-                                <div className={Style.lessonBottomBar}>
-                                    <button
+<div className={Style.lessonBottomWrap}>
+<div className={Style.lessonBottomBar}>
+<button
                                         type="button"
                                         className={`${Style.toolBtn} ${
                                             anotacoesAbertasPorAula[recursoAtual.id]
                                                 ? Style.toolBtnActive
-                                                : ""
+                                                :""
                                         }`}
                                         onClick={() => alternarAnotacoesAula(recursoAtual.id)}
                                         aria-expanded={Boolean(anotacoesAbertasPorAula[recursoAtual.id])}
                                     >
                                         Minhas Anotações
-                                        {(notasMapa[String(recursoAtual.id)]?.texto || "").trim()
-                                            ? " • Salva"
-                                            : ""}
-                                        {anotacoesAbertasPorAula[recursoAtual.id] ? " ▴" : " ▾"}
-                                    </button>
+                                        {(notasMapa[String(recursoAtual.id)]?.texto ||"").trim()
+                                            ?" • Salva"
+                                            :""}
+                                        {anotacoesAbertasPorAula[recursoAtual.id] ?" ▴" :" ▾"}
+</button>
 
-                                    <div className={Style.lessonBottomRight}>
-                                        <button
+<div className={Style.lessonBottomRight}>
+<button
                                             type="button"
                                             className={`${Style.toolBtn} ${
                                                 avaliacoesAlunoPorAula[recursoAtual.id]?.nota
                                                     ? Style.toolBtnActive
-                                                    : ""
+                                                    :""
                                             }`}
                                             onClick={() => setMostrarModalAvaliacao(true)}
                                         >
                                             {avaliacoesAlunoPorAula[recursoAtual.id]?.nota
-                                                ? `⭐ ${avaliacoesAlunoPorAula[recursoAtual.id].nota}/5 • Avaliada`
-                                                : "☆ Avaliar aula"}
-                                        </button>
-                                        <button
+                                                ?`⭐ ${avaliacoesAlunoPorAula[recursoAtual.id].nota}/5 • Avaliada`
+                                                :"Avaliar aula"}
+</button>
+<button
                                             type="button"
                                             className={`${Style.toolBtn} ${Style.reportToolBtn}`}
                                             onClick={() => abrirModalReporte(abaEfetiva)}
                                         >
-                                            ⚑ Reportar erro
-                                        </button>
-                                        <button
+                                            Reportar erro
+</button>
+<button
                                             type="button"
                                             className={`${Style.toolBtn} ${
                                                 favoritas.some((f) => f.recursoId === recursoAtual.id)
                                                     ? Style.favBtnActive
-                                                    : ""
+                                                    :""
                                             }`}
                                             onClick={handleAlternarFavorita}
                                         >
                                             {favoritas.some((f) => f.recursoId === recursoAtual.id)
-                                                ? "★ Favoritada"
-                                                : "☆ Favoritar aula"}
-                                        </button>
-                                    </div>
-                                </div>
+                                                ?"Favoritada"
+                                                :"Favoritar aula"}
+</button>
+</div>
+</div>
 
                                 {Boolean(anotacoesAbertasPorAula[recursoAtual.id]) && (
-                                    <div className={Style.notesCard}>
-                                        <div className={Style.notesHeader}>
-                                            <h4 className={Style.notesTitle}>
+<div className={Style.notesCard}>
+<div className={Style.notesHeader}>
+<h4 className={Style.notesTitle}>
                                                 Minhas Anotações — Aula {indiceAtual + 1}
-                                            </h4>
-                                            <span className={Style.notesStatus}>
-                                                {(notasMapa[String(recursoAtual.id)]?.texto || "").trim()
-                                                    ? "✓ Salvo automaticamente"
-                                                    : "Salvo no seu perfil"}
-                                            </span>
-                                        </div>
-                                        <textarea
+</h4>
+<span className={Style.notesStatus}>
+                                                {(notasMapa[String(recursoAtual.id)]?.texto ||"").trim()
+                                                    ?"Salvo automaticamente"
+                                                    :"Salvo no seu perfil"}
+</span>
+</div>
+<textarea
                                             className={Style.notesTextarea}
                                             placeholder="Anote pontos importantes desta aula para revisar antes do Quiz ou consultar em Meu Aprendizado..."
-                                            value={notasMapa[String(recursoAtual.id)]?.texto || ""}
+                                            value={notasMapa[String(recursoAtual.id)]?.texto ||""}
                                             onChange={(e) => handleAlterarNota(e.target.value)}
                                         />
-                                    </div>
+</div>
                                 )}
-                            </div>
-                        </>
+</div>
+</>
                     )}
-                    </>
+</>
                     )}
-                </section>
-            </div>
+</section>
+</div>
 
             {mostrarCertificado && (
-                <CertificadoModal
+<CertificadoModal
                     curso={curso}
                     usuario={usuarioLogado}
                     matriculaId={resumoMatricula.matriculaId}
@@ -2712,8 +2875,8 @@ function Course() {
             )}
 
             {mostrarModalAvaliacao && recursoAtual && (
-                <AvaliarAulaModal
-                    key={`modal_av_${recursoAtual.id}_${avaliacoesAlunoPorAula[recursoAtual.id]?.atualizadoEm || "0"}`}
+<AvaliarAulaModal
+                    key={`modal_av_${recursoAtual.id}_${avaliacoesAlunoPorAula[recursoAtual.id]?.atualizadoEm ||"0"}`}
                     aberto
                     cursoId={curso?.id}
                     cursoTitulo={curso?.titulo}
@@ -2733,7 +2896,7 @@ function Course() {
             )}
 
             {modalReporteContexto && recursoAtual && (
-                <ReportarErroModal
+<ReportarErroModal
                     key={`modal_rep_${recursoAtual.id}_${modalReporteContexto.abaOrigem}`}
                     aberto
                     cursoId={curso?.id}
@@ -2754,8 +2917,8 @@ function Course() {
                 />
             )}
 
-            <Footer />
-        </div>
+<Footer />
+</div>
     );
 }
 

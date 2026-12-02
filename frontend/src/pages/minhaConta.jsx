@@ -1,16 +1,18 @@
-import { useState } from "react";
-import { Link } from "react-router-dom";
-import Header from "../components/header.jsx";
-import Footer from "../components/footer.jsx";
-import Style from "../components/css/minhaConta.module.css";
-import { lerUsuarioLogado, normalizarNivelAcesso } from "../utils/progressoCurso";
+import { useState, useEffect } from"react";
+import { Link } from"react-router-dom";
+import Header from"../components/header.jsx";
+import Footer from"../components/footer.jsx";
+import CardPerfilAprendizagem from"../components/aluno/CardPerfilAprendizagem.jsx";
+import { buscarPerfilAprendizagemUsuario } from"../utils/telemetriaAprendizagem";
+import Style from"../components/css/minhaConta.module.css";
+import { lerUsuarioLogado, normalizarNivelAcesso } from"../utils/progressoCurso";
 import {
   ROTULOS_DEPARTAMENTO,
   formatarTelefone,
   obterIniciais,
   avaliarRequisitosSenhaCorporativa,
-} from "../utils/usuarioUtils";
-import { URL_BACKEND, MENSAGEM_ERRO_CONEXAO } from "../utils/apiConfig";
+} from"../utils/usuarioUtils";
+import { URL_BACKEND, MENSAGEM_ERRO_CONEXAO } from"../utils/apiConfig";
 
 function redimensionarAvatarBase64(arquivo) {
   return new Promise((resolve, reject) => {
@@ -39,13 +41,29 @@ function redimensionarAvatarBase64(arquivo) {
 
 function MinhaConta() {
   const [usuario, setUsuario] = useState(lerUsuarioLogado);
+  const [perfilAprendizagem, setPerfilAprendizagem] = useState(
+    () => usuario?.perfilAprendizagem || null
+  );
+
+  useEffect(() => {
+    if (!usuario?.id) return undefined;
+    let cancelado = false;
+    buscarPerfilAprendizagemUsuario(usuario.id).then((dados) => {
+      if (!cancelado && dados) {
+        setPerfilAprendizagem(dados);
+      }
+    });
+    return () => {
+      cancelado = true;
+    };
+  }, [usuario?.id]);
 
   // Dados do Perfil
-  const [nome, setNome] = useState(() => usuario?.nome || "");
-  const [email, setEmail] = useState(() => usuario?.email || "");
-  const [telefone, setTelefone] = useState(() => usuario?.telefone || "");
+  const [nome, setNome] = useState(() => usuario?.nome ||"");
+  const [email, setEmail] = useState(() => usuario?.email ||"");
+  const [telefone, setTelefone] = useState(() => usuario?.telefone ||"");
   const [fotoPerfil, setFotoPerfil] = useState(
-    () => usuario?.fotoPerfil || usuario?.avatarUrl || ""
+    () => usuario?.fotoPerfil || usuario?.avatarUrl ||""
   );
   const [salvandoPerfil, setSalvandoPerfil] = useState(false);
   const [erroPerfil, setErroPerfil] = useState("");
@@ -65,67 +83,67 @@ function MinhaConta() {
   // Gestão da Empresa e Plano Corporativo (Super Admin / Admin)
   const nivelUsuario = normalizarNivelAcesso(usuario);
   const podeGerenciarEmpresa =
-    nivelUsuario === "SUPER_ADMIN" || nivelUsuario === "ADMIN";
+    nivelUsuario ==="SUPER_ADMIN" || nivelUsuario ==="ADMIN";
   const [empNomeFantasia, setEmpNomeFantasia] = useState(
-    () => usuario?.empresa?.nomeFantasia || usuario?.empresa?.razaoSocial || ""
+    () => usuario?.empresa?.nomeFantasia || usuario?.empresa?.razaoSocial ||""
   );
   const [empRazaoSocial, setEmpRazaoSocial] = useState(
-    () => usuario?.empresa?.razaoSocial || ""
+    () => usuario?.empresa?.razaoSocial ||""
   );
   const [empDominio, setEmpDominio] = useState(
-    () => usuario?.empresa?.dominio || ""
+    () => usuario?.empresa?.dominio ||""
   );
   const [empSetor, setEmpSetor] = useState(
-    () => usuario?.empresa?.setor || "Tecnologia e Software (SaaS)"
+    () => usuario?.empresa?.setor ||"Tecnologia e Software (SaaS)"
   );
   const [empTamanho, setEmpTamanho] = useState(
-    () => usuario?.empresa?.tamanho || "101 a 500 colaboradores"
+    () => usuario?.empresa?.tamanho ||"101 a 500 colaboradores"
   );
   const [empPlano, setEmpPlano] = useState(
-    () => usuario?.empresa?.plano || "CORPORATE"
+    () => usuario?.empresa?.plano ||"CORPORATE"
   );
   const [salvandoEmpresa, setSalvandoEmpresa] = useState(false);
   const [erroEmpresa, setErroEmpresa] = useState("");
   const [sucessoEmpresa, setSucessoEmpresa] = useState("");
 
   const forcaNovaSenha = (() => {
-    const s = String(novaSenha || "");
+    const s = String(novaSenha ||"");
     if (!s) return null;
     let pts = 0;
     if (s.length >= 8) pts += 1;
     if (/[A-Z]/.test(s) && /[a-z]/.test(s)) pts += 1;
     if (/\d/.test(s)) pts += 1;
     if (/[^A-Za-z0-9]/.test(s)) pts += 1;
-    if (pts <= 1) return { rotulo: "Fraca", cor: "#EF4444", pct: 28 };
-    if (pts <= 3) return { rotulo: "Média", cor: "#F59E0B", pct: 66 };
-    return { rotulo: "Forte", cor: "#8B5CF6", pct: 100 };
+    if (pts<= 1) return { rotulo:"Fraca", cor:"#EF4444", pct: 28 };
+    if (pts<= 3) return { rotulo:"Média", cor:"#F59E0B", pct: 66 };
+    return { rotulo:"Forte", cor:"#8B5CF6", pct: 100 };
   })();
 
   if (!usuario) {
     return (
-      <div className={Style.pageWrapper}>
-        <Header />
-        <section className={Style.topBanner}>
-          <div>
-            <h1 className={Style.title}>Faça login para acessar sua conta</h1>
-            <p className={Style.subtitle}>
+<div className={Style.pageWrapper}>
+<Header />
+<section className={Style.topBanner}>
+<div>
+<h1 className={Style.title}>Faça login para acessar sua conta</h1>
+<p className={Style.subtitle}>
               Entre com seu e-mail corporativo para gerenciar seus dados e senha.
-            </p>
-          </div>
-          <Link
+</p>
+</div>
+<Link
             to="/login"
             className={Style.btnPrimary}
             style={{
-              display: "inline-flex",
-              alignItems: "center",
-              textDecoration: "none",
+              display:"inline-flex",
+              alignItems:"center",
+              textDecoration:"none",
             }}
           >
             Ir para Login
-          </Link>
-        </section>
-        <Footer />
-      </div>
+</Link>
+</section>
+<Footer />
+</div>
     );
   }
 
@@ -138,7 +156,7 @@ function MinhaConta() {
       const base64 = await redimensionarAvatarBase64(arq);
       setFotoPerfil(base64);
       setSucessoPerfil(
-        "Foto carregada! Clique em 'Salvar Alterações' para atualizar seu perfil."
+"Foto carregada! Clique em'Salvar Alterações' para atualizar seu perfil."
       );
     } catch {
       setErroPerfil("Não foi possível processar a imagem selecionada.");
@@ -150,7 +168,7 @@ function MinhaConta() {
     setErroPerfil("");
     setSucessoPerfil("");
 
-    if (nome.trim().length < 3) {
+    if (nome.trim().length< 3) {
       setErroPerfil("O nome deve ter pelo menos 3 caracteres.");
       return;
     }
@@ -162,19 +180,19 @@ function MinhaConta() {
     setSalvandoPerfil(true);
     try {
       const resp = await fetch(`${URL_BACKEND}/usuarios/${usuario.id}/perfil`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
+        method:"PUT",
+        headers: {"Content-Type":"application/json" },
         body: JSON.stringify({
           nome: nome.trim(),
           email: email.trim().toLowerCase(),
           telefone: telefone.trim() || null,
-          fotoPerfil: fotoPerfil || "",
+          fotoPerfil: fotoPerfil ||"",
         }),
       });
 
       const corpo = await resp.json().catch(() => ({}));
       if (!resp.ok) {
-        throw new Error(corpo?.erro || "Não foi possível atualizar seu perfil.");
+        throw new Error(corpo?.erro ||"Não foi possível atualizar seu perfil.");
       }
 
       const usuarioAtualizado = {
@@ -215,8 +233,8 @@ function MinhaConta() {
     setSalvandoSenha(true);
     try {
       const resp = await fetch(`${URL_BACKEND}/usuarios/${usuario.id}/senha`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
+        method:"PATCH",
+        headers: {"Content-Type":"application/json" },
         body: JSON.stringify({ senhaAtual, novaSenha }),
       });
 
@@ -225,7 +243,7 @@ function MinhaConta() {
         throw new Error(
           corpo?.erro ||
             corpo?.errors?.[0]?.defaultMessage ||
-            "Não foi possível alterar a senha."
+"Não foi possível alterar a senha."
         );
       }
 
@@ -251,8 +269,8 @@ function MinhaConta() {
     try {
       const empId = usuario.empresa.id;
       const respDados = await fetch(`${URL_BACKEND}/empresas/${empId}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
+        method:"PUT",
+        headers: {"Content-Type":"application/json" },
         body: JSON.stringify({
           razaoSocial: empRazaoSocial.trim() || empNomeFantasia.trim(),
           nomeFantasia: empNomeFantasia.trim() || empRazaoSocial.trim(),
@@ -266,8 +284,8 @@ function MinhaConta() {
       }
 
       const respPlano = await fetch(
-        `${URL_BACKEND}/empresas/${empId}/plano?novoPlano=${encodeURIComponent(empPlano)}`,
-        { method: "PATCH" }
+`${URL_BACKEND}/empresas/${empId}/plano?novoPlano=${encodeURIComponent(empPlano)}`,
+        { method:"PATCH" }
       );
       if (!respPlano.ok) {
         throw new Error("Não foi possível atualizar o plano corporativo.");
@@ -282,7 +300,7 @@ function MinhaConta() {
       setUsuario(novoUsuario);
       window.dispatchEvent(new Event("remixe-auth-changed"));
       setSucessoEmpresa(
-        `Organização e plano ${empresaAtualizada.plano} (${empresaAtualizada.limiteUsuarios} licenças) atualizados com sucesso!`
+`Organização e plano ${empresaAtualizada.plano} (${empresaAtualizada.limiteUsuarios} licenças) atualizados com sucesso!`
       );
     } catch (err) {
       setErroEmpresa(err.message || MENSAGEM_ERRO_CONEXAO);
@@ -294,130 +312,137 @@ function MinhaConta() {
   const nomeEmpresa =
     usuario?.empresa?.nomeFantasia ||
     usuario?.empresa?.razaoSocial ||
-    "Organização REMIXE";
+"Organização REMIXE";
 
   return (
-    <div className={Style.pageWrapper}>
-      <Header />
+<div className={Style.pageWrapper}>
+<Header />
 
-      <section className={Style.topBanner}>
-        <div className={Style.identityRow}>
-          <div
+<section className={Style.topBanner}>
+<div className={Style.identityRow}>
+<div
             className={Style.avatarBig}
-            style={{ overflow: "hidden", position: "relative" }}
+            style={{ overflow:"hidden", position:"relative" }}
           >
             {fotoPerfil ? (
-              <img
+<img
                 src={fotoPerfil}
                 alt={usuario.nome}
-                style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                style={{ width:"100%", height:"100%", objectFit:"cover" }}
               />
             ) : (
               obterIniciais(usuario.nome)
             )}
-          </div>
-          <div>
-            <h1 className={Style.title}>{usuario.nome}</h1>
-            <p className={Style.subtitle}>
+</div>
+<div>
+<h1 className={Style.title}>{usuario.nome}</h1>
+<p className={Style.subtitle}>
               {usuario.email} • {nomeEmpresa}
-            </p>
-            <div style={{ display: "flex", gap: "8px", marginTop: "8px", flexWrap: "wrap" }}>
-              <label
+</p>
+<div style={{ display:"flex", gap:"8px", marginTop:"8px", flexWrap:"wrap" }}>
+<label
                 style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: "6px",
-                  padding: "5px 12px",
-                  borderRadius: "999px",
-                  background: "rgba(255,255,255,0.16)",
-                  border: "1px solid rgba(255,255,255,0.3)",
-                  color: "#FFFFFF",
-                  fontSize: "0.75rem",
+                  display:"inline-flex",
+                  alignItems:"center",
+                  gap:"6px",
+                  padding:"5px 12px",
+                  borderRadius:"999px",
+                  background:"rgba(255,255,255,0.16)",
+                  border:"1px solid rgba(255,255,255,0.3)",
+                  color:"#FFFFFF",
+                  fontSize:"0.75rem",
                   fontWeight: 700,
-                  cursor: "pointer",
+                  cursor:"pointer",
                 }}
               >
-                <span>📷 Alterar Foto de Perfil</span>
-                <input
+<span>Alterar Foto de Perfil</span>
+<input
                   type="file"
                   accept="image/*"
                   onChange={aoSelecionarFoto}
                   hidden
                 />
-              </label>
+</label>
               {fotoPerfil && (
-                <button
+<button
                   type="button"
                   onClick={() => {
                     setFotoPerfil("");
                     setSucessoPerfil(
-                      "Foto removida. Clique em 'Salvar Alterações' para confirmar."
+"Foto removida. Clique em'Salvar Alterações' para confirmar."
                     );
                   }}
                   style={{
-                    padding: "5px 11px",
-                    borderRadius: "999px",
-                    background: "rgba(239, 68, 68, 0.22)",
-                    border: "1px solid rgba(252, 165, 165, 0.4)",
-                    color: "#FECACA",
-                    fontSize: "0.75rem",
+                    padding:"5px 11px",
+                    borderRadius:"999px",
+                    background:"rgba(239, 68, 68, 0.22)",
+                    border:"1px solid rgba(252, 165, 165, 0.4)",
+                    color:"#FECACA",
+                    fontSize:"0.75rem",
                     fontWeight: 700,
-                    cursor: "pointer",
+                    cursor:"pointer",
                   }}
                 >
                   Remover Foto
-                </button>
+</button>
               )}
-            </div>
-          </div>
-        </div>
+</div>
+</div>
+</div>
 
-        <div className={Style.metaBadges}>
-          <span className={`${Style.metaPill} ${Style.metaPillGreen}`}>
-            {usuario.nivelAcesso || "ALUNO"}
-          </span>
-          <span className={Style.metaPill}>
+<div className={Style.metaBadges}>
+<span className={`${Style.metaPill} ${Style.metaPillGreen}`}>
+            {usuario.nivelAcesso ||"ALUNO"}
+</span>
+<span className={Style.metaPill}>
             {ROTULOS_DEPARTAMENTO[usuario.departamento] || usuario.departamento}
-          </span>
-          {usuario.cargo && <span className={Style.metaPill}>{usuario.cargo}</span>}
-        </div>
-      </section>
+</span>
+          {usuario.cargo &&<span className={Style.metaPill}>{usuario.cargo}</span>}
+</div>
+</section>
 
-      <div className={Style.contentGrid}>
+<div className={Style.contentGrid}>
+<div style={{ gridColumn:"1 / -1" }}>
+<CardPerfilAprendizagem
+            perfil={perfilAprendizagem}
+            titulo="Meu Perfil de Aprendizagem & Recurso Preferido"
+          />
+</div>
+
         {/* Card 1: Dados Pessoais & Corporativos */}
-        <section className={Style.card}>
-          <h2 className={Style.cardTitle}>Meus Dados</h2>
+<section className={Style.card}>
+<h2 className={Style.cardTitle}>Meus Dados</h2>
 
-          <div className={Style.readOnlyGrid}>
-            <div>
-              <p className={Style.roLabel}>Empresa</p>
-              <p className={Style.roValue}>{nomeEmpresa}</p>
-            </div>
-            <div>
-              <p className={Style.roLabel}>Departamento</p>
-              <p className={Style.roValue}>
+<div className={Style.readOnlyGrid}>
+<div>
+<p className={Style.roLabel}>Empresa</p>
+<p className={Style.roValue}>{nomeEmpresa}</p>
+</div>
+<div>
+<p className={Style.roLabel}>Departamento</p>
+<p className={Style.roValue}>
                 {ROTULOS_DEPARTAMENTO[usuario.departamento] || usuario.departamento}
-              </p>
-            </div>
-            <div>
-              <p className={Style.roLabel}>CPF</p>
-              <p className={Style.roValue}>{usuario.cpf || "Não informado"}</p>
-            </div>
-            <div>
-              <p className={Style.roLabel}>Matrícula</p>
-              <p className={Style.roValue}>{usuario.matricula || "Não informada"}</p>
-            </div>
-          </div>
+</p>
+</div>
+<div>
+<p className={Style.roLabel}>CPF</p>
+<p className={Style.roValue}>{usuario.cpf ||"Não informado"}</p>
+</div>
+<div>
+<p className={Style.roLabel}>Matrícula</p>
+<p className={Style.roValue}>{usuario.matricula ||"Não informada"}</p>
+</div>
+</div>
 
-          <form onSubmit={salvarPerfil} className={Style.form}>
-            {erroPerfil && <div className={Style.alertError}>{erroPerfil}</div>}
-            {sucessoPerfil && <div className={Style.alertSuccess}>{sucessoPerfil}</div>}
+<form onSubmit={salvarPerfil} className={Style.form}>
+            {erroPerfil &&<div className={Style.alertError}>{erroPerfil}</div>}
+            {sucessoPerfil &&<div className={Style.alertSuccess}>{sucessoPerfil}</div>}
 
-            <div className={Style.field}>
-              <label htmlFor="conta-nome" className={Style.label}>
+<div className={Style.field}>
+<label htmlFor="conta-nome" className={Style.label}>
                 Nome Completo *
-              </label>
-              <input
+</label>
+<input
                 id="conta-nome"
                 type="text"
                 className={Style.input}
@@ -429,13 +454,13 @@ function MinhaConta() {
                 }}
                 required
               />
-            </div>
+</div>
 
-            <div className={Style.field}>
-              <label htmlFor="conta-email" className={Style.label}>
+<div className={Style.field}>
+<label htmlFor="conta-email" className={Style.label}>
                 E-mail Corporativo *
-              </label>
-              <input
+</label>
+<input
                 id="conta-email"
                 type="email"
                 className={Style.input}
@@ -447,13 +472,13 @@ function MinhaConta() {
                 }}
                 required
               />
-            </div>
+</div>
 
-            <div className={Style.field}>
-              <label htmlFor="conta-tel" className={Style.label}>
+<div className={Style.field}>
+<label htmlFor="conta-tel" className={Style.label}>
                 Telefone / WhatsApp
-              </label>
-              <input
+</label>
+<input
                 id="conta-tel"
                 type="tel"
                 className={Style.input}
@@ -466,36 +491,36 @@ function MinhaConta() {
                 }}
                 maxLength={15}
               />
-            </div>
+</div>
 
-            <button
+<button
               type="submit"
               className={Style.btnPrimary}
               disabled={salvandoPerfil}
             >
-              {salvandoPerfil ? "Salvando..." : "Salvar Alterações"}
-            </button>
-          </form>
-        </section>
+              {salvandoPerfil ?"Salvando..." :"Salvar Alterações"}
+</button>
+</form>
+</section>
 
         {/* Card 2: Alterar Senha */}
-        <section className={Style.card}>
-          <h2 className={`${Style.cardTitle} ${Style.cardTitleBlue}`}>
+<section className={Style.card}>
+<h2 className={`${Style.cardTitle} ${Style.cardTitleBlue}`}>
             Segurança e Senha
-          </h2>
+</h2>
 
-          <form onSubmit={alterarSenha} className={Style.form}>
-            {erroSenha && <div className={Style.alertError}>{erroSenha}</div>}
-            {sucessoSenha && <div className={Style.alertSuccess}>{sucessoSenha}</div>}
+<form onSubmit={alterarSenha} className={Style.form}>
+            {erroSenha &&<div className={Style.alertError}>{erroSenha}</div>}
+            {sucessoSenha &&<div className={Style.alertSuccess}>{sucessoSenha}</div>}
 
-            <div className={Style.field}>
-              <label htmlFor="senha-atual" className={Style.label}>
+<div className={Style.field}>
+<label htmlFor="senha-atual" className={Style.label}>
                 Senha Atual *
-              </label>
-              <div style={{ position: "relative" }}>
-                <input
+</label>
+<div style={{ position:"relative" }}>
+<input
                   id="senha-atual"
-                  type={mostrarSenhaAtual ? "text" : "password"}
+                  type={mostrarSenhaAtual ?"text" :"password"}
                   className={Style.input}
                   value={senhaAtual}
                   onChange={(e) => {
@@ -504,40 +529,40 @@ function MinhaConta() {
                     if (erroSenha) setErroSenha("");
                   }}
                   autoComplete="current-password"
-                  style={{ width: "100%", paddingRight: "70px" }}
+                  style={{ width:"100%", paddingRight:"70px" }}
                   required
                 />
-                <button
+<button
                   type="button"
                   onClick={() => setMostrarSenhaAtual((v) => !v)}
-                  aria-label={mostrarSenhaAtual ? "Ocultar senha atual" : "Mostrar senha atual"}
+                  aria-label={mostrarSenhaAtual ?"Ocultar senha atual" :"Mostrar senha atual"}
                   style={{
-                    position: "absolute",
-                    right: "10px",
-                    top: "50%",
-                    transform: "translateY(-50%)",
-                    background: "none",
-                    border: "none",
-                    color: "var(--rx-text-muted)",
-                    cursor: "pointer",
-                    fontSize: "0.78rem",
-                    fontWeight: "700",
-                    padding: "4px 6px",
+                    position:"absolute",
+                    right:"10px",
+                    top:"50%",
+                    transform:"translateY(-50%)",
+                    background:"none",
+                    border:"none",
+                    color:"var(--rx-text-muted)",
+                    cursor:"pointer",
+                    fontSize:"0.78rem",
+                    fontWeight:"700",
+                    padding:"4px 6px",
                   }}
                 >
-                  {mostrarSenhaAtual ? "Ocultar" : "Mostrar"}
-                </button>
-              </div>
-            </div>
+                  {mostrarSenhaAtual ?"Ocultar" :"Mostrar"}
+</button>
+</div>
+</div>
 
-            <div className={Style.field}>
-              <label htmlFor="nova-senha" className={Style.label}>
+<div className={Style.field}>
+<label htmlFor="nova-senha" className={Style.label}>
                 Nova Senha (8+ caracteres, maiúscula, minúscula, número e símbolo) *
-              </label>
-              <div style={{ position: "relative" }}>
-                <input
+</label>
+<div style={{ position:"relative" }}>
+<input
                   id="nova-senha"
-                  type={mostrarNovaSenha ? "text" : "password"}
+                  type={mostrarNovaSenha ?"text" :"password"}
                   className={Style.input}
                   value={novaSenha}
                   onChange={(e) => {
@@ -547,65 +572,65 @@ function MinhaConta() {
                   }}
                   autoComplete="new-password"
                   minLength={8}
-                  style={{ width: "100%", paddingRight: "70px" }}
+                  style={{ width:"100%", paddingRight:"70px" }}
                   required
                 />
-                <button
+<button
                   type="button"
                   onClick={() => setMostrarNovaSenha((v) => !v)}
-                  aria-label={mostrarNovaSenha ? "Ocultar nova senha" : "Mostrar nova senha"}
+                  aria-label={mostrarNovaSenha ?"Ocultar nova senha" :"Mostrar nova senha"}
                   style={{
-                    position: "absolute",
-                    right: "10px",
-                    top: "50%",
-                    transform: "translateY(-50%)",
-                    background: "none",
-                    border: "none",
-                    color: "var(--rx-text-muted)",
-                    cursor: "pointer",
-                    fontSize: "0.78rem",
-                    fontWeight: "700",
-                    padding: "4px 6px",
+                    position:"absolute",
+                    right:"10px",
+                    top:"50%",
+                    transform:"translateY(-50%)",
+                    background:"none",
+                    border:"none",
+                    color:"var(--rx-text-muted)",
+                    cursor:"pointer",
+                    fontSize:"0.78rem",
+                    fontWeight:"700",
+                    padding:"4px 6px",
                   }}
                 >
-                  {mostrarNovaSenha ? "Ocultar" : "Mostrar"}
-                </button>
-              </div>
+                  {mostrarNovaSenha ?"Ocultar" :"Mostrar"}
+</button>
+</div>
               {forcaNovaSenha && (
-                <div style={{ marginTop: "6px" }}>
-                  <div
+<div style={{ marginTop:"6px" }}>
+<div
                     style={{
-                      width: "100%",
-                      height: "5px",
-                      borderRadius: "999px",
-                      backgroundColor: "var(--rx-bg-muted)",
-                      overflow: "hidden",
+                      width:"100%",
+                      height:"5px",
+                      borderRadius:"999px",
+                      backgroundColor:"var(--rx-bg-muted)",
+                      overflow:"hidden",
                     }}
                   >
-                    <div
+<div
                       style={{
-                        width: `${forcaNovaSenha.pct}%`,
-                        height: "100%",
+                        width:`${forcaNovaSenha.pct}%`,
+                        height:"100%",
                         backgroundColor: forcaNovaSenha.cor,
-                        transition: "width 0.2s ease",
+                        transition:"width 0.2s ease",
                       }}
                     />
-                  </div>
-                  <span style={{ fontSize: "0.75rem", fontWeight: "700", color: forcaNovaSenha.cor }}>
+</div>
+<span style={{ fontSize:"0.75rem", fontWeight:"700", color: forcaNovaSenha.cor }}>
                     Força da senha: {forcaNovaSenha.rotulo}
-                  </span>
-                </div>
+</span>
+</div>
               )}
-            </div>
+</div>
 
-            <div className={Style.field}>
-              <label htmlFor="confirma-nova-senha" className={Style.label}>
+<div className={Style.field}>
+<label htmlFor="confirma-nova-senha" className={Style.label}>
                 Confirmar Nova Senha *
-              </label>
-              <div style={{ position: "relative" }}>
-                <input
+</label>
+<div style={{ position:"relative" }}>
+<input
                   id="confirma-nova-senha"
-                  type={mostrarConfirmarSenha ? "text" : "password"}
+                  type={mostrarConfirmarSenha ?"text" :"password"}
                   className={Style.input}
                   value={confirmarNovaSenha}
                   onChange={(e) => {
@@ -615,59 +640,59 @@ function MinhaConta() {
                   }}
                   autoComplete="new-password"
                   minLength={8}
-                  style={{ width: "100%", paddingRight: "70px" }}
+                  style={{ width:"100%", paddingRight:"70px" }}
                   required
                 />
-                <button
+<button
                   type="button"
                   onClick={() => setMostrarConfirmarSenha((v) => !v)}
-                  aria-label={mostrarConfirmarSenha ? "Ocultar confirmação de senha" : "Mostrar confirmação de senha"}
+                  aria-label={mostrarConfirmarSenha ?"Ocultar confirmação de senha" :"Mostrar confirmação de senha"}
                   style={{
-                    position: "absolute",
-                    right: "10px",
-                    top: "50%",
-                    transform: "translateY(-50%)",
-                    background: "none",
-                    border: "none",
-                    color: "var(--rx-text-muted)",
-                    cursor: "pointer",
-                    fontSize: "0.78rem",
-                    fontWeight: "700",
-                    padding: "4px 6px",
+                    position:"absolute",
+                    right:"10px",
+                    top:"50%",
+                    transform:"translateY(-50%)",
+                    background:"none",
+                    border:"none",
+                    color:"var(--rx-text-muted)",
+                    cursor:"pointer",
+                    fontSize:"0.78rem",
+                    fontWeight:"700",
+                    padding:"4px 6px",
                   }}
                 >
-                  {mostrarConfirmarSenha ? "Ocultar" : "Mostrar"}
-                </button>
-              </div>
-            </div>
+                  {mostrarConfirmarSenha ?"Ocultar" :"Mostrar"}
+</button>
+</div>
+</div>
 
-            <button
+<button
               type="submit"
               className={Style.btnBlue}
               disabled={salvandoSenha}
             >
-              {salvandoSenha ? "Atualizando..." : "Atualizar Senha"}
-            </button>
-          </form>
-        </section>
+              {salvandoSenha ?"Atualizando..." :"Atualizar Senha"}
+</button>
+</form>
+</section>
 
         {/* Card 3: Gestão da Organização & Plano Corporativo (Super Admin / Admin) */}
         {podeGerenciarEmpresa && usuario?.empresa?.id && (
-          <section className={Style.card} style={{ gridColumn: "1 / -1" }}>
-            <h2 className={Style.cardTitle}>
+<section className={Style.card} style={{ gridColumn:"1 / -1" }}>
+<h2 className={Style.cardTitle}>
               Dados da Organização &amp; Plano Corporativo ({usuario.empresa.limiteUsuarios || 100} licenças)
-            </h2>
+</h2>
 
-            <form onSubmit={salvarEmpresaEPlano} className={Style.form}>
-              {erroEmpresa && <div className={Style.alertError}>{erroEmpresa}</div>}
-              {sucessoEmpresa && <div className={Style.alertSuccess}>{sucessoEmpresa}</div>}
+<form onSubmit={salvarEmpresaEPlano} className={Style.form}>
+              {erroEmpresa &&<div className={Style.alertError}>{erroEmpresa}</div>}
+              {sucessoEmpresa &&<div className={Style.alertSuccess}>{sucessoEmpresa}</div>}
 
-              <div className={Style.readOnlyGrid}>
-                <div className={Style.field}>
-                  <label htmlFor="emp-fantasia" className={Style.label}>
+<div className={Style.readOnlyGrid}>
+<div className={Style.field}>
+<label htmlFor="emp-fantasia" className={Style.label}>
                     Nome Fantasia *
-                  </label>
-                  <input
+</label>
+<input
                     id="emp-fantasia"
                     type="text"
                     className={Style.input}
@@ -675,13 +700,13 @@ function MinhaConta() {
                     onChange={(e) => setEmpNomeFantasia(e.target.value)}
                     required
                   />
-                </div>
+</div>
 
-                <div className={Style.field}>
-                  <label htmlFor="emp-razao" className={Style.label}>
+<div className={Style.field}>
+<label htmlFor="emp-razao" className={Style.label}>
                     Razão Social *
-                  </label>
-                  <input
+</label>
+<input
                     id="emp-razao"
                     type="text"
                     className={Style.input}
@@ -689,13 +714,13 @@ function MinhaConta() {
                     onChange={(e) => setEmpRazaoSocial(e.target.value)}
                     required
                   />
-                </div>
+</div>
 
-                <div className={Style.field}>
-                  <label htmlFor="emp-dominio" className={Style.label}>
+<div className={Style.field}>
+<label htmlFor="emp-dominio" className={Style.label}>
                     Domínio Corporativo
-                  </label>
-                  <input
+</label>
+<input
                     id="emp-dominio"
                     type="text"
                     className={Style.input}
@@ -703,67 +728,67 @@ function MinhaConta() {
                     value={empDominio}
                     onChange={(e) => setEmpDominio(e.target.value)}
                   />
-                </div>
+</div>
 
-                <div className={Style.field}>
-                  <label htmlFor="emp-setor" className={Style.label}>
+<div className={Style.field}>
+<label htmlFor="emp-setor" className={Style.label}>
                     Setor Principal
-                  </label>
-                  <input
+</label>
+<input
                     id="emp-setor"
                     type="text"
                     className={Style.input}
                     value={empSetor}
                     onChange={(e) => setEmpSetor(e.target.value)}
                   />
-                </div>
+</div>
 
-                <div className={Style.field}>
-                  <label htmlFor="emp-tamanho" className={Style.label}>
+<div className={Style.field}>
+<label htmlFor="emp-tamanho" className={Style.label}>
                     Porte da Empresa
-                  </label>
-                  <input
+</label>
+<input
                     id="emp-tamanho"
                     type="text"
                     className={Style.input}
                     value={empTamanho}
                     onChange={(e) => setEmpTamanho(e.target.value)}
                   />
-                </div>
+</div>
 
-                <div className={Style.field}>
-                  <label htmlFor="emp-plano" className={Style.label}>
+<div className={Style.field}>
+<label htmlFor="emp-plano" className={Style.label}>
                     Plano Corporativo &amp; Limite de Licenças
-                  </label>
-                  <select
+</label>
+<select
                     id="emp-plano"
                     className={Style.input}
                     value={empPlano}
                     onChange={(e) => setEmpPlano(e.target.value)}
                   >
-                    <option value="STARTER">STARTER (Até 100 colaboradores)</option>
-                    <option value="CORPORATE">CORPORATE (Até 1.000 colaboradores)</option>
-                    <option value="ENTERPRISE">ENTERPRISE (Até 10.000 colaboradores)</option>
-                  </select>
-                </div>
-              </div>
+<option value="STARTER">STARTER (Até 100 colaboradores)</option>
+<option value="CORPORATE">CORPORATE (Até 1.000 colaboradores)</option>
+<option value="ENTERPRISE">ENTERPRISE (Até 10.000 colaboradores)</option>
+</select>
+</div>
+</div>
 
-              <button
+<button
                 type="submit"
                 className={Style.btnPrimary}
                 disabled={salvandoEmpresa}
               >
                 {salvandoEmpresa
-                  ? "Salvando Organização..."
-                  : "Salvar Organização & Plano Corporativo"}
-              </button>
-            </form>
-          </section>
+                  ?"Salvando Organização..."
+                  :"Salvar Organização & Plano Corporativo"}
+</button>
+</form>
+</section>
         )}
-      </div>
+</div>
 
-      <Footer />
-    </div>
+<Footer />
+</div>
   );
 }
 

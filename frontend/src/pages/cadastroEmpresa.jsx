@@ -74,42 +74,6 @@ function RegisterCompany() {
   const [sucesso, setSucesso] = useState("");
   const [modalLegal, setModalLegal] = useState(null); // "termos" | "privacidade" | null
 
-  // Verificação de e-mail por código OTP no último passo do cadastro corporativo
-  const [etapaFinalOtp, setEtapaFinalOtp] = useState(false);
-  const [codigoOtp, setCodigoOtp] = useState("");
-  const [codigoOtpDemo, setCodigoOtpDemo] = useState("");
-  const [enviandoOtp, setEnviandoOtp] = useState(false);
-
-  const solicitarOtpEmail = async () => {
-    setErro("");
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!email.trim() || !emailRegex.test(email.trim())) {
-      setErro("Informe um e-mail corporativo válido antes de solicitar o código.");
-      return false;
-    }
-    setEnviandoOtp(true);
-    try {
-      const resp = await fetch(`${URL_BACKEND}/usuarios/verificacao-email/solicitar`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: email.trim().toLowerCase() }),
-      });
-      const corpo = await resp.json().catch(() => ({}));
-      if (!resp.ok) {
-        throw new Error(corpo?.erro || "Não foi possível enviar o código de verificação.");
-      }
-      setCodigoOtpDemo(corpo?.codigoDemonstracao || "");
-      setCodigoOtp("");
-      setEtapaFinalOtp(true);
-      return true;
-    } catch (err) {
-      setErro(err.message || MENSAGEM_ERRO_CONEXAO);
-      return false;
-    } finally {
-      setEnviandoOtp(false);
-    }
-  };
-
   const submeterCadastroEmpresa = async (e) => {
     e.preventDefault();
     setErro("");
@@ -154,35 +118,12 @@ function RegisterCompany() {
       return;
     }
 
-    // Se ainda não abriu o último passo de confirmação de e-mail, envia o código agora
-    if (!etapaFinalOtp) {
-      await solicitarOtpEmail();
-      return;
-    }
-
-    if (codigoOtp.trim().length < 6) {
-      setErro("Digite o código de 6 dígitos enviado ao seu e-mail corporativo para finalizar.");
-      return;
-    }
-
     const planoValidado = ["STARTER", "CORPORATE", "BUSINESS", "ENTERPRISE"].includes(planoParam)
       ? planoParam
       : null;
 
     setEnviando(true);
     try {
-      const respOtp = await fetch(`${URL_BACKEND}/usuarios/verificacao-email/validar`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          email: email.trim().toLowerCase(),
-          codigo: codigoOtp.trim(),
-        }),
-      });
-      const corpoOtp = await respOtp.json().catch(() => ({}));
-      if (!respOtp.ok) {
-        throw new Error(corpoOtp?.erro || "Código de verificação de e-mail inválido.");
-      }
       const resp = await fetch(`${URL_BACKEND}/empresas`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -383,10 +324,7 @@ function RegisterCompany() {
                       placeholder="carlos@suaempresa.com"
                       autoComplete="email"
                       value={email}
-                      onChange={(e) => {
-                        setEmail(e.target.value);
-                        setEtapaFinalOtp(false);
-                      }}
+                      onChange={(e) => setEmail(e.target.value)}
                       required
                     />
                   </div>
@@ -567,108 +505,15 @@ function RegisterCompany() {
               </label>
             </div>
 
-            {etapaFinalOtp && (
-              <div
-                style={{
-                  marginBottom: "16px",
-                  padding: "16px",
-                  borderRadius: "14px",
-                  border: "1.5px solid #8B5CF6",
-                  backgroundColor: "var(--rx-bg-subtle, #F8FAFC)",
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: "10px",
-                }}
-              >
-                <div style={{ fontSize: "0.86rem", fontWeight: 700, color: "var(--rx-text-primary)" }}>
-                  Último Passo: Confirme o código de 6 dígitos enviado para <strong>{email}</strong>
-                </div>
-
-                {codigoOtpDemo && (
-                  <div
-                    style={{
-                      display: "flex",
-                      justifyContent: "space-between",
-                      alignItems: "center",
-                      fontSize: "0.78rem",
-                      padding: "8px 10px",
-                      borderRadius: "8px",
-                      border: "1px dashed #8B5CF6",
-                      backgroundColor: "rgba(139, 92, 246, 0.08)",
-                    }}
-                  >
-                    <span>
-                      Modo local (sem SMTP ativo): <strong>{codigoOtpDemo}</strong>
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setCodigoOtp(codigoOtpDemo)}
-                      style={{
-                        border: "none",
-                        background: "transparent",
-                        color: "#7C3AED",
-                        fontWeight: 800,
-                        cursor: "pointer",
-                      }}
-                    >
-                      Preencher
-                    </button>
-                  </div>
-                )}
-
-                <div style={{ display: "flex", gap: "10px" }}>
-                  <input
-                    type="text"
-                    inputMode="numeric"
-                    maxLength={6}
-                    placeholder="000000"
-                    value={codigoOtp}
-                    onChange={(e) => setCodigoOtp(e.target.value.replace(/\D/g, ""))}
-                    style={{
-                      flex: 1,
-                      padding: "10px 14px",
-                      borderRadius: "10px",
-                      border: "1px solid var(--rx-border-strong, #CBD5E1)",
-                      fontSize: "1rem",
-                      fontWeight: 800,
-                      letterSpacing: "0.25em",
-                      textAlign: "center",
-                    }}
-                  />
-                  <button
-                    type="button"
-                    onClick={solicitarOtpEmail}
-                    disabled={enviandoOtp}
-                    style={{
-                      padding: "0 14px",
-                      borderRadius: "10px",
-                      border: "1px solid var(--rx-border-strong, #CBD5E1)",
-                      background: "var(--rx-bg-surface, #FFFFFF)",
-                      color: "var(--rx-text-primary)",
-                      fontSize: "0.78rem",
-                      fontWeight: 700,
-                      cursor: "pointer",
-                    }}
-                  >
-                    {enviandoOtp ? "Enviando..." : "Reenviar Código"}
-                  </button>
-                </div>
-              </div>
-            )}
-
             <button
               type="submit"
               className={Style.botaoSubmeter}
-              disabled={enviando || enviandoOtp}
+              disabled={enviando}
             >
               <span>
                 {enviando
-                  ? "Confirmando e criando ambiente corporativo..."
-                  : enviandoOtp
-                  ? "Enviando código para o seu e-mail..."
-                  : etapaFinalOtp
-                  ? "Confirmar Código & Criar Conta Corporativa"
-                  : "Continuar e Confirmar E-mail →"}
+                  ? "Criando ambiente corporativo..."
+                  : "Criar Conta Corporativa"}
               </span>
             </button>
 

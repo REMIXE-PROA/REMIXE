@@ -15,21 +15,31 @@ pdfmake.setLocalAccessPolicy(() => true);
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Paleta 60/30/10 REMIXE (Azul 60%, Roxo 30%, Cinza 10%)
+// Paleta Executiva 60/30/10 REMIXE
 const CORES_PDF = {
     azulNoturno: "#0A192F",
+    azulEscuroCard: "#0F172A",
     azulCorporativo: "#1E3A8A",
-    azulDigital: "#3B82F6",
-    violetaEletrico: "#8B5CF6",
+    azulDigital: "#2563EB",
+    azulSuaveFundo: "#EFF6FF",
+    azulSuaveBorda: "#BFDBFE",
+    violetaEletrico: "#7C3AED",
     roxoClaro: "#A78BFA",
-    roxoProfundo: "#5B21B6",
+    roxoProfundo: "#4C1D95",
     fundoRoxoSuave: "#F5F3FF",
     bordaRoxoSuave: "#DDD6FE",
+    verdeSucesso: "#059669",
+    fundoVerdeSuave: "#ECFDF5",
+    bordaVerdeSuave: "#A7F3D0",
+    ambarAlerta: "#B45309",
+    fundoAmbarSuave: "#FFFBEB",
+    bordaAmbarSuave: "#FDE68A",
     prataPlatina: "#E2E8F0",
     cinzaAco: "#94A3B8",
     chumbo: "#475569",
     fundoNeutro: "#F8FAFC",
     textoCorpo: "#1E293B",
+    branco: "#FFFFFF",
 };
 
 function carregarLogoDataUrl() {
@@ -51,84 +61,6 @@ function carregarLogoDataUrl() {
 
 const LOGO_DATA_URL = carregarLogoDataUrl();
 
-function criarMarcaDaguaPaginaA4() {
-    return (currentPage, pageSize) => {
-        const elementos = [
-            {
-                canvas: [
-                    {
-                        type: "rect",
-                        x: 0,
-                        y: 0,
-                        w: pageSize.width * 0.65,
-                        h: 4,
-                        color: CORES_PDF.azulCorporativo,
-                    },
-                    {
-                        type: "rect",
-                        x: pageSize.width * 0.65,
-                        y: 0,
-                        w: pageSize.width * 0.35,
-                        h: 4,
-                        color: CORES_PDF.violetaEletrico,
-                    },
-                ],
-            },
-        ];
-        if (LOGO_DATA_URL) {
-            elementos.push({
-                image: LOGO_DATA_URL,
-                width: 24,
-                opacity: 0.28,
-                absolutePosition: { x: pageSize.width - 72, y: 18 },
-            });
-        }
-        return elementos;
-    };
-}
-
-function criarRodapePadraoA4(rotuloDocumento) {
-    return (currentPage, pageCount) => {
-        const esquerda = LOGO_DATA_URL
-            ? {
-                  columns: [
-                      {
-                          image: LOGO_DATA_URL,
-                          width: 14,
-                          opacity: 0.65,
-                          margin: [0, 0, 6, 0],
-                      },
-                      {
-                          text: `REMIXE • ${rotuloDocumento}`,
-                          fontSize: 8.5,
-                          color: CORES_PDF.chumbo,
-                          margin: [0, 2, 0, 0],
-                      },
-                  ],
-                  margin: [48, 14, 0, 0],
-              }
-            : {
-                  text: `REMIXE • ${rotuloDocumento}`,
-                  fontSize: 8.5,
-                  color: CORES_PDF.chumbo,
-                  margin: [48, 16, 0, 0],
-              };
-
-        return {
-            columns: [
-                esquerda,
-                {
-                    text: `Página ${currentPage} de ${pageCount}`,
-                    fontSize: 8.5,
-                    color: CORES_PDF.cinzaAco,
-                    alignment: "right",
-                    margin: [0, 16, 48, 0],
-                },
-            ],
-        };
-    };
-}
-
 const PYTHON_DIR =
     process.env.SHORTS_SCRIPT_DIR ||
     "C:/Users/Rafael/.gemini/antigravity/scratch/AI-Youtube-Shorts-Generator";
@@ -142,6 +74,187 @@ const PYTHON_EXE =
         ? CANDIDATO_PY_LINUX
         : "python3");
 
+function carregarConfigIaUnificada() {
+    const envMapa = { ...process.env };
+    const envPaths = [
+        path.join(PYTHON_DIR, ".env"),
+        path.join(__dirname, ".env"),
+    ];
+    for (const p of envPaths) {
+        if (fs.existsSync(p)) {
+            try {
+                const linhas = fs.readFileSync(p, "utf-8").split(/\r?\n/);
+                for (const l of linhas) {
+                    const trim = l.trim();
+                    if (!trim || trim.startsWith("#") || !trim.includes("=")) continue;
+                    const idx = trim.indexOf("=");
+                    const chave = trim.slice(0, idx).trim();
+                    const valor = trim.slice(idx + 1).trim().replace(/^["']|["']$/g, "");
+                    if (!envMapa[chave]) {
+                        envMapa[chave] = valor;
+                    }
+                }
+            } catch {}
+        }
+    }
+
+    const chavesGemini = [];
+    const brutoKeys = [envMapa.GEMINI_API_KEYS || "", envMapa.GEMINI_API_KEY || ""].join(",");
+    for (const k of brutoKeys.split(/[,;\n]/)) {
+        const limpa = k.trim();
+        if (limpa && !chavesGemini.includes(limpa)) {
+            chavesGemini.push(limpa);
+        }
+    }
+
+    return {
+        geminiKeys: chavesGemini,
+        geminiModel: (envMapa.GEMINI_MODEL || "gemini-3.8-flash").trim(),
+        openAiKey: (envMapa.OPENAI_API_KEY || "").trim(),
+        openAiModel: (envMapa.OPENAI_MODEL || "gpt-4o-mini").trim(),
+        groqKey: (envMapa.GROQ_API_KEY || "").trim(),
+        groqModel: (envMapa.GROQ_MODEL || "llama-3.3-70b-versatile").trim(),
+    };
+}
+
+const CONFIG_IA = carregarConfigIaUnificada();
+let cursorRoundRobin = 0;
+
+function extrairJsonLimpo(textoBruto) {
+    let limpo = String(textoBruto || "").trim();
+    limpo = limpo.replace(/^```json/i, "").replace(/^```/i, "").replace(/```$/i, "").trim();
+    const ini = limpo.indexOf("{");
+    const fim = limpo.lastIndexOf("}");
+    if (ini !== -1 && fim !== -1 && fim > ini) {
+        limpo = limpo.substring(ini, fim + 1);
+    }
+    return JSON.parse(limpo);
+}
+
+async function fetchComTimeout(url, opcoes, timeoutMs = 55000) {
+    const controller = new AbortController();
+    const id = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+        return await fetch(url, { ...opcoes, signal: controller.signal });
+    } finally {
+        clearTimeout(id);
+    }
+}
+
+export async function chamarMotorIaNativo(promptTexto, pastaTemp) {
+    // 1. Tenta Gemini direto via HTTP nativo com Round-Robin entre chaves (suporta Tier Pago e múltiplas chaves)
+    if (CONFIG_IA.geminiKeys.length > 0) {
+        const modelos = Array.from(
+            new Set([
+                CONFIG_IA.geminiModel,
+                "gemini-3.8-flash",
+                "gemini-4-hydrogen",
+                "gemini-flash-latest",
+            ])
+        );
+        const totalKeys = CONFIG_IA.geminiKeys.length;
+        const offsetInicial = cursorRoundRobin++ % totalKeys;
+
+        for (const modelo of modelos) {
+            for (let step = 0; step < totalKeys; step++) {
+                const apiKey = CONFIG_IA.geminiKeys[(offsetInicial + step) % totalKeys];
+                try {
+                    const resp = await fetchComTimeout(
+                        `https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent`,
+                        {
+                            method: "POST",
+                            headers: {
+                                "Content-Type": "application/json",
+                                "x-goog-api-key": apiKey,
+                            },
+                            body: JSON.stringify({
+                                contents: [{ parts: [{ text: promptTexto }] }],
+                                generationConfig: {
+                                    temperature: 0.25,
+                                    responseMimeType: "application/json",
+                                    maxOutputTokens: 16384,
+                                },
+                            }),
+                        },
+                        55000
+                    );
+
+                    if (resp.ok) {
+                        const data = await resp.json();
+                        const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+                        if (txt.trim()) {
+                            return extrairJsonLimpo(txt);
+                        }
+                    } else if (resp.status === 404) {
+                        break; // modelo indisponível, tenta o próximo modelo
+                    }
+                } catch {}
+            }
+        }
+    }
+
+    // 2. Failover OpenAI (GPT-4o / GPT-4o-mini)
+    if (CONFIG_IA.openAiKey) {
+        try {
+            const resp = await fetchComTimeout(
+                "https://api.openai.com/v1/chat/completions",
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${CONFIG_IA.openAiKey}`,
+                    },
+                    body: JSON.stringify({
+                        model: CONFIG_IA.openAiModel,
+                        temperature: 0.25,
+                        max_tokens: 12000,
+                        response_format: { type: "json_object" },
+                        messages: [{ role: "user", content: promptTexto }],
+                    }),
+                },
+                55000
+            );
+            if (resp.ok) {
+                const data = await resp.json();
+                const txt = data?.choices?.[0]?.message?.content || "";
+                if (txt.trim()) return extrairJsonLimpo(txt);
+            }
+        } catch {}
+    }
+
+    // 3. Failover Groq (Llama 3.3 70B Versatile)
+    if (CONFIG_IA.groqKey) {
+        try {
+            const resp = await fetchComTimeout(
+                "https://api.groq.com/openai/v1/chat/completions",
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${CONFIG_IA.groqKey}`,
+                    },
+                    body: JSON.stringify({
+                        model: CONFIG_IA.groqModel,
+                        temperature: 0.25,
+                        max_tokens: 8192,
+                        response_format: { type: "json_object" },
+                        messages: [{ role: "user", content: promptTexto }],
+                    }),
+                },
+                45000
+            );
+            if (resp.ok) {
+                const data = await resp.json();
+                const txt = data?.choices?.[0]?.message?.content || "";
+                if (txt.trim()) return extrairJsonLimpo(txt);
+            }
+        } catch {}
+    }
+
+    // 4. Fallback legado via Python caso necessário
+    return chamarGeminiViaPython(promptTexto, pastaTemp);
+}
+
 export function chamarGeminiViaPython(promptTexto, pastaTemp) {
     const idUnico = `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
     const arqPrompt = path.join(pastaTemp, `prompt_${idUnico}.txt`);
@@ -151,31 +264,26 @@ export function chamarGeminiViaPython(promptTexto, pastaTemp) {
         const codigoPy = [
             "import sys",
             "from pathlib import Path",
-            "from shorts_generator.local.llm import call_gemini_llm",
+            "from shorts_generator.local.llm import call_local_llm",
             "texto = Path(sys.argv[1]).read_text(encoding='utf-8')",
-            "resp = call_gemini_llm(texto)",
-            "Path(sys.argv[2]).write_text(resp, encoding='utf-8')"
+            "resp = call_local_llm(texto)",
+            "Path(sys.argv[2]).write_text(resp, encoding='utf-8')",
         ].join("; ");
 
         execFileSync(PYTHON_EXE, ["-c", codigoPy, arqPrompt, arqResposta], {
             cwd: PYTHON_DIR,
             encoding: "utf-8",
             timeout: 180000,
-            maxBuffer: 20 * 1024 * 1024
+            maxBuffer: 20 * 1024 * 1024,
         });
 
-        let limpo = fs.readFileSync(arqResposta, "utf-8").trim();
-        limpo = limpo.replace(/^```json/i, "").replace(/^```/i, "").replace(/```$/i, "").trim();
-        const ini = limpo.indexOf("{");
-        const fim = limpo.lastIndexOf("}");
-        if (ini !== -1 && fim !== -1) {
-            limpo = limpo.substring(ini, fim + 1);
-        }
-        return JSON.parse(limpo);
+        return extrairJsonLimpo(fs.readFileSync(arqResposta, "utf-8"));
     } finally {
         for (const f of [arqPrompt, arqResposta]) {
             if (fs.existsSync(f)) {
-                try { fs.unlinkSync(f); } catch {}
+                try {
+                    fs.unlinkSync(f);
+                } catch {}
             }
         }
     }
@@ -184,11 +292,132 @@ export function chamarGeminiViaPython(promptTexto, pastaTemp) {
 export async function extrairTextoPDF(caminhoDoArquivo) {
     const bufferArquivo = await fs.promises.readFile(caminhoDoArquivo);
     const uint8 = new Uint8Array(bufferArquivo);
-    const { text } = await extractText(uint8);
-    if (Array.isArray(text)) {
-        return text.join("\n");
+    try {
+        const { text, totalPages } = await extractText(uint8, { mergePages: false });
+        const paginas = Array.isArray(text)
+            ? text.map((p) => String(p || "").trim())
+            : [String(text || "").trim()];
+        const texto = paginas
+            .map((p, idx) => (p ? `[Página ${idx + 1}]\n${p}` : ""))
+            .filter(Boolean)
+            .join("\n\n");
+        return {
+            texto,
+            paginas,
+            totalPaginas: Number(totalPages || paginas.length || 1),
+        };
+    } catch {
+        const { text } = await extractText(uint8);
+        const texto = Array.isArray(text) ? text.join("\n") : String(text || "");
+        return { texto, paginas: [texto], totalPaginas: 1 };
     }
-    return String(text || "");
+}
+
+async function extrairTextoPdfViaGeminiMultimodal(caminhoDoArquivo, tituloBase) {
+    if (CONFIG_IA.geminiKeys.length === 0) return "";
+    try {
+        const stat = fs.statSync(caminhoDoArquivo);
+        if (stat.size > 18 * 1024 * 1024) return "";
+        const base64Pdf = fs.readFileSync(caminhoDoArquivo).toString("base64");
+        const modelos = Array.from(
+            new Set([CONFIG_IA.geminiModel, "gemini-3.8-flash", "gemini-4-hydrogen", "gemini-flash-latest"])
+        );
+        const apiKey = CONFIG_IA.geminiKeys[cursorRoundRobin++ % CONFIG_IA.geminiKeys.length];
+        for (const modelo of modelos) {
+            try {
+                const resp = await fetchComTimeout(
+                    `https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent`,
+                    {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                            "x-goog-api-key": apiKey,
+                        },
+                        body: JSON.stringify({
+                            contents: [
+                                {
+                                    parts: [
+                                        {
+                                            inlineData: {
+                                                mimeType: "application/pdf",
+                                                data: base64Pdf,
+                                            },
+                                        },
+                                        {
+                                            text: `Extraia e transcreva de forma estruturada todo o conteúdo educacional deste PDF ("${tituloBase}"), preservando títulos de capítulos, regras, tabelas e pontos-chave em português do Brasil.`,
+                                        },
+                                    ],
+                                },
+                            ],
+                            generationConfig: { temperature: 0.1, maxOutputTokens: 16384 },
+                        }),
+                    },
+                    75000
+                );
+                if (!resp.ok) continue;
+                const data = await resp.json();
+                const texto = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+                if (texto.trim().length > 100) return texto.trim();
+            } catch {}
+        }
+    } catch {}
+    return "";
+}
+
+async function segmentarDocumentoPdfEmModulos(tituloBase, paginas, textoCompleto, pastaTemp) {
+    const textoLimpo = String(textoCompleto || "").trim();
+    if (textoLimpo.length < 2600 && (paginas?.length || 1) < 3) {
+        return [{ index: 1, titulo: tituloBase, conteudo: textoLimpo }];
+    }
+
+    const amostraParaIa = textoLimpo.slice(0, 45000);
+    const qtdIdeal = Math.min(6, Math.max(2, Math.round(textoLimpo.length / 4500)));
+
+    try {
+        const promptSegmentacao = `Você é um designer instrucional corporativo sênior.
+Analise o conteúdo completo extraído do documento PDF "${tituloBase}" e divida-o em ${qtdIdeal} módulos/aulas didáticas sequenciais e bem estruturadas (entre 2 e 6 módulos).
+
+Regras obrigatórias:
+1. Cada módulo deve cobrir uma parte real e coesa do documento (sem inventar assuntos fora do texto).
+2. Para cada módulo, forneça um "titulo" curto e profissional (ex.: "Módulo 1: Fundamentos e Escopo") e um "conteudo" completo e detalhado reunindo todas as informações, regras, passos e conceitos daquela seção do PDF.
+3. Responda APENAS com JSON válido no formato:
+{
+  "modulos": [
+    { "titulo": "...", "conteudo": "..." }
+  ]
+}
+
+CONTEÚDO DO PDF:
+${amostraParaIa}`;
+
+        const resp = await chamarMotorIaNativo(promptSegmentacao, pastaTemp);
+        const modulos = Array.isArray(resp?.modulos) ? resp.modulos : [];
+        const validos = modulos.filter((m) => m?.titulo && String(m?.conteudo || "").trim().length >= 120);
+        if (validos.length >= 2) {
+            return validos.slice(0, 6).map((m, idx) => ({
+                index: idx + 1,
+                titulo: String(m.titulo).trim(),
+                conteudo: String(m.conteudo).trim(),
+            }));
+        }
+    } catch (err) {
+        console.warn("Segmentação IA de PDF usará fallback determinístico:", err.message);
+    }
+
+    // Fallback determinístico por blocos proporcionais para nunca perder conteúdo do PDF
+    const partesAlvo = Math.min(4, Math.max(2, Math.ceil(textoLimpo.length / 7000)));
+    const tamBloco = Math.ceil(textoLimpo.length / partesAlvo);
+    const resultado = [];
+    for (let i = 0; i < partesAlvo; i++) {
+        const fatia = textoLimpo.slice(i * tamBloco, (i + 1) * tamBloco).trim();
+        if (!fatia) continue;
+        resultado.push({
+            index: resultado.length + 1,
+            titulo: `${tituloBase} — Parte ${resultado.length + 1}`,
+            conteudo: fatia,
+        });
+    }
+    return resultado.length > 0 ? resultado : [{ index: 1, titulo: tituloBase, conteudo: textoLimpo }];
 }
 
 export async function extrairTextoPPTX(caminhoDoArquivo) {
@@ -197,141 +426,429 @@ export async function extrairTextoPPTX(caminhoDoArquivo) {
     return String(textoFormatado.value || "").trim();
 }
 
+function criarMarcaDaguaPaginaA4() {
+    return (_currentPage, pageSize) => {
+        const elementos = [
+            {
+                canvas: [
+                    {
+                        type: "rect",
+                        x: 0,
+                        y: 0,
+                        w: pageSize.width * 0.65,
+                        h: 5,
+                        color: CORES_PDF.azulCorporativo,
+                    },
+                    {
+                        type: "rect",
+                        x: pageSize.width * 0.65,
+                        y: 0,
+                        w: pageSize.width * 0.35,
+                        h: 5,
+                        color: CORES_PDF.violetaEletrico,
+                    },
+                ],
+            },
+        ];
+        if (LOGO_DATA_URL) {
+            elementos.push({
+                image: LOGO_DATA_URL,
+                width: 22,
+                opacity: 0.18,
+                absolutePosition: { x: pageSize.width - 66, y: 18 },
+            });
+        }
+        return elementos;
+    };
+}
+
+function criarRodapePadraoA4(rotuloDocumento, nomeCurso = "") {
+    return (currentPage, pageCount) => {
+        const sufixoCurso = nomeCurso ? ` • ${nomeCurso.slice(0, 42)}` : "";
+        const esquerda = LOGO_DATA_URL
+            ? {
+                  columns: [
+                      {
+                          image: LOGO_DATA_URL,
+                          width: 13,
+                          opacity: 0.7,
+                          margin: [0, 0, 6, 0],
+                      },
+                      {
+                          text: `REMIXE • ${rotuloDocumento}${sufixoCurso}`,
+                          fontSize: 8,
+                          color: CORES_PDF.chumbo,
+                          margin: [0, 2, 0, 0],
+                      },
+                  ],
+                  margin: [44, 14, 0, 0],
+              }
+            : {
+                  text: `REMIXE • ${rotuloDocumento}${sufixoCurso}`,
+                  fontSize: 8,
+                  color: CORES_PDF.chumbo,
+                  margin: [44, 16, 0, 0],
+              };
+
+        return {
+            columns: [
+                esquerda,
+                {
+                    text: `Página ${currentPage} de ${pageCount}`,
+                    fontSize: 8,
+                    bold: true,
+                    color: CORES_PDF.azulCorporativo,
+                    alignment: "right",
+                    margin: [0, 16, 44, 0],
+                },
+            ],
+        };
+    };
+}
+
+function criarBannerHeroA4({ seloSuperior, tituloAula, nomeCurso, subtituloExtra, corPrimaria = CORES_PDF.azulNoturno }) {
+    return {
+        table: {
+            widths: ["*"],
+            body: [
+                [
+                    {
+                        stack: [
+                            {
+                                text: seloSuperior,
+                                fontSize: 8.5,
+                                bold: true,
+                                characterSpacing: 0.8,
+                                color: CORES_PDF.roxoClaro,
+                                margin: [0, 0, 0, 6],
+                            },
+                            {
+                                text: tituloAula,
+                                fontSize: 20,
+                                bold: true,
+                                color: CORES_PDF.branco,
+                                lineHeight: 1.18,
+                                margin: [0, 0, 0, 6],
+                            },
+                            {
+                                text: `Trilha Corporativa: ${nomeCurso}`,
+                                fontSize: 10.5,
+                                color: CORES_PDF.prataPlatina,
+                                margin: [0, 0, 0, subtituloExtra ? 6 : 0],
+                            },
+                            ...(subtituloExtra
+                                ? [
+                                      {
+                                          text: subtituloExtra,
+                                          fontSize: 9.5,
+                                          italics: true,
+                                          color: CORES_PDF.cinzaAco,
+                                      },
+                                  ]
+                                : []),
+                        ],
+                        fillColor: corPrimaria,
+                        margin: [18, 16, 18, 16],
+                    },
+                ],
+            ],
+        },
+        layout: {
+            hLineWidth: (i) => (i === 1 ? 3 : 0),
+            vLineWidth: () => 0,
+            hLineColor: () => CORES_PDF.violetaEletrico,
+        },
+        margin: [0, 0, 0, 14],
+    };
+}
+
+function criarFaixaMetadadosKpi(colunas) {
+    return {
+        table: {
+            widths: colunas.map(() => "*"),
+            body: [
+                colunas.map((col) => ({
+                    stack: [
+                        {
+                            text: col.rotulo.toUpperCase(),
+                            fontSize: 7.5,
+                            bold: true,
+                            characterSpacing: 0.5,
+                            color: CORES_PDF.violetaEletrico,
+                            margin: [0, 0, 0, 3],
+                        },
+                        {
+                            text: col.valor,
+                            fontSize: 9.5,
+                            bold: true,
+                            color: CORES_PDF.azulNoturno,
+                            lineHeight: 1.25,
+                        },
+                    ],
+                    fillColor: CORES_PDF.fundoNeutro,
+                    margin: [10, 8, 10, 8],
+                })),
+            ],
+        },
+        layout: {
+            hLineWidth: () => 0.8,
+            vLineWidth: () => 0.8,
+            hLineColor: () => CORES_PDF.prataPlatina,
+            vLineColor: () => CORES_PDF.prataPlatina,
+        },
+        margin: [0, 0, 0, 18],
+    };
+}
+
+function criarTituloSecao(numeroStr, titulo) {
+    return {
+        table: {
+            widths: [26, "*"],
+            body: [
+                [
+                    {
+                        text: numeroStr,
+                        fontSize: 10,
+                        bold: true,
+                        color: CORES_PDF.branco,
+                        alignment: "center",
+                        fillColor: CORES_PDF.azulCorporativo,
+                        margin: [0, 4, 0, 4],
+                    },
+                    {
+                        text: titulo,
+                        fontSize: 13.5,
+                        bold: true,
+                        color: CORES_PDF.azulNoturno,
+                        margin: [8, 3, 0, 3],
+                    },
+                ],
+            ],
+        },
+        layout: {
+            hLineWidth: (i) => (i === 1 ? 1.5 : 0),
+            vLineWidth: () => 0,
+            hLineColor: () => CORES_PDF.prataPlatina,
+        },
+        margin: [0, 8, 0, 10],
+    };
+}
+
+function separarTermoEDescricao(textoBruto, prefixoPadrao = "Conceito") {
+    const limpo = String(textoBruto || "").normalize("NFKC").trim();
+    const idx = limpo.indexOf(":");
+    if (idx > 1 && idx < 65) {
+        return {
+            termo: limpo.slice(0, idx).trim(),
+            descricao: limpo.slice(idx + 1).trim(),
+        };
+    }
+    return {
+        termo: prefixoPadrao,
+        descricao: limpo,
+    };
+}
+
 /**
- * Gera PDF de Documentação Técnica & Manual de Consulta Completo da Aula
- * com Identidade Visual REMIXE (para o aluno consultar sempre que tiver dúvidas).
+ * Gera PDF de Documentação Técnica & Manual Oficial de Consulta da Aula (A4 Executivo)
  */
 export async function gerarDocumentacaoPDF(dadosDoc, dadosResumo, item, caminhoDestino) {
-    const tituloAula = (`${item.index}. ${item.titulo || "Aula"}`).normalize("NFKC");
+    const tituloAula = (`Módulo ${item.index} • ${item.titulo || "Aula"}`).normalize("NFKC");
     const nomeCurso = (item.tituloCurso || "Curso REMIXE").normalize("NFKC");
 
     const especificacao = (
         dadosDoc?.especificacaoCompleta ||
         dadosResumo?.introducao ||
         ""
-    ).normalize("NFKC").trim();
+    )
+        .normalize("NFKC")
+        .trim();
 
-    const regras = Array.isArray(dadosDoc?.regrasESintaxe) && dadosDoc.regrasESintaxe.length > 0
-        ? dadosDoc.regrasESintaxe
-        : (dadosResumo?.conceitosChave || []);
+    const arquitetura = (dadosDoc?.arquiteturaEFluxo || "").normalize("NFKC").trim();
 
-    const passoAPasso = Array.isArray(dadosDoc?.guiaPassoAPasso) && dadosDoc.guiaPassoAPasso.length > 0
-        ? dadosDoc.guiaPassoAPasso
-        : (dadosResumo?.dicasEBoasPraticas || []);
+    const regras =
+        Array.isArray(dadosDoc?.regrasESintaxe) && dadosDoc.regrasESintaxe.length > 0
+            ? dadosDoc.regrasESintaxe
+            : dadosResumo?.conceitosChave || [];
+
+    const passoAPasso =
+        Array.isArray(dadosDoc?.guiaPassoAPasso) && dadosDoc.guiaPassoAPasso.length > 0
+            ? dadosDoc.guiaPassoAPasso
+            : dadosResumo?.dicasEBoasPraticas || [];
 
     const faqs = Array.isArray(dadosDoc?.perguntasFrequentes) ? dadosDoc.perguntasFrequentes : [];
     const glossario = Array.isArray(dadosDoc?.glossario) ? dadosDoc.glossario : [];
 
+    const palavrasEstimadas = (especificacao + " " + regras.join(" ") + " " + passoAPasso.join(" ")).split(/\s+/).length;
+    const minLeitura = Math.max(4, Math.ceil(palavrasEstimadas / 140));
+
     const content = [
-        {
-            text: "DOCUMENTAÇÃO TÉCNICA & MANUAL DE CONSULTA • REMIXE",
-            fontSize: 10,
-            bold: true,
-            color: CORES_PDF.violetaEletrico,
-            margin: [0, 0, 0, 4]
-        },
-        {
-            text: tituloAula,
-            fontSize: 22,
-            bold: true,
-            color: CORES_PDF.azulNoturno,
-            margin: [0, 0, 0, 4]
-        },
-        {
-            text: `Curso: ${nomeCurso}`,
-            fontSize: 11,
-            color: CORES_PDF.chumbo,
-            margin: [0, 0, 0, 12]
-        },
-        {
-            canvas: [
-                {
-                    type: "line",
-                    x1: 0,
-                    y1: 0,
-                    x2: 330,
-                    y2: 0,
-                    lineWidth: 2.5,
-                    lineColor: CORES_PDF.azulCorporativo
-                },
-                {
-                    type: "line",
-                    x1: 330,
-                    y1: 0,
-                    x2: 499,
-                    y2: 0,
-                    lineWidth: 2.5,
-                    lineColor: CORES_PDF.violetaEletrico
-                }
-            ],
-            margin: [0, 0, 0, 18]
-        },
-        {
-            text: "1. Especificação Técnica e Funcionamento Detalhado",
-            fontSize: 14,
-            bold: true,
-            color: CORES_PDF.azulCorporativo,
-            margin: [0, 0, 0, 8]
-        },
+        criarBannerHeroA4({
+            seloSuperior: "MANUAL TÉCNICO & DOCUMENTAÇÃO DE CONSULTA • REMIXE",
+            tituloAula,
+            nomeCurso,
+            subtituloExtra: "Documento estruturado de referência rápida, regras operacionais e resolução de dúvidas.",
+            corPrimaria: CORES_PDF.azulNoturno,
+        }),
+        criarFaixaMetadadosKpi([
+            { rotulo: "Tipo de Material", valor: "Referência Técnica Oficial" },
+            { rotulo: "Tempo de Consulta", valor: `~${minLeitura} min de leitura` },
+            { rotulo: "Uso Recomendado", valor: "Consulta durante execução" },
+        ]),
+        criarTituloSecao("01", "Especificação Técnica & Funcionamento"),
         {
             text: especificacao,
-            fontSize: 11.5,
+            fontSize: 11,
             color: CORES_PDF.textoCorpo,
             lineHeight: 1.48,
-            margin: [0, 0, 0, 18]
-        }
+            margin: [0, 0, 0, arquitetura ? 10 : 16],
+        },
     ];
 
-    if (regras.length > 0) {
+    if (arquitetura) {
         content.push({
-            text: "2. Regras, Estrutura e Referência Técnica",
-            fontSize: 14,
-            bold: true,
-            color: CORES_PDF.azulCorporativo,
-            margin: [0, 4, 0, 10]
+            table: {
+                widths: ["*"],
+                body: [
+                    [
+                        {
+                            stack: [
+                                {
+                                    text: "VISÃO DE ARQUITETURA & FLUXO OPERACIONAL",
+                                    fontSize: 8.5,
+                                    bold: true,
+                                    color: CORES_PDF.azulCorporativo,
+                                    margin: [0, 0, 0, 4],
+                                },
+                                {
+                                    text: arquitetura,
+                                    fontSize: 10.5,
+                                    color: CORES_PDF.textoCorpo,
+                                    lineHeight: 1.42,
+                                },
+                            ],
+                            fillColor: CORES_PDF.azulSuaveFundo,
+                            margin: [12, 10, 12, 10],
+                        },
+                    ],
+                ],
+            },
+            layout: {
+                hLineWidth: () => 0.5,
+                vLineWidth: (i) => (i === 0 ? 3.5 : 0.5),
+                hLineColor: () => CORES_PDF.azulSuaveBorda,
+                vLineColor: (i) => (i === 0 ? CORES_PDF.azulDigital : CORES_PDF.azulSuaveBorda),
+            },
+            margin: [0, 0, 0, 16],
+        });
+    }
+
+    if (regras.length > 0) {
+        content.push(criarTituloSecao("02", "Diretrizes, Regras e Especificações"));
+
+        const linhasTabelaRegras = [
+            [
+                {
+                    text: "DIRETRIZ / COMPONENTE",
+                    fontSize: 9,
+                    bold: true,
+                    color: CORES_PDF.branco,
+                    fillColor: CORES_PDF.azulCorporativo,
+                    margin: [8, 6, 8, 6],
+                },
+                {
+                    text: "ESPECIFICAÇÃO E REGRA DE APLICAÇÃO",
+                    fontSize: 9,
+                    bold: true,
+                    color: CORES_PDF.branco,
+                    fillColor: CORES_PDF.azulCorporativo,
+                    margin: [8, 6, 8, 6],
+                },
+            ],
+        ];
+
+        regras.forEach((r, idx) => {
+            const { termo, descricao } = separarTermoEDescricao(r, `Regra #${idx + 1}`);
+            const fundoLinha = idx % 2 === 0 ? CORES_PDF.branco : CORES_PDF.fundoNeutro;
+            linhasTabelaRegras.push([
+                {
+                    text: termo,
+                    fontSize: 10,
+                    bold: true,
+                    color: CORES_PDF.azulNoturno,
+                    fillColor: fundoLinha,
+                    margin: [8, 7, 8, 7],
+                },
+                {
+                    text: descricao,
+                    fontSize: 10,
+                    color: CORES_PDF.textoCorpo,
+                    lineHeight: 1.38,
+                    fillColor: fundoLinha,
+                    margin: [8, 7, 8, 7],
+                },
+            ]);
         });
 
         content.push({
-            ul: regras.map(r => ({
-                text: String(r).normalize("NFKC"),
-                fontSize: 11.5,
-                color: CORES_PDF.chumbo,
-                lineHeight: 1.42,
-                margin: [0, 0, 0, 8]
-            })),
-            margin: [8, 0, 0, 16]
+            table: {
+                headerRows: 1,
+                widths: [145, "*"],
+                body: linhasTabelaRegras,
+            },
+            layout: {
+                hLineWidth: () => 0.6,
+                vLineWidth: () => 0.6,
+                hLineColor: () => CORES_PDF.prataPlatina,
+                vLineColor: () => CORES_PDF.prataPlatina,
+            },
+            margin: [0, 0, 0, 16],
         });
     }
 
     if (passoAPasso.length > 0) {
-        content.push({
-            text: "3. Guia Passo a Passo de Implementação e Uso",
-            fontSize: 14,
-            bold: true,
-            color: CORES_PDF.azulCorporativo,
-            margin: [0, 4, 0, 10]
-        });
+        content.push(criarTituloSecao("03", "Roteiro Passo a Passo de Implementação"));
 
-        content.push({
-            ol: passoAPasso.map(p => ({
-                text: String(p).normalize("NFKC").replace(/^\d+\.\s*/, ""),
-                fontSize: 11.5,
-                color: CORES_PDF.textoCorpo,
-                lineHeight: 1.42,
-                margin: [0, 0, 0, 8]
-            })),
-            margin: [8, 0, 0, 16]
+        passoAPasso.forEach((p, idx) => {
+            const textoPasso = String(p).normalize("NFKC").replace(/^\d+[\).\-\s]+/, "").trim();
+            content.push({
+                table: {
+                    widths: [54, "*"],
+                    body: [
+                        [
+                            {
+                                text: `ETAPA ${idx + 1}`,
+                                fontSize: 8.5,
+                                bold: true,
+                                color: CORES_PDF.violetaEletrico,
+                                fillColor: CORES_PDF.fundoRoxoSuave,
+                                alignment: "center",
+                                margin: [4, 9, 4, 9],
+                            },
+                            {
+                                text: textoPasso,
+                                fontSize: 10.5,
+                                color: CORES_PDF.textoCorpo,
+                                lineHeight: 1.4,
+                                fillColor: CORES_PDF.branco,
+                                margin: [10, 8, 10, 8],
+                            },
+                        ],
+                    ],
+                },
+                layout: {
+                    hLineWidth: () => 0.6,
+                    vLineWidth: () => 0.6,
+                    hLineColor: () => CORES_PDF.bordaRoxoSuave,
+                    vLineColor: () => CORES_PDF.bordaRoxoSuave,
+                },
+                margin: [0, 0, 0, 7],
+            });
         });
     }
 
     if (faqs.length > 0) {
-        content.push({
-            text: "4. Resolução de Dúvidas Frequentes (Guia de Consulta)",
-            fontSize: 14,
-            bold: true,
-            color: CORES_PDF.azulCorporativo,
-            margin: [0, 4, 0, 10]
-        });
+        content.push(criarTituloSecao("04", "Perguntas Frequentes & Troubleshooting (FAQ)"));
 
         faqs.forEach((f, idx) => {
             const perg = (f.pergunta || `Dúvida ${idx + 1}`).normalize("NFKC");
@@ -344,267 +861,437 @@ export async function gerarDocumentacaoPDF(dadosDoc, dadosResumo, item, caminhoD
                             {
                                 stack: [
                                     {
-                                        text: `• ${perg}`,
-                                        fontSize: 11.5,
+                                        text: `P${idx + 1}. ${perg}`,
+                                        fontSize: 11,
                                         bold: true,
                                         color: CORES_PDF.roxoProfundo,
-                                        margin: [0, 0, 0, 5]
+                                        margin: [0, 0, 0, 4],
                                     },
                                     {
                                         text: resp,
-                                        fontSize: 11,
+                                        fontSize: 10.5,
                                         color: CORES_PDF.textoCorpo,
-                                        lineHeight: 1.42
-                                    }
+                                        lineHeight: 1.42,
+                                    },
                                 ],
                                 fillColor: CORES_PDF.fundoRoxoSuave,
-                                margin: [12, 10, 12, 10]
-                            }
-                        ]
-                    ]
+                                margin: [12, 9, 12, 9],
+                            },
+                        ],
+                    ],
                 },
                 layout: {
                     hLineWidth: () => 0.5,
-                    vLineWidth: (i) => (i === 0 ? 3 : 0.5),
+                    vLineWidth: (i) => (i === 0 ? 3.5 : 0.5),
                     hLineColor: () => CORES_PDF.bordaRoxoSuave,
-                    vLineColor: (i) => (i === 0 ? CORES_PDF.violetaEletrico : CORES_PDF.bordaRoxoSuave)
+                    vLineColor: (i) => (i === 0 ? CORES_PDF.violetaEletrico : CORES_PDF.bordaRoxoSuave),
                 },
-                margin: [0, 0, 0, 10]
+                margin: [0, 0, 0, 9],
             });
         });
     }
 
     if (glossario.length > 0) {
-        content.push({
-            text: "5. Glossário de Termos Técnicos da Aula",
-            fontSize: 14,
-            bold: true,
-            color: CORES_PDF.azulCorporativo,
-            margin: [0, 6, 0, 10]
+        content.push(criarTituloSecao("05", "Glossário Executivo de Termos da Aula"));
+
+        const bodyGlossario = [
+            [
+                {
+                    text: "TERMO TÉCNICO",
+                    fontSize: 8.5,
+                    bold: true,
+                    color: CORES_PDF.branco,
+                    fillColor: CORES_PDF.azulNoturno,
+                    margin: [8, 5, 8, 5],
+                },
+                {
+                    text: "DEFINIÇÃO CLARA",
+                    fontSize: 8.5,
+                    bold: true,
+                    color: CORES_PDF.branco,
+                    fillColor: CORES_PDF.azulNoturno,
+                    margin: [8, 5, 8, 5],
+                },
+            ],
+        ];
+
+        glossario.forEach((g, idx) => {
+            const { termo, descricao } = separarTermoEDescricao(g, `Termo ${idx + 1}`);
+            const bg = idx % 2 === 0 ? CORES_PDF.branco : CORES_PDF.fundoNeutro;
+            bodyGlossario.push([
+                {
+                    text: termo,
+                    fontSize: 9.5,
+                    bold: true,
+                    color: CORES_PDF.azulCorporativo,
+                    fillColor: bg,
+                    margin: [8, 6, 8, 6],
+                },
+                {
+                    text: descricao,
+                    fontSize: 9.5,
+                    color: CORES_PDF.chumbo,
+                    lineHeight: 1.35,
+                    fillColor: bg,
+                    margin: [8, 6, 8, 6],
+                },
+            ]);
         });
 
         content.push({
-            ul: glossario.map(g => ({
-                text: String(g).normalize("NFKC"),
-                fontSize: 11,
-                color: CORES_PDF.chumbo,
-                lineHeight: 1.4,
-                margin: [0, 0, 0, 6]
-            })),
-            margin: [8, 0, 0, 10]
+            table: {
+                headerRows: 1,
+                widths: [135, "*"],
+                body: bodyGlossario,
+            },
+            layout: {
+                hLineWidth: () => 0.5,
+                vLineWidth: () => 0.5,
+                hLineColor: () => CORES_PDF.prataPlatina,
+                vLineColor: () => CORES_PDF.prataPlatina,
+            },
+            margin: [0, 0, 0, 10],
         });
     }
 
     const docDefinition = {
         pageSize: "A4",
-        pageMargins: [48, 48, 48, 54],
+        pageMargins: [44, 44, 44, 52],
         background: criarMarcaDaguaPaginaA4(),
-        footer: criarRodapePadraoA4("Documentação Técnica e Manual de Consulta da Aula"),
-        content
+        footer: criarRodapePadraoA4("Documentação Técnica Oficial", nomeCurso),
+        content,
     };
     await pdfmake.createPdf(docDefinition).write(caminhoDestino);
 }
 
 /**
- * Gera PDF de Resumo Aprofundado com Identidade Visual REMIXE,
- * rico em informações, conceitos detalhados e exemplos práticos de aplicação.
+ * Gera PDF de Apostila Executiva & Resumo Prático (Estilo E-book Corporativo REMIXE)
  */
 export async function gerarResumoPDF(dadosResumo, item, caminhoDestino) {
-    const tituloAula = (`${item.index}. ${item.titulo || "Aula"}`).normalize("NFKC");
+    const tituloAula = (`Módulo ${item.index} • ${item.titulo || "Aula"}`).normalize("NFKC");
     const nomeCurso = (item.tituloCurso || "Curso REMIXE").normalize("NFKC");
 
     const introducao = (dadosResumo.introducao || dadosResumo.resumo || "").normalize("NFKC").trim();
+    const objetivo = (
+        dadosResumo.objetivoAprendizagem ||
+        `Dominar e aplicar ${item.titulo || "os conceitos desta aula"} com segurança em cenários corporativos.`
+    )
+        .normalize("NFKC")
+        .trim();
     const conceitos = Array.isArray(dadosResumo.conceitosChave) ? dadosResumo.conceitosChave : [];
     const exemplos = Array.isArray(dadosResumo.exemplosPraticos) ? dadosResumo.exemplosPraticos : [];
     const boasPraticas = Array.isArray(dadosResumo.dicasEBoasPraticas) ? dadosResumo.dicasEBoasPraticas : [];
+    const errosComuns = Array.isArray(dadosResumo.errosComuns) ? dadosResumo.errosComuns : [];
+    const checklist = Array.isArray(dadosResumo.checklistPratico) ? dadosResumo.checklistPratico : [];
     const conclusao = (dadosResumo.conclusao || "").normalize("NFKC").trim();
 
+    const palavrasTotais = (introducao + " " + conceitos.join(" ") + " " + boasPraticas.join(" ")).split(/\s+/).length;
+    const tempoLeitura = Math.max(5, Math.ceil(palavrasTotais / 130));
+
     const content = [
-        {
-            text: "RESUMO APROFUNDADO & GUIA PRÁTICO • REMIXE",
-            fontSize: 10,
-            bold: true,
-            color: CORES_PDF.violetaEletrico,
-            margin: [0, 0, 0, 4]
-        },
-        {
-            text: tituloAula,
-            fontSize: 22,
-            bold: true,
-            color: CORES_PDF.azulNoturno,
-            margin: [0, 0, 0, 4]
-        },
-        {
-            text: `Curso: ${nomeCurso}`,
-            fontSize: 11,
-            color: CORES_PDF.chumbo,
-            margin: [0, 0, 0, 12]
-        },
-        {
-            canvas: [
-                {
-                    type: "line",
-                    x1: 0,
-                    y1: 0,
-                    x2: 330,
-                    y2: 0,
-                    lineWidth: 2.5,
-                    lineColor: CORES_PDF.azulCorporativo
-                },
-                {
-                    type: "line",
-                    x1: 330,
-                    y1: 0,
-                    x2: 499,
-                    y2: 0,
-                    lineWidth: 2.5,
-                    lineColor: CORES_PDF.violetaEletrico
-                }
-            ],
-            margin: [0, 0, 0, 18]
-        },
-        {
-            text: "1. Visão Geral e Contextualização Aprofundada",
-            fontSize: 14,
-            bold: true,
-            color: CORES_PDF.azulCorporativo,
-            margin: [0, 0, 0, 8]
-        },
+        criarBannerHeroA4({
+            seloSuperior: "E-BOOK DE ESTUDO & GUIA EXECUTIVO • REMIXE",
+            tituloAula,
+            nomeCurso,
+            subtituloExtra: objetivo,
+            corPrimaria: CORES_PDF.azulCorporativo,
+        }),
+        criarFaixaMetadadosKpi([
+            { rotulo: "Formato Pedagógico", valor: "Apostila Sintética & Prática" },
+            { rotulo: "Tempo de Estudo", valor: `~${tempoLeitura} min de leitura ativa` },
+            { rotulo: "Foco Principal", valor: "Retenção rápida e execução" },
+        ]),
+        criarTituloSecao("01", "Contextualização Executiva & Visão Geral"),
         {
             text: introducao,
-            fontSize: 11.5,
+            fontSize: 11,
             color: CORES_PDF.textoCorpo,
-            lineHeight: 1.48,
-            margin: [0, 0, 0, 18]
-        }
+            lineHeight: 1.5,
+            margin: [0, 0, 0, 14],
+        },
     ];
 
     if (conceitos.length > 0) {
-        content.push({
-            text: "2. Conceitos-Chave e Funcionamento Técnico",
-            fontSize: 14,
-            bold: true,
-            color: CORES_PDF.azulCorporativo,
-            margin: [0, 4, 0, 10]
-        });
+        content.push(criarTituloSecao("02", "Pilares e Conceitos-Chave da Aula"));
 
-        content.push({
-            ul: conceitos.map(c => ({
-                text: String(c).normalize("NFKC"),
-                fontSize: 11.5,
-                color: CORES_PDF.chumbo,
-                lineHeight: 1.42,
-                margin: [0, 0, 0, 8]
-            })),
-            margin: [8, 0, 0, 16]
+        conceitos.forEach((c, idx) => {
+            const { termo, descricao } = separarTermoEDescricao(c, `Conceito Essencial ${idx + 1}`);
+            content.push({
+                table: {
+                    widths: [34, "*"],
+                    body: [
+                        [
+                            {
+                                text: `0${idx + 1}`,
+                                fontSize: 12,
+                                bold: true,
+                                color: CORES_PDF.violetaEletrico,
+                                alignment: "center",
+                                fillColor: CORES_PDF.fundoRoxoSuave,
+                                margin: [0, 10, 0, 10],
+                            },
+                            {
+                                stack: [
+                                    {
+                                        text: termo,
+                                        fontSize: 11,
+                                        bold: true,
+                                        color: CORES_PDF.azulNoturno,
+                                        margin: [0, 0, 0, 3],
+                                    },
+                                    {
+                                        text: descricao,
+                                        fontSize: 10.5,
+                                        color: CORES_PDF.textoCorpo,
+                                        lineHeight: 1.4,
+                                    },
+                                ],
+                                fillColor: CORES_PDF.branco,
+                                margin: [10, 8, 10, 8],
+                            },
+                        ],
+                    ],
+                },
+                layout: {
+                    hLineWidth: () => 0.6,
+                    vLineWidth: () => 0.6,
+                    hLineColor: () => CORES_PDF.prataPlatina,
+                    vLineColor: () => CORES_PDF.prataPlatina,
+                },
+                margin: [0, 0, 0, 8],
+            });
         });
     }
 
     if (exemplos.length > 0) {
-        content.push({
-            text: "3. Exemplos Práticos de Aplicação",
-            fontSize: 14,
-            bold: true,
-            color: CORES_PDF.azulCorporativo,
-            margin: [0, 4, 0, 10]
-        });
+        content.push(criarTituloSecao("03", "Casos Práticos & Aplicação no Dia a Dia"));
 
         exemplos.forEach((ex, i) => {
-            const tituloEx = (ex.titulo || `Exemplo Prático ${i + 1}`).normalize("NFKC");
+            const tituloEx = (ex.titulo || `Caso Prático ${i + 1}`).normalize("NFKC");
             const descEx = (ex.descricao || ex.exemplo || String(ex)).normalize("NFKC");
             const aplicacaoEx = (ex.aplicacao || "").normalize("NFKC");
+            const pareceCodigoOuPassos = descEx.includes("\n") || /[{};()=>]|^\s*1\./m.test(descEx);
 
             const stackCard = [
                 {
-                    text: `• ${tituloEx}`,
-                    fontSize: 12,
+                    text: `CASO PRÁTICO ${i + 1} • ${tituloEx.toUpperCase()}`,
+                    fontSize: 9.5,
                     bold: true,
-                    color: CORES_PDF.roxoProfundo,
-                    margin: [0, 0, 0, 6]
+                    color: CORES_PDF.violetaEletrico,
+                    margin: [0, 0, 0, 6],
                 },
-                {
-                    text: descEx,
-                    fontSize: 11,
-                    color: CORES_PDF.textoCorpo,
-                    lineHeight: 1.42,
-                    margin: [0, 0, 0, aplicacaoEx ? 6 : 0]
-                }
             ];
+
+            if (pareceCodigoOuPassos) {
+                stackCard.push({
+                    table: {
+                        widths: ["*"],
+                        body: [
+                            [
+                                {
+                                    text: descEx,
+                                    fontSize: 9.8,
+                                    color: CORES_PDF.prataPlatina,
+                                    fillColor: CORES_PDF.azulEscuroCard,
+                                    lineHeight: 1.42,
+                                    margin: [10, 8, 10, 8],
+                                },
+                            ],
+                        ],
+                    },
+                    layout: "noBorders",
+                    margin: [0, 0, 0, aplicacaoEx ? 8 : 0],
+                });
+            } else {
+                stackCard.push({
+                    text: descEx,
+                    fontSize: 10.5,
+                    color: CORES_PDF.textoCorpo,
+                    lineHeight: 1.44,
+                    margin: [0, 0, 0, aplicacaoEx ? 6 : 0],
+                });
+            }
 
             if (aplicacaoEx) {
                 stackCard.push({
-                    text: `Como aplicar na prática: ${aplicacaoEx}`,
-                    fontSize: 10.5,
-                    italics: true,
-                    color: CORES_PDF.azulCorporativo
+                    text: `Onde gera valor real: ${aplicacaoEx}`,
+                    fontSize: 10,
+                    bold: true,
+                    color: CORES_PDF.azulCorporativo,
                 });
             }
 
             content.push({
                 table: {
                     widths: ["*"],
-                    body: [[{ stack: stackCard, fillColor: CORES_PDF.fundoRoxoSuave, margin: [12, 10, 12, 10] }]]
+                    body: [[{ stack: stackCard, fillColor: CORES_PDF.fundoNeutro, margin: [12, 10, 12, 10] }]],
                 },
                 layout: {
-                    hLineWidth: () => 0.5,
-                    vLineWidth: (idx) => (idx === 0 ? 3 : 0.5),
-                    hLineColor: () => CORES_PDF.bordaRoxoSuave,
-                    vLineColor: (idx) => (idx === 0 ? CORES_PDF.violetaEletrico : CORES_PDF.bordaRoxoSuave)
+                    hLineWidth: () => 0.6,
+                    vLineWidth: (idx) => (idx === 0 ? 3.5 : 0.6),
+                    hLineColor: () => CORES_PDF.prataPlatina,
+                    vLineColor: (idx) => (idx === 0 ? CORES_PDF.azulCorporativo : CORES_PDF.prataPlatina),
                 },
-                margin: [0, 0, 0, 12]
+                margin: [0, 0, 0, 11],
             });
         });
     }
 
-    if (boasPraticas.length > 0) {
-        content.push({
-            text: "4. Boas Práticas, Dicas e Pontos de Atenção",
-            fontSize: 14,
-            bold: true,
-            color: CORES_PDF.azulCorporativo,
-            margin: [0, 6, 0, 10]
-        });
+    if (boasPraticas.length > 0 || errosComuns.length > 0) {
+        content.push(criarTituloSecao("04", "Matriz de Decisão: Boas Práticas vs. Armadilhas"));
 
+        if (errosComuns.length > 0 && boasPraticas.length > 0) {
+            const maxLinhas = Math.max(boasPraticas.length, errosComuns.length);
+            const bodyMatriz = [
+                [
+                    {
+                        text: "RECOMENDADO (BOAS PRÁTICAS)",
+                        fontSize: 9,
+                        bold: true,
+                        color: CORES_PDF.verdeSucesso,
+                        fillColor: CORES_PDF.fundoVerdeSuave,
+                        margin: [8, 6, 8, 6],
+                    },
+                    {
+                        text: "EVITAR (ARMADILHAS COMUNS)",
+                        fontSize: 9,
+                        bold: true,
+                        color: CORES_PDF.ambarAlerta,
+                        fillColor: CORES_PDF.fundoAmbarSuave,
+                        margin: [8, 6, 8, 6],
+                    },
+                ],
+            ];
+
+            for (let i = 0; i < maxLinhas; i++) {
+                bodyMatriz.push([
+                    {
+                        text: boasPraticas[i] ? `• ${String(boasPraticas[i]).normalize("NFKC")}` : "—",
+                        fontSize: 10,
+                        color: CORES_PDF.textoCorpo,
+                        lineHeight: 1.38,
+                        margin: [8, 7, 8, 7],
+                    },
+                    {
+                        text: errosComuns[i] ? `• ${String(errosComuns[i]).normalize("NFKC")}` : "—",
+                        fontSize: 10,
+                        color: CORES_PDF.textoCorpo,
+                        lineHeight: 1.38,
+                        margin: [8, 7, 8, 7],
+                    },
+                ]);
+            }
+
+            content.push({
+                table: {
+                    headerRows: 1,
+                    widths: ["*", "*"],
+                    body: bodyMatriz,
+                },
+                layout: {
+                    hLineWidth: () => 0.6,
+                    vLineWidth: () => 0.6,
+                    hLineColor: () => CORES_PDF.prataPlatina,
+                    vLineColor: () => CORES_PDF.prataPlatina,
+                },
+                margin: [0, 0, 0, 14],
+            });
+        } else {
+            content.push({
+                ul: boasPraticas.map((bp) => ({
+                    text: String(bp).normalize("NFKC"),
+                    fontSize: 10.5,
+                    color: CORES_PDF.textoCorpo,
+                    lineHeight: 1.42,
+                    margin: [0, 0, 0, 6],
+                })),
+                margin: [8, 0, 0, 14],
+            });
+        }
+    }
+
+    const itensChecklist =
+        checklist.length > 0
+            ? checklist
+            : boasPraticas.slice(0, 3).map((b) => `Validar na prática: ${b}`);
+
+    if (itensChecklist.length > 0) {
+        content.push(criarTituloSecao("05", "Checklist de Aplicação Imediata"));
         content.push({
-            ul: boasPraticas.map(bp => ({
-                text: String(bp).normalize("NFKC"),
-                fontSize: 11.5,
-                color: CORES_PDF.chumbo,
-                lineHeight: 1.42,
-                margin: [0, 0, 0, 8]
-            })),
-            margin: [8, 0, 0, 16]
+            table: {
+                widths: ["*"],
+                body: [
+                    [
+                        {
+                            stack: itensChecklist.map((chk) => ({
+                                text: `[  ]  ${String(chk).normalize("NFKC")}`,
+                                fontSize: 10.2,
+                                bold: true,
+                                color: CORES_PDF.azulNoturno,
+                                margin: [0, 3, 0, 4],
+                            })),
+                            fillColor: CORES_PDF.fundoRoxoSuave,
+                            margin: [12, 10, 12, 10],
+                        },
+                    ],
+                ],
+            },
+            layout: {
+                hLineWidth: () => 0.6,
+                vLineWidth: () => 0.6,
+                hLineColor: () => CORES_PDF.bordaRoxoSuave,
+                vLineColor: () => CORES_PDF.bordaRoxoSuave,
+            },
+            margin: [0, 0, 0, 14],
         });
     }
 
     if (conclusao) {
         content.push({
-            text: "5. Síntese e Consolidação do Aprendizado",
-            fontSize: 14,
-            bold: true,
-            color: CORES_PDF.azulCorporativo,
-            margin: [0, 4, 0, 8]
-        });
-
-        content.push({
-            text: conclusao,
-            fontSize: 11.5,
-            color: CORES_PDF.textoCorpo,
-            lineHeight: 1.45
+            table: {
+                widths: ["*"],
+                body: [
+                    [
+                        {
+                            stack: [
+                                {
+                                    text: "SÍNTESE EXECUTIVA PARA LEVAR COM VOCÊ",
+                                    fontSize: 8.5,
+                                    bold: true,
+                                    color: CORES_PDF.roxoClaro,
+                                    margin: [0, 0, 0, 4],
+                                },
+                                {
+                                    text: conclusao,
+                                    fontSize: 10.8,
+                                    color: CORES_PDF.branco,
+                                    lineHeight: 1.44,
+                                },
+                            ],
+                            fillColor: CORES_PDF.azulNoturno,
+                            margin: [14, 12, 14, 12],
+                        },
+                    ],
+                ],
+            },
+            layout: "noBorders",
         });
     }
 
     const docDefinition = {
         pageSize: "A4",
-        pageMargins: [48, 48, 48, 54],
+        pageMargins: [44, 44, 44, 52],
         background: criarMarcaDaguaPaginaA4(),
-        footer: criarRodapePadraoA4("Material Didático de Revisão e Aplicação Prática"),
-        content
+        footer: criarRodapePadraoA4("Apostila Executiva & Guia Prático", nomeCurso),
+        content,
     };
 
     await pdfmake.createPdf(docDefinition).write(caminhoDestino);
 }
 
+/**
+ * Gera Apresentação Executiva 16:9 em PDF com design rico estilo Deck Corporativo
+ */
 export async function gerarSlidesPDF(dadosApresentacao, caminhoDestino) {
     const tituloCapa = (dadosApresentacao.tituloCapa || "Apresentação da Aula").normalize("NFKC");
     const subtituloCapa = (dadosApresentacao.subtituloCapa || "Material Didático Completo • REMIXE").normalize("NFKC");
@@ -612,80 +1299,160 @@ export async function gerarSlidesPDF(dadosApresentacao, caminhoDestino) {
 
     const content = [
         {
-            text: "AULA COMPLETA • REMIXE",
-            fontSize: 12,
-            bold: true,
-            color: CORES_PDF.violetaEletrico,
-            alignment: "center",
-            margin: [0, 85, 0, 14]
+            table: {
+                widths: ["*"],
+                body: [
+                    [
+                        {
+                            stack: [
+                                {
+                                    text: "APRESENTAÇÃO EXECUTIVA 16:9 • REMIXE",
+                                    fontSize: 11,
+                                    bold: true,
+                                    characterSpacing: 1.2,
+                                    color: CORES_PDF.roxoClaro,
+                                    margin: [0, 36, 0, 14],
+                                },
+                                {
+                                    text: tituloCapa,
+                                    fontSize: 30,
+                                    bold: true,
+                                    color: CORES_PDF.branco,
+                                    lineHeight: 1.15,
+                                    margin: [0, 0, 0, 16],
+                                },
+                                {
+                                    text: subtituloCapa,
+                                    fontSize: 14,
+                                    color: CORES_PDF.prataPlatina,
+                                    lineHeight: 1.35,
+                                    margin: [0, 0, 40, 38],
+                                },
+                                {
+                                    text: `${slides.length} SLIDES ESTRUTURADOS  •  EDUCAÇÃO CORPORATIVA MULTIMODAL`,
+                                    fontSize: 9.5,
+                                    bold: true,
+                                    color: CORES_PDF.cinzaAco,
+                                    margin: [0, 0, 0, 16],
+                                },
+                            ],
+                            fillColor: CORES_PDF.azulNoturno,
+                            margin: [34, 24, 34, 24],
+                        },
+                    ],
+                ],
+            },
+            layout: {
+                hLineWidth: (i) => (i === 1 ? 5 : 0),
+                vLineWidth: () => 0,
+                hLineColor: () => CORES_PDF.violetaEletrico,
+            },
+            margin: [0, 18, 0, 0],
         },
-        {
-            text: tituloCapa,
-            fontSize: 30,
-            bold: true,
-            color: CORES_PDF.azulNoturno,
-            alignment: "center",
-            margin: [20, 0, 20, 14]
-        },
-        {
-            text: subtituloCapa,
-            fontSize: 15,
-            color: CORES_PDF.chumbo,
-            alignment: "center",
-            margin: [40, 0, 40, 0]
-        }
     ];
 
     slides.forEach((item, idx) => {
         const tituloSlide = (item.titulo || `Tópico ${idx + 1}`).normalize("NFKC");
         const explicacaoSlide = (item.explicacao || "").normalize("NFKC").trim();
-        const pontos = (item.pontos || []).map(p => String(p).normalize("NFKC"));
+        const pontos = (item.pontos || []).map((p) => String(p).normalize("NFKC"));
 
         content.push({
-            text: `SLIDE ${idx + 1} DE ${slides.length}  •  ${tituloCapa.toUpperCase()}`,
-            fontSize: 9,
-            bold: true,
-            color: CORES_PDF.violetaEletrico,
+            columns: [
+                {
+                    text: `SLIDE ${String(idx + 1).padStart(2, "0")} / ${String(slides.length).padStart(2, "0")}`,
+                    fontSize: 9.5,
+                    bold: true,
+                    color: CORES_PDF.violetaEletrico,
+                },
+                {
+                    text: tituloCapa.toUpperCase(),
+                    fontSize: 8.5,
+                    bold: true,
+                    color: CORES_PDF.cinzaAco,
+                    alignment: "right",
+                },
+            ],
             pageBreak: "before",
-            margin: [0, 4, 0, 8]
+            margin: [0, 0, 0, 8],
         });
 
         content.push({
             text: tituloSlide,
             fontSize: 22,
             bold: true,
-            color: CORES_PDF.azulCorporativo,
-            margin: [0, 0, 0, explicacaoSlide ? 12 : 20]
+            color: CORES_PDF.azulNoturno,
+            margin: [0, 0, 0, 12],
         });
 
         if (explicacaoSlide) {
             content.push({
-                text: explicacaoSlide,
-                fontSize: 13.5,
-                color: CORES_PDF.textoCorpo,
-                lineHeight: 1.4,
-                margin: [0, 0, 0, 16]
+                table: {
+                    widths: ["*"],
+                    body: [
+                        [
+                            {
+                                text: explicacaoSlide,
+                                fontSize: 12.5,
+                                color: CORES_PDF.textoCorpo,
+                                lineHeight: 1.38,
+                                fillColor: CORES_PDF.fundoRoxoSuave,
+                                margin: [14, 10, 14, 10],
+                            },
+                        ],
+                    ],
+                },
+                layout: {
+                    hLineWidth: () => 0,
+                    vLineWidth: (i) => (i === 0 ? 4 : 0),
+                    vLineColor: () => CORES_PDF.violetaEletrico,
+                },
+                margin: [0, 0, 0, 14],
             });
         }
 
         if (pontos.length > 0) {
-            content.push({
-                ul: pontos.map(p => ({
-                    text: p,
-                    fontSize: 13.5,
-                    color: CORES_PDF.chumbo,
-                    lineHeight: 1.38,
-                    margin: [0, 0, 0, 10]
-                })),
-                margin: [12, 0, 12, 0]
+            pontos.forEach((pt, pIdx) => {
+                content.push({
+                    table: {
+                        widths: [28, "*"],
+                        body: [
+                            [
+                                {
+                                    text: `${pIdx + 1}`,
+                                    fontSize: 11,
+                                    bold: true,
+                                    color: CORES_PDF.branco,
+                                    fillColor: CORES_PDF.azulCorporativo,
+                                    alignment: "center",
+                                    margin: [0, 7, 0, 7],
+                                },
+                                {
+                                    text: pt,
+                                    fontSize: 12.2,
+                                    color: CORES_PDF.textoCorpo,
+                                    lineHeight: 1.32,
+                                    fillColor: CORES_PDF.fundoNeutro,
+                                    margin: [12, 7, 12, 7],
+                                },
+                            ],
+                        ],
+                    },
+                    layout: {
+                        hLineWidth: () => 0.5,
+                        vLineWidth: () => 0.5,
+                        hLineColor: () => CORES_PDF.prataPlatina,
+                        vLineColor: () => CORES_PDF.prataPlatina,
+                    },
+                    margin: [0, 0, 0, 8],
+                });
             });
         }
     });
 
     const docDefinition = {
         pageSize: { width: 842, height: 474 },
-        pageMargins: [52, 42, 52, 46],
-        background: (currentPage, pageSize) => {
+        pageMargins: [48, 36, 48, 42],
+        background: (_currentPage, pageSize) => {
             const elementos = [
                 {
                     canvas: [
@@ -711,52 +1478,32 @@ export async function gerarSlidesPDF(dadosApresentacao, caminhoDestino) {
             if (LOGO_DATA_URL) {
                 elementos.push({
                     image: LOGO_DATA_URL,
-                    width: 26,
-                    opacity: 0.32,
-                    absolutePosition: { x: pageSize.width - 78, y: 20 },
+                    width: 24,
+                    opacity: 0.25,
+                    absolutePosition: { x: pageSize.width - 72, y: 16 },
                 });
             }
             return elementos;
         },
-        footer: (currentPage, pageCount) => {
-            const esquerda = LOGO_DATA_URL
-                ? {
-                      columns: [
-                          {
-                              image: LOGO_DATA_URL,
-                              width: 14,
-                              opacity: 0.65,
-                              margin: [0, 0, 6, 0],
-                          },
-                          {
-                              text: "REMIXE • Apresentação Multimodal",
-                              fontSize: 8.5,
-                              color: CORES_PDF.chumbo,
-                              margin: [0, 2, 0, 0],
-                          },
-                      ],
-                      margin: [52, 12, 0, 0],
-                  }
-                : {
-                      text: "REMIXE • Apresentação Multimodal",
-                      fontSize: 8.5,
-                      color: CORES_PDF.chumbo,
-                      margin: [52, 14, 0, 0],
-                  };
-            return {
-                columns: [
-                    esquerda,
-                    {
-                        text: `Página ${currentPage} de ${pageCount}`,
-                        fontSize: 8.5,
-                        color: CORES_PDF.cinzaAco,
-                        alignment: "right",
-                        margin: [0, 14, 52, 0],
-                    },
-                ],
-            };
-        },
-        content
+        footer: (currentPage, pageCount) => ({
+            columns: [
+                {
+                    text: "REMIXE • Apresentação Executiva Multimodal",
+                    fontSize: 8.5,
+                    color: CORES_PDF.chumbo,
+                    margin: [48, 12, 0, 0],
+                },
+                {
+                    text: `Slide ${currentPage} de ${pageCount}`,
+                    fontSize: 8.5,
+                    bold: true,
+                    color: CORES_PDF.azulCorporativo,
+                    alignment: "right",
+                    margin: [0, 12, 48, 0],
+                },
+            ],
+        }),
+        content,
     };
 
     await pdfmake.createPdf(docDefinition).write(caminhoDestino);
@@ -795,7 +1542,7 @@ export async function gerarAudioResumo(textoResumo, pastaSaida, nomeArquivoMp3) 
         .normalize("NFKC")
         .replace(/\s+/g, " ")
         .trim()
-        .substring(0, 3000);
+        .substring(0, 3200);
 
     if (!textoLimpo) return null;
 
@@ -830,7 +1577,6 @@ export async function gerarAudioResumo(textoResumo, pastaSaida, nomeArquivoMp3) 
         }
     }
 
-    // Fallback offline nativo do Windows (System.Speech + ffmpeg) caso a rede do Edge TTS oscile
     if (process.platform === "win32") {
         const wavTmp = path.join(pastaSaida, `tmp_sapi_${Date.now()}.wav`);
         const txtTmp = path.join(pastaSaida, `tmp_sapi_${Date.now()}.txt`);
@@ -842,13 +1588,13 @@ export async function gerarAudioResumo(textoResumo, pastaSaida, nomeArquivoMp3) 
                 `$t = [System.IO.File]::ReadAllText('${txtTmp.replace(/'/g, "''")}', [System.Text.Encoding]::UTF8);`,
                 `$s.SetOutputToWaveFile('${wavTmp.replace(/'/g, "''")}');`,
                 "$s.Speak($t);",
-                "$s.Dispose();"
+                "$s.Dispose();",
             ].join(" ");
             execFileSync("powershell.exe", ["-NoProfile", "-Command", psScript], { timeout: 60000 });
             if (fs.existsSync(wavTmp) && fs.statSync(wavTmp).size > 1024) {
                 execFileSync("ffmpeg", ["-y", "-i", wavTmp, "-codec:a", "libmp3lame", "-qscale:a", "4", destinoFinal], {
                     timeout: 45000,
-                    stdio: "ignore"
+                    stdio: "ignore",
                 });
                 if (fs.existsSync(destinoFinal) && fs.statSync(destinoFinal).size > 512) {
                     return destinoFinal;
@@ -870,7 +1616,7 @@ export async function gerarAudioResumo(textoResumo, pastaSaida, nomeArquivoMp3) 
 function organizarParagrafos(texto) {
     const frases = (texto || "")
         .split(/(?<=[.!?])\s+/)
-        .map(f => f.trim())
+        .map((f) => f.trim())
         .filter(Boolean);
     if (frases.length <= 4) return (texto || "").trim();
     const paragrafos = [];
@@ -880,14 +1626,6 @@ function organizarParagrafos(texto) {
     return paragrafos.join("\n\n");
 }
 
-function limparFalaPrimeiraPessoa(frase) {
-    return String(frase || "")
-        .replace(/^(neste vídeo,?\s*|bom,?\s*pessoal,?\s*|galera,?\s*|agora que sabemos[^,]*,\s*|o nosso primeiro conceito[^é]*é\s*)/i, "")
-        .replace(/\b(eu vou te explicar|vamos abordar|a gente chama de|você pode colocar|vai por mim)\b/gi, "")
-        .replace(/\s{2,}/g, " ")
-        .trim();
-}
-
 function construirFallbackInteligente(item) {
     const tema = item.titulo || "Conceito Fundamental";
     const contextoBase =
@@ -895,40 +1633,51 @@ function construirFallbackInteligente(item) {
         `Estudo técnico e prático sobre ${tema}, essencial para a construção de soluções estruturadas e eficientes.`;
 
     const resumo = [
-        `Esta aula aborda de forma estruturada os fundamentos e a aplicação prática de ${tema}. ${contextoBase} O domínio desse conceito permite desenvolver raciocínio lógico sólido, organizar instruções com clareza e implementar soluções reutilizáveis e de fácil manutenção.`,
+        `Esta aula aborda de forma estruturada os fundamentos e a aplicação prática de ${tema}. ${contextoBase} O domínio desse conceito permite desenvolver raciocínio sólido, organizar processos com clareza e implementar soluções confiáveis no ambiente corporativo.`,
         "",
         "Tópicos Principais:",
-        `- Fundamentos de ${tema}: Compreensão técnica do conceito e de seu papel na arquitetura da solução.`,
-        `- Funcionamento Prático: Estruturação lógica passo a passo para aplicação sem ambiguidades.`,
-        `- Organização e Eficiência: Uso de boas práticas para tornar a implementação limpa, legível e escalável.`
+        `- Fundamentos de ${tema}: Compreensão técnica do conceito e de seu papel estratégico na solução.`,
+        `- Funcionamento Prático: Estruturação passo a passo para aplicação sem ambiguidades.`,
+        `- Qualidade e Eficiência: Adoção de boas práticas para tornar a execução limpa, auditável e escalável.`,
     ].join("\n");
 
     const resumoDetalhado = {
-        introducao: `O estudo de ${tema} constitui um pilar essencial para a construção de algoritmos e sistemas bem estruturados. ${contextoBase}\n\nCompreender como esse mecanismo opera na prática permite automatizar processos, evitar repetições desnecessárias de código e garantir que cada instrução cumpra seu propósito com precisão e previsibilidade.`,
+        objetivoAprendizagem: `Compreender a estrutura de ${tema} e aplicá-la na prática com eficiência e padronização.`,
+        introducao: `O estudo de ${tema} constitui um pilar essencial para profissionais que buscam excelência técnica e previsibilidade operacional. ${contextoBase}\n\nCompreender como esse mecanismo opera na prática permite padronizar entregas, eliminar retrabalho e garantir que cada etapa cumpra seu propósito com alto impacto.`,
         conceitosChave: [
-            `Definição Técnica de ${tema}: Mecanismo estruturado utilizado para organizar a lógica e processar informações de forma padronizada.`,
-            `Automação e Fluxo de Execução: Capacidade de controlar e executar tarefas de maneira sistemática e previsível.`,
-            `Modularização e Reutilização: Organização da lógica em blocos claros que facilitam a leitura e a manutenção do projeto.`,
-            `Escalabilidade na Prática: Aplicação direta do conceito para resolver problemas reais com menor esforço e maior confiabilidade.`
+            `Definição Técnica de ${tema}: Mecanismo estruturado utilizado para organizar processos e tratar informações de forma padronizada.`,
+            `Fluxo Operacional: Sequência lógica e determinística que assegura consistência do início ao fim da execução.`,
+            `Modularização e Reutilização: Divisão inteligente em blocos claros que facilitam a revisão e manutenção.`,
+            `Escalabilidade Corporativa: Capacidade de sustentar demandas crescentes sem perda de qualidade ou controle.`,
         ],
         exemplosPraticos: [
             {
-                titulo: `Exemplo 1: Implementação Estruturada de ${tema}`,
-                descricao: `1. Identificar o problema ou conjunto de dados que precisa ser processado.\n2. Definir a estrutura de ${tema} com parâmetros claros e condição de execução bem delimitada.\n3. Executar o bloco lógico validando a saída gerada para cada entrada.`,
-                aplicacao: `Utilizado no desenvolvimento de rotinas automatizadas, processamento de listas de dados e organização modular de sistemas.`
+                titulo: `Estruturação Prática de ${tema}`,
+                descricao: `1. Mapear os dados ou requisitos de entrada necessários.\n2. Configurar a estrutura principal de ${tema} com critérios claros de validação.\n3. Executar o fluxo e aferir se o resultado entregue cumpre o padrão esperado.`,
+                aplicacao: `Rotinas operacionais, projetos técnicos e fluxos corporativos que exigem confiabilidade.`,
             },
             {
-                titulo: `Exemplo 2: Reutilização e Otimização de Lógica`,
-                descricao: `Em vez de duplicar instruções manualmente ao longo do programa, encapsula-se a regra de negócio utilizando ${tema}, permitindo acioná-la sempre que necessário com diferentes parâmetros.`,
-                aplicacao: `Sistemas corporativos e aplicações web que exigem código limpo, padronizado e fácil de atualizar.`
-            }
+                titulo: `Padronização e Redução de Retrabalho`,
+                descricao: `Ao documentar e encapsular a lógica central usando ${tema}, toda a equipe passa a seguir o mesmo padrão de qualidade, reduzindo falhas humanas.`,
+                aplicacao: `Equipes multidisciplinares que precisam escalar entregas mantendo governança.`,
+            },
         ],
         dicasEBoasPraticas: [
-            `Utilize sempre nomes claros e descritivos ao estruturar ${tema} para facilitar a leitura do código.`,
-            `Garanta que cada bloco lógico tenha uma responsabilidade única e bem definida.`,
-            `Valide condições de parada e entradas de dados antes da execução para evitar comportamentos inesperados.`
+            `Adote nomenclaturas claras e autoexplicativas ao estruturar ${tema}.`,
+            `Mantenha cada etapa focada em uma única responsabilidade bem delimitada.`,
+            `Valide sempre os dados de entrada antes de iniciar o processamento principal.`,
         ],
-        conclusao: `O domínio de ${tema} consolida a base técnica necessária para desenvolver softwares organizados, eficientes e preparados para cenários reais de mercado.`
+        errosComuns: [
+            `Iniciar a implementação sem definir claramente os critérios de entrada e saída.`,
+            `Misturar múltiplas regras desconexas no mesmo bloco dificultando a manutenção.`,
+            `Ignorar testes com casos extremos antes de colocar a solução em produção.`,
+        ],
+        checklistPratico: [
+            `Mapeei claramente o objetivo e os insumos antes de aplicar ${tema}`,
+            `Estruturei o fluxo seguindo as boas práticas apresentadas nesta aula`,
+            `Validei o resultado final contra os erros comuns listados na matriz`,
+        ],
+        conclusao: `O domínio consistente de ${tema} eleva a maturidade técnica do profissional e garante entregas mais rápidas, seguras e alinhadas aos objetivos da organização.`,
     };
 
     const slides = {
@@ -936,77 +1685,78 @@ function construirFallbackInteligente(item) {
         subtituloCapa: contextoBase,
         slides: [
             {
-                titulo: `1. Fundamentos de ${tema}`,
+                titulo: `1. Visão Executiva: ${tema}`,
                 explicacao: contextoBase,
                 pontos: [
-                    `Papel essencial de ${tema} na construção de soluções lógicas`,
-                    "Eliminação de retrabalho e organização estruturada do código",
-                    "Base indispensável para projetos de qualquer porte"
-                ]
+                    `Papel estratégico de ${tema} na rotina profissional`,
+                    "Redução de falhas operacionais e ganho imediato de clareza",
+                    "Fundamento indispensável para evolução nos próximos módulos",
+                ],
             },
             {
-                titulo: "2. Funcionamento Passo a Passo",
-                explicacao: `A aplicação de ${tema} segue uma sequência lógica clara que garante previsibilidade na execução.`,
+                titulo: "2. Como Funciona na Prática",
+                explicacao: `A aplicação eficiente de ${tema} segue um encadeamento lógico previsível e auditável.`,
                 pontos: [
-                    "Definição clara dos dados de entrada e critérios de execução",
-                    "Processamento estruturado das instruções passo a passo",
-                    "Retorno ou apresentação padronizada do resultado obtido"
-                ]
+                    "Identificação precisa dos insumos e parâmetros iniciais",
+                    "Processamento estruturado seguindo regras claras de negócio",
+                    "Validação objetiva do resultado entregue",
+                ],
             },
             {
-                titulo: "3. Aplicação Prática e Boas Práticas",
-                explicacao: `Implementar ${tema} seguindo boas práticas eleva a qualidade e a manutenibilidade do sistema.`,
+                titulo: "3. Boas Práticas & Próximos Passos",
+                explicacao: `Consolidar ${tema} com disciplina técnica diferencia entregas amadoras de soluções corporativas.`,
                 pontos: [
-                    "Código mais limpo, legível e fácil de dar manutenção",
-                    "Reutilização inteligente de blocos lógicos em diferentes partes do sistema",
-                    "Prevenção de erros por meio de estruturas bem delimitadas"
-                ]
-            }
-        ]
+                    "Padronização que facilita colaboração entre áreas",
+                    "Prevenção proativa das armadilhas mais recorrentes",
+                    "Aplicação imediata no seu fluxo de trabalho atual",
+                ],
+            },
+        ],
     };
 
     const quiz = {
-        enunciado: `Qual é o principal benefício técnico de utilizar ${tema} no desenvolvimento de programas?`,
-        alternativaA: `Organizar a lógica de forma estruturada, permitindo automatizar processos e reutilizar código com eficiência.`,
-        alternativaB: "Desativar a verificação de tipos e remover todas as variáveis da memória principal.",
-        alternativaC: "Substituir o fluxo de execução por arquivos estáticos sem processamento lógico.",
-        alternativaD: "Impedir que o programa receba parâmetros ou execute instruções sequenciais.",
-        respostaCorreta: 1
+        enunciado: `Qual é o principal ganho prático ao aplicar corretamente ${tema} em um ambiente profissional?`,
+        alternativaA: `Estruturar o fluxo de trabalho com clareza, garantindo previsibilidade, reutilização e menor índice de retrabalho.`,
+        alternativaB: "Eliminar a necessidade de validar dados de entrada ou acompanhar indicadores de qualidade.",
+        alternativaC: "Substituir completamente o planejamento técnico por tentativas manuais sem padrão.",
+        alternativaD: "Restringir a colaboração da equipe impedindo qualquer revisão futura do processo.",
+        respostaCorreta: 1,
     };
 
     const documentacaoTecnica = {
-        especificacaoCompleta: `Esta documentação técnica serve como guia completo de referência sobre ${tema}. ${contextoBase}\n\nQuando utilizado em sistemas de software, ${tema} garante que o fluxo de informações e regras de negócio siga padrões bem definidos, facilitando o diagnóstico de problemas, a leitura do código por outros desenvolvedores e a evolução contínua da aplicação.`,
+        especificacaoCompleta: `Esta documentação oficial consolida as especificações e diretrizes operacionais sobre ${tema}. ${contextoBase}\n\nEm cenários corporativos, a adoção rigorosa de ${tema} assegura rastreabilidade, facilita a integração entre profissionais do time e reduz drasticamente o tempo gasto na resolução de incidentes.`,
+        arquiteturaEFluxo: `Fluxo recomendado: Recepção e validação dos parâmetros iniciais -> Aplicação das regras centrais de ${tema} -> Verificação de integridade e entrega do resultado consolidado.`,
         regrasESintaxe: [
-            `Regra de Definição: Toda estrutura de ${tema} deve ser declarada de forma explícita e sem ambiguidades antes de seu uso.`,
-            `Ordem de Execução: O processamento ocorre de maneira sequencial e determinística conforme os parâmetros informados.`,
-            `Escopo e Organização: Mantenha os dados e instruções agrupados de acordo com sua responsabilidade lógica.`,
-            `Validação de Entrada e Saída: Certifique-se de que os valores manipulados respeitem os tipos esperados pelo sistema.`
+            `Clareza de Escopo: Toda implementação de ${tema} deve declarar explicitamente sua finalidade e limites.`,
+            `Determinismo: Entradas idênticas devem produzir resultados consistentes e auditáveis.`,
+            `Isolamento de Responsabilidade: Evite acoplamento excessivo entre etapas independentes.`,
+            `Validação Preventiva: Trate exceções e entradas incompletas logo no início do fluxo.`,
         ],
         guiaPassoAPasso: [
-            `Analisar o requisito do problema e identificar quais dados serão manipulados por ${tema}.`,
-            `Declarar a estrutura inicial seguindo a convenção de nomenclatura clara da linguagem.`,
-            `Implementar a sequência lógica de processamento verificando cada condição necessária.`,
-            `Testar o funcionamento com casos reais e validar se o resultado retornado atende ao objetivo.`
+            `Levantar os requisitos e confirmar quais variáveis são impactadas por ${tema}.`,
+            `Estruturar o modelo base respeitando os padrões adotados pela organização.`,
+            `Executar um teste controlado validando cada saída intermediária.`,
+            `Documentar os aprendizados e liberar para uso recorrente da equipe.`,
         ],
         perguntasFrequentes: [
             {
-                pergunta: `Quando devo utilizar ${tema} em um projeto real?`,
-                resposta: `Sempre que for necessário organizar instruções de forma estruturada, evitar repetição manual de tarefas ou garantir que o sistema tome decisões previsíveis com base nos dados recebidos.`
+                pergunta: `Em qual momento do projeto devo aplicar ${tema}?`,
+                resposta: `Sempre que houver necessidade de padronizar uma rotina crítica, evitar retrabalho manual ou garantir previsibilidade nas entregas da equipe.`,
             },
             {
-                pergunta: `Qual é o erro mais comum ao começar a aplicar ${tema}?`,
-                resposta: `O erro mais comum é tentar escrever o código diretamente sem antes planejar a sequência lógica dos passos ou esquecer de validar os valores de entrada.`
+                pergunta: `Qual é a falha mais comum ao iniciar com ${tema}?`,
+                resposta: `Pular a etapa de definição dos critérios de entrada, o que gera ajustes corretivos desnecessários nas fases seguintes.`,
             },
             {
-                pergunta: `Como saber se a implementação de ${tema} está bem estruturada?`,
-                resposta: `Uma implementação bem estruturada é aquela fácil de ler, onde cada etapa cumpre uma função clara e pode ser reutilizada ou ajustada sem quebrar o restante do programa.`
-            }
+                pergunta: `Como medir se ${tema} foi bem implementado?`,
+                resposta: `Pela clareza de leitura por outro membro da equipe, pela ausência de retrabalho e pela facilidade de manutenção futura.`,
+            },
         ],
         glossario: [
-            `${tema}: Conceito central da aula voltado à organização e execução estruturada da lógica do programa.`,
-            `Fluxo de Execução: Ordem exata em que as instruções são processadas pelo computador.`,
-            `Manutenibilidade: Facilidade com que um código pode ser compreendido, corrigido ou evoluído.`
-        ]
+            `${tema}: Estrutura técnica central abordada neste módulo para organização e execução eficiente.`,
+            `Fluxo Determinístico: Processo cuja sequência de etapas produz resultados previsíveis e confiáveis.`,
+            `Governança Técnica: Conjunto de boas práticas que garantem qualidade e padronização contínua.`,
+        ],
     };
 
     return {
@@ -1015,7 +1765,7 @@ function construirFallbackInteligente(item) {
         resumoDetalhado,
         documentacaoTecnica,
         slides,
-        quiz
+        quiz,
     };
 }
 
@@ -1023,7 +1773,7 @@ function formatarTopicosSlidesTexto(dadosSlides) {
     if (!dadosSlides || !Array.isArray(dadosSlides.slides)) return "";
     return dadosSlides.slides
         .map((s, idx) => {
-            const pts = (s.pontos || []).map(p => `  • ${p}`).join("\n");
+            const pts = (s.pontos || []).map((p) => `  • ${p}`).join("\n");
             return `${idx + 1}. ${s.titulo || "Slide"}\n${pts}`;
         })
         .join("\n\n");
@@ -1069,7 +1819,7 @@ function extrairItensDeEntrada(entrada) {
 
                 const transcricao =
                     dadosShort.full_text ||
-                    (dadosShort.segments || []).map(seg => seg.text.trim()).join(" ") ||
+                    (dadosShort.segments || []).map((seg) => seg.text.trim()).join(" ") ||
                     s.hook_sentence ||
                     s.title;
 
@@ -1084,7 +1834,7 @@ function extrairItensDeEntrada(entrada) {
                     tempoFim: dadosShort.end_time ?? s.end_time ?? 0,
                     hook: s.hook_sentence || dadosShort.hook_sentence || "",
                     contexto: s.virality_reason || dadosShort.virality_reason || "",
-                    transcricao
+                    transcricao,
                 };
             });
         }
@@ -1092,7 +1842,7 @@ function extrairItensDeEntrada(entrada) {
         if (bruto.full_text || bruto.clip_path) {
             const transcricao =
                 bruto.full_text ||
-                (bruto.segments || []).map(seg => seg.text.trim()).join(" ") ||
+                (bruto.segments || []).map((seg) => seg.text.trim()).join(" ") ||
                 bruto.title ||
                 "Aula REMIXE";
             return [
@@ -1107,13 +1857,73 @@ function extrairItensDeEntrada(entrada) {
                     tempoFim: bruto.end_time ?? 0,
                     hook: bruto.hook_sentence || "",
                     contexto: bruto.virality_reason || "",
-                    transcricao
-                }
+                    transcricao,
+                },
             ];
         }
     }
 
     return null;
+}
+
+function construirPromptExecutivoAula(item) {
+    const payloadPrompt = [
+        {
+            index: item.index,
+            titulo: item.titulo,
+            curso: item.tituloCurso,
+            gancho: item.hook,
+            contexto: item.contexto,
+            transcricao: (item.transcricao || "").substring(0, 10000),
+        },
+    ];
+
+    return `Você é um Autor Executivo de E-books Corporativos e Designer Instrucional Sênior da plataforma REMIXE.
+Abaixo está a transcrição de uma aula corporativa. Sua missão é produzir um PACOTE MULTIMODAL DE EXCELÊNCIA (nível apostila executiva, documentação oficial, deck 16:9 e avaliação).
+
+REGRAS CRÍTICAS DE REDAÇÃO:
+1. PROIBIDO COPIAR FALAS COLOQUIAIS OU USAR 1ª PESSOA: Jamais escreva "Neste vídeo", "galera", "pessoal", "eu vou mostrar". Reescreva tudo em 3ª pessoa com linguagem clara, elegante, prática e profissional.
+2. PROFUNDIDADE REAL: Extraia todos os conceitos técnicos, números, passos, ferramentas, exemplos e relações de causa e efeito ensinados na aula.
+
+Retorne ESTRITAMENTE um objeto JSON válido com a chave "aulas" contendo um array com 1 elemento possuindo:
+- "index": ${item.index}
+- "resumo": Resumo executivo em 2 parágrafos densos e claros, seguido de quebra de linha com "Tópicos Principais:" e 4 tópicos conceituais iniciados por hífen (-), sem asteriscos (*)
+- "resumoDetalhado": Objeto completo para o E-book / Apostila Executiva em PDF contendo OBRIGATORIAMENTE:
+  - "objetivoAprendizagem": 1 frase clara descrevendo a competência prática que o colaborador dominará nesta aula
+  - "introducao": 2 a 3 parágrafos didáticos contextualizando o tema, por que ele importa e como funciona na prática
+  - "conceitosChave": Array com 4 conceitos estruturados SEMPRE no formato "Nome do Conceito: Explicação clara, rica e objetiva"
+  - "exemplosPraticos": Array com 2 casos práticos reais (incluindo código, fórmula, diálogo ou roteiro estruturado quando aplicável), cada um com:
+    - "titulo": Nome claro do caso prático
+    - "descricao": Passo a passo ou bloco técnico detalhado (use quebras de linha \\n para estruturar etapas ou código)
+    - "aplicacao": Onde isso gera resultado concreto na empresa
+  - "dicasEBoasPraticas": Array com 3 recomendações práticas de alto impacto
+  - "errosComuns": Array com 3 erros ou armadilhas frequentes que devem ser evitados sobre este tema
+  - "checklistPratico": Array com 4 ações práticas curtas de verificação para o colaborador aplicar imediatamente no trabalho
+  - "conclusao": Parágrafo final de síntese executiva
+- "slides": Objeto para o Deck de Apresentação 16:9 contendo:
+  - "tituloCapa": Título impactante da aula
+  - "subtituloCapa": Subtítulo executivo da competência desenvolvida
+  - "slides": Array com 6 slides completos (1. Contextualização & Objetivo, 2. Conceitos Essenciais, 3. Arquitetura / Como Funciona, 4. Caso Prático Passo a Passo, 5. Boas Práticas vs. Erros Comuns, 6. Checklist & Síntese Executiva), cada um com:
+    - "titulo": Título do slide
+    - "explicacao": Síntese clara em 2 frases
+    - "pontos": Array com 3 tópicos objetivos e ricos
+- "quiz": Questão desafiadora e prática sobre a aula:
+  - "enunciado": Pergunta clara sobre situação prática ou conceito central da aula
+  - "alternativaA": Opção A
+  - "alternativaB": Opção B
+  - "alternativaC": Opção C
+  - "alternativaD": Opção D
+  - "respostaCorreta": Inteiro de 1 a 4
+- "documentacaoTecnica": Objeto com o Manual Oficial de Consulta em PDF contendo:
+  - "especificacaoCompleta": 2 a 3 parágrafos técnicos detalhando funcionamento, regras e fundamentos do tema
+  - "arquiteturaEFluxo": 1 parágrafo descrevendo o fluxo operacional ponta a ponta (Entrada -> Processamento -> Resultado)
+  - "regrasESintaxe": Array com 4 diretrizes no formato "Nome da Regra: Especificação técnica completa"
+  - "guiaPassoAPasso": Array com 4 etapas práticas numeradas de implementação
+  - "perguntasFrequentes": Array com 3 dúvidas reais contendo "pergunta" e "resposta"
+  - "glossario": Array com 4 termos técnicos no formato "Termo: Definição clara e precisa".
+
+AULA:
+${JSON.stringify(payloadPrompt)}`;
 }
 
 async function main() {
@@ -1131,17 +1941,25 @@ async function main() {
         let textoExtraido = "";
         let tituloBase = path.basename(entrada, path.extname(entrada));
         if (entrada.toLowerCase().endsWith(".pdf")) {
-            textoExtraido = await extrairTextoPDF(entrada);
-        } else if (entrada.toLowerCase().endsWith(".pptx")) {
-            textoExtraido = await extrairTextoPPTX(entrada);
-        } else {
-            textoExtraido = `Conteúdo da aula ${tituloBase}`;
-        }
-        itens = [
-            {
-                index: 1,
+            const pdfData = await extrairTextoPDF(entrada);
+            textoExtraido = pdfData.texto || "";
+            if (textoExtraido.replace(/\[Página \d+\]/g, "").trim().length < 300) {
+                console.log("[PROGRESSO_IA] 1/1 | PDF visual/escaneado detectado — lendo via IA multimodal...");
+                const textoOcrIa = await extrairTextoPdfViaGeminiMultimodal(entrada, tituloBase);
+                if (textoOcrIa) {
+                    textoExtraido = textoOcrIa;
+                }
+            }
+            const modulosPdf = await segmentarDocumentoPdfEmModulos(
+                tituloBase,
+                pdfData.paginas,
+                textoExtraido,
+                pastaSaida
+            );
+            itens = modulosPdf.map((mod) => ({
+                index: mod.index,
                 recursoId: null,
-                titulo: tituloBase,
+                titulo: mod.titulo,
                 tituloCurso: tituloBase,
                 clipUrl: entrada,
                 urlVideoOriginal: "",
@@ -1149,82 +1967,73 @@ async function main() {
                 tempoFim: 0,
                 hook: "",
                 contexto: "",
-                transcricao: textoExtraido || `Conteúdo educacional: ${tituloBase}`
-            }
-        ];
+                transcricao: mod.conteudo || `Conteúdo educacional: ${mod.titulo}`,
+            }));
+        } else if (entrada.toLowerCase().endsWith(".pptx")) {
+            textoExtraido = await extrairTextoPPTX(entrada);
+            itens = [
+                {
+                    index: 1,
+                    recursoId: null,
+                    titulo: tituloBase,
+                    tituloCurso: tituloBase,
+                    clipUrl: entrada,
+                    urlVideoOriginal: "",
+                    tempoInicio: 0,
+                    tempoFim: 0,
+                    hook: "",
+                    contexto: "",
+                    transcricao: textoExtraido || `Conteúdo educacional: ${tituloBase}`,
+                },
+            ];
+        } else {
+            textoExtraido = `Conteúdo da aula ${tituloBase}`;
+            itens = [
+                {
+                    index: 1,
+                    recursoId: null,
+                    titulo: tituloBase,
+                    tituloCurso: tituloBase,
+                    clipUrl: entrada,
+                    urlVideoOriginal: "",
+                    tempoInicio: 0,
+                    tempoFim: 0,
+                    hook: "",
+                    contexto: "",
+                    transcricao: textoExtraido,
+                },
+            ];
+        }
     }
 
-    // Chama o Gemini aula por aula (1 por vez) para garantir máxima qualidade sem timeout
+    // Processamento paralelo controlado (até 3 módulos simultâneos com Round-Robin nas chaves!)
     const mapaIA = new Map();
-    const TAMANHO_LOTE = 1;
+    const CONCORRENCIA_IA = Math.min(3, Math.max(1, itens.length));
+    let concluidosIa = 0;
 
-    for (let ini = 0; ini < itens.length; ini += TAMANHO_LOTE) {
-        const lote = itens.slice(ini, ini + TAMANHO_LOTE);
-        console.log(`[PROGRESSO_IA] ${ini + 1}/${itens.length} | ${lote[0]?.titulo || "Módulo"}`);
-        try {
-            const payloadPrompt = lote.map(it => ({
-                index: it.index,
-                titulo: it.titulo,
-                curso: it.tituloCurso,
-                gancho: it.hook,
-                contexto: it.contexto,
-                transcricao: (it.transcricao || "").substring(0, 2800)
-            }));
-
-            const promptLote = `Você é um autor de livros didáticos e professor especialista da plataforma corporativa REMIXE.
-Abaixo está a transcrição de uma videoaula. Sua missão é criar o MATERIAL DE RESUMO E APOIO DIDÁTICO sobre o assunto ensinado.
-
-REGRAS CRÍTICAS DE REDAÇÃO:
-1. PROIBIDO COPIAR A TRANSCRIÇÃO OU USAR FALAS EM PRIMEIRA PESSOA: NUNCA escreva frases como "Neste vídeo eu vou te explicar", "galera", "como vimos aqui" e NUNCA pegue frases literais da fala do vídeo para colocar como tópicos!
-2. SÍNTESE E REESCRITA DIDÁTICA: Transforme o que foi falado em um texto técnico-didático impessoal, claro, estruturado e enriquecedor (estilo apostila/documentação de referência).
-3. TÓPICOS CONCEITUAIS REAIS: Cada tópico deve ser um conceito estruturado (ex: "Definição de Algoritmo: Sequência finita e lógica de passos para resolver um problema"), e não uma fala solta do locutor.
-
-Retorne ESTRITAMENTE um objeto JSON válido com a chave "aulas" contendo um array onde cada elemento possui:
-- "index": Número inteiro correspondente ao index da aula
-- "resumo": Resumo didático em 2 parágrafos (reescrito com suas próprias palavras em 3ª pessoa, apoiando 100% os conceitos ensinados no vídeo sem copiar a fala literal), seguido de quebra de linha com "Tópicos Principais:" e 3 a 4 tópicos conceituais em hífens (-), sem asteriscos (*)
-- "resumoDetalhado": Objeto completo para o PDF de Resumo da aula contendo OBRIGATORIAMENTE:
-  - "introducao": 2 parágrafos didáticos e enriquecedores explicando em profundidade o conceito central da aula, sua definição técnica e sua utilidade prática (reescrito em estilo de apostila, sem copiar a transcrição)
-  - "conceitosChave": Array com 4 conceitos estruturados no formato "Nome do Conceito: Explicação clara e objetiva do funcionamento" (NUNCA use falas do vídeo!)
-  - "exemplosPraticos": Array OBRIGATÓRIO com 2 exemplos práticos de aplicação real do tema da aula, onde cada exemplo é um objeto com:
-    - "titulo": Nome claro do exemplo prático (ex: "Exemplo 1: Algoritmo de Autenticação de Usuário", "Exemplo 2: Declaração e Manipulação de Variáveis em JavaScript")
-    - "descricao": Explicação passo a passo do exemplo (incluindo código ou lógica estruturada)
-    - "aplicacao": Onde e como esse conceito é aplicado em projetos reais
-  - "dicasEBoasPraticas": Array com 3 boas práticas técnicas e recomendações importantes sobre o tema
-  - "conclusao": Parágrafo final sintetizando o aprendizado essencial da aula
-- "slides": Objeto para a Apresentação completa da aula contendo:
-  - "tituloCapa": Título da aula
-  - "subtituloCapa": Subtítulo descritivo do que o aluno dominará nesta aula
-  - "slides": Array com 5 slides completos cobrindo todo o assunto da aula (1. Fundamentos e Conceito, 2. Como Funciona Passo a Passo, 3. Exemplo Prático Detalhado, 4. Regras Técnicas e Estrutura, 5. Boas Práticas e Aplicação Real), onde CADA slide tem:
-    - "titulo": Título do slide
-    - "explicacao": Parágrafo explicativo didático (2 frases completas)
-    - "pontos": Array com 3 tópicos conceituais detalhados
-- "quiz": Uma questão de múltipla escolha específica sobre o que foi ensinado NAQUELA aula, com:
-  - "enunciado": Pergunta objetiva sobre o conteúdo específico da aula
-  - "alternativaA": Texto da opção A
-  - "alternativaB": Texto da opção B
-  - "alternativaC": Texto da opção C
-  - "alternativaD": Texto da opção D
-  - "respostaCorreta": Número inteiro de 1 a 4 indicando a alternativa correta
-- "documentacaoTecnica": Objeto com o Manual de Consulta e Documentação Técnica oficial da aula contendo:
-  - "especificacaoCompleta": 2 parágrafos técnicos detalhando em profundidade o funcionamento, arquitetura lógica e regras do tema ensinado na aula (em 3ª pessoa, estilo documentação técnica oficial)
-  - "regrasESintaxe": Array com 4 regras técnicas, sintaxes ou especificações detalhadas sobre o assunto da aula
-  - "guiaPassoAPasso": Array com 4 passos práticos e detalhados ensinando como implementar e utilizar esse conceito do zero
-  - "perguntasFrequentes": Array com 3 dúvidas reais e específicas sobre o tema desta aula, onde cada item tem "pergunta" e "resposta" técnica esclarecedora
-  - "glossario": Array com 4 termos técnicos da aula no formato "Termo: Definição técnica clara e completa".
-
-AULA:
-${JSON.stringify(payloadPrompt)}`;
-
-            const respostaIA = chamarGeminiViaPython(promptLote, pastaSaida);
-            const listaAulasIA = Array.isArray(respostaIA?.aulas) ? respostaIA.aulas : [];
-            for (const a of listaAulasIA) {
-                if (a && a.index != null) {
-                    mapaIA.set(Number(a.index), a);
+    for (let ini = 0; ini < itens.length; ini += CONCORRENCIA_IA) {
+        const fatia = itens.slice(ini, ini + CONCORRENCIA_IA);
+        await Promise.all(
+            fatia.map(async (it) => {
+                console.log(`[PROGRESSO_IA] ${Math.min(itens.length, concluidosIa + 1)}/${itens.length} | ${it.titulo || "Módulo"}`);
+                try {
+                    const promptAula = construirPromptExecutivoAula(it);
+                    const respostaIA = await chamarMotorIaNativo(promptAula, pastaSaida);
+                    const listaAulasIA = Array.isArray(respostaIA?.aulas) ? respostaIA.aulas : [];
+                    for (const a of listaAulasIA) {
+                        if (a && a.index != null) {
+                            mapaIA.set(Number(a.index), a);
+                        } else if (a) {
+                            mapaIA.set(Number(it.index), a);
+                        }
+                    }
+                } catch (e) {
+                    console.error(`Aviso IA no módulo ${it.index}:`, e.message);
+                } finally {
+                    concluidosIa += 1;
                 }
-            }
-        } catch (e) {
-            console.error(`Aviso no lote ${ini + 1}:`, e.message);
-        }
+            })
+        );
     }
 
     const pastaApresentacoes = path.join(pastaSaida, "apresentacoes");
@@ -1249,11 +2058,11 @@ ${JSON.stringify(payloadPrompt)}`;
         const resumoFinal = dadosIA.resumo || fallback.resumo;
         const resumoDetalhadoFinal =
             dadosIA.resumoDetalhado && dadosIA.resumoDetalhado.introducao
-                ? dadosIA.resumoDetalhado
+                ? { ...fallback.resumoDetalhado, ...dadosIA.resumoDetalhado }
                 : fallback.resumoDetalhado;
         const documentacaoFinal =
             dadosIA.documentacaoTecnica && dadosIA.documentacaoTecnica.especificacaoCompleta
-                ? dadosIA.documentacaoTecnica
+                ? { ...fallback.documentacaoTecnica, ...dadosIA.documentacaoTecnica }
                 : fallback.documentacaoTecnica;
         const slidesFinal = dadosIA.slides && Array.isArray(dadosIA.slides.slides) ? dadosIA.slides : fallback.slides;
         const quizFinal = dadosIA.quiz && dadosIA.quiz.enunciado ? dadosIA.quiz : fallback.quiz;
@@ -1268,18 +2077,11 @@ ${JSON.stringify(payloadPrompt)}`;
         const caminhoPdfDocumentacao = path.join(pastaDocumentacoes, `documentacao-${nomeBase}.pdf`);
         const nomeAudio = `audio-${nomeBase}.mp3`;
 
-        await gerarDocumentacaoPDF(
-            documentacaoFinal,
-            resumoDetalhadoFinal,
-            item,
-            caminhoPdfDocumentacao
-        );
-        await gerarResumoPDF(
-            resumoDetalhadoFinal,
-            item,
-            caminhoPdfResumo
-        );
-        await gerarSlidesPDF(slidesFinal, caminhoPdfApresentacao);
+        await Promise.all([
+            gerarDocumentacaoPDF(documentacaoFinal, resumoDetalhadoFinal, item, caminhoPdfDocumentacao),
+            gerarResumoPDF(resumoDetalhadoFinal, item, caminhoPdfResumo),
+            gerarSlidesPDF(slidesFinal, caminhoPdfApresentacao),
+        ]);
         const caminhoAudio = await gerarAudioResumo(resumoFinal, pastaAudios, nomeAudio);
 
         resultadosShorts.push({
@@ -1303,8 +2105,8 @@ ${JSON.stringify(payloadPrompt)}`;
                 alternativaB: quizFinal.alternativaB,
                 alternativaC: quizFinal.alternativaC,
                 alternativaD: quizFinal.alternativaD,
-                respostaCorreta: Number(quizFinal.respostaCorreta) || 1
-            }
+                respostaCorreta: Number(quizFinal.respostaCorreta) || 1,
+            },
         });
     }
 
@@ -1318,15 +2120,15 @@ ${JSON.stringify(payloadPrompt)}`;
         pdfResumo: primeiro.pdfResumo || "",
         slides: primeiro.slides || "",
         audioResumo: primeiro.audioResumo || "",
-        quiz: primeiro.quiz || null
+        quiz: primeiro.quiz || null,
     };
 
     fs.writeFileSync(saidaJson, JSON.stringify(resultadoFinal, null, 2), "utf-8");
-    console.log(`Materiais gerados com sucesso para ${resultadosShorts.length} aula(s):`, saidaJson);
+    console.log(`Materiais executivos gerados com sucesso para ${resultadosShorts.length} aula(s):`, saidaJson);
 }
 
 if (process.argv[2] && process.argv[3]) {
-    main().catch(err => {
+    main().catch((err) => {
         console.error("Erro fatal em gerar_materiais.js:", err);
         process.exit(1);
     });

@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import Style from "./feedbackAula.module.css";
+import { useEffect, useState } from"react";
+import Style from"./feedbackAula.module.css";
 import {
   CATEGORIAS_REPORTE,
   MAPA_CATEGORIAS,
@@ -8,7 +8,7 @@ import {
   enviarReporteErroAula,
   formatarDataHoraCurta,
   sugerirCategoriaPorAba,
-} from "../../utils/feedbacksApi";
+} from"../../utils/feedbacksApi";
 
 function ReportarErroModal({
   aberto,
@@ -17,7 +17,7 @@ function ReportarErroModal({
   recursoAtual,
   indiceAula,
   abaOrigem,
-  enunciadoQuestao = "",
+  enunciadoQuestao ="",
   reportesDaAula = [],
   usuarioId,
   onFechar,
@@ -33,7 +33,7 @@ function ReportarErroModal({
   useEffect(() => {
     if (!aberto) return;
     const onKeyDown = (e) => {
-      if (e.key === "Escape" && !enviando) {
+      if (e.key ==="Escape" && !enviando) {
         onFechar();
       }
     };
@@ -43,7 +43,7 @@ function ReportarErroModal({
 
   if (!aberto || !recursoAtual) return null;
 
-  const nomeAba = ROTULOS_ABA_ORIGEM[abaOrigem] || abaOrigem || "Aula";
+  const nomeAba = ROTULOS_ABA_ORIGEM[abaOrigem] || abaOrigem ||"Aula";
 
   const handleEnviar = async (e) => {
     e.preventDefault();
@@ -66,21 +66,21 @@ function ReportarErroModal({
         recursoId: recursoAtual.id,
         alunoId: usuarioId,
         categoria,
-        abaOrigem: abaOrigem || "original",
+        abaOrigem: abaOrigem ||"original",
         enunciadoQuestao: enunciadoQuestao || null,
         descricao: descricao.trim(),
       });
       onEnviado?.(criado);
       onFechar();
     } catch (err) {
-      setErro(err.message || "Erro ao registrar reporte.");
+      setErro(err.message ||"Erro ao registrar reporte.");
     } finally {
       setEnviando(false);
     }
   };
 
   return (
-    <div
+<div
       className={Style.modalBackdrop}
       onClick={(e) => {
         if (e.target === e.currentTarget && !enviando) {
@@ -91,87 +91,87 @@ function ReportarErroModal({
       aria-modal="true"
       aria-labelledby="titulo-modal-reporte"
     >
-      <div className={Style.modalDialog}>
-        <div className={Style.modalHeader}>
-          <div>
-            <h3 id="titulo-modal-reporte" className={Style.modalTitle}>
-              ⚑ Reportar erro no material ou questão
-            </h3>
-            <p className={Style.modalSubtitle}>
+<div className={Style.modalDialog}>
+<div className={Style.modalHeader}>
+<div>
+<h3 id="titulo-modal-reporte" className={Style.modalTitle}>
+              Reportar erro no material ou questão
+</h3>
+<p className={Style.modalSubtitle}>
               Seu aviso vai direto para o painel do gestor da organização.
-            </p>
-          </div>
-          <button
+</p>
+</div>
+<button
             type="button"
             className={Style.closeBtn}
             onClick={onFechar}
             disabled={enviando}
             aria-label="Fechar modal"
           >
-            ✕
-          </button>
-        </div>
+            
+</button>
+</div>
 
-        <form onSubmit={handleEnviar} style={{ display: "contents" }}>
-          <div className={Style.modalBody}>
-            <div className={Style.contextPill}>
-              <strong>{cursoTitulo || "Curso"}</strong> •{" "}
-              {indiceAula >= 0 ? `Aula ${indiceAula + 1}: ` : ""}
-              {recursoAtual.titulo} • Aba: <strong>{nomeAba}</strong>
-            </div>
+<form onSubmit={handleEnviar} style={{ display:"contents" }}>
+<div className={Style.modalBody}>
+<div className={Style.contextPill}>
+<strong>{cursoTitulo ||"Curso"}</strong> •{""}
+              {indiceAula >= 0 ?`Aula ${indiceAula + 1}:` :""}
+              {recursoAtual.titulo} • Aba:<strong>{nomeAba}</strong>
+</div>
 
             {enunciadoQuestao && (
-              <div className={Style.questionQuote}>
-                <strong>Questão sinalizada automaticamente:</strong>
-                <div style={{ marginTop: "4px" }}>{enunciadoQuestao}</div>
-              </div>
+<div className={Style.questionQuote}>
+<strong>Questão sinalizada automaticamente:</strong>
+<div style={{ marginTop:"4px" }}>{enunciadoQuestao}</div>
+</div>
             )}
 
-            <div>
-              <p
+<div>
+<p
                 style={{
-                  margin: "0 0 8px",
-                  fontSize: "0.84rem",
-                  fontWeight: "700",
-                  color: "var(--rx-text-secondary)",
+                  margin:"0 0 8px",
+                  fontSize:"0.84rem",
+                  fontWeight:"700",
+                  color:"var(--rx-text-secondary)",
                 }}
               >
                 Qual tipo de problema você encontrou?
-              </p>
-              <div className={Style.categoryGrid}>
+</p>
+<div className={Style.categoryGrid}>
                 {CATEGORIAS_REPORTE.map((item) => {
                   const ativo = categoria === item.valor;
                   return (
-                    <button
+<button
                       key={item.valor}
                       type="button"
-                      className={`${Style.catBtn} ${ativo ? Style.catBtnActive : ""}`}
+                      className={`${Style.catBtn} ${ativo ? Style.catBtnActive :""}`}
                       onClick={() => setCategoria(item.valor)}
                     >
-                      <span className={Style.catBtnTop}>
+<span className={Style.catBtnTop}>
                         {item.icone} {item.rotulo}
-                      </span>
-                      <span className={Style.catBtnDesc}>{item.desc}</span>
-                    </button>
+</span>
+<span className={Style.catBtnDesc}>{item.desc}</span>
+</button>
                   );
                 })}
-              </div>
-            </div>
+</div>
+</div>
 
-            <div>
-              <label
+<div>
+<label
                 htmlFor="descricao-reporte-erro"
                 style={{
-                  display: "block",
-                  marginBottom: "6px",
-                  fontSize: "0.84rem",
-                  fontWeight: "700",
-                  color: "var(--rx-text-secondary)",
+                  display:"block",
+                  marginBottom:"6px",
+                  fontSize:"0.84rem",
+                  fontWeight:"700",
+                  color:"var(--rx-text-secondary)",
                 }}
               >
                 Detalhe o ocorrido
-              </label>
-              <textarea
+</label>
+<textarea
                 id="descricao-reporte-erro"
                 className={Style.commentTextarea}
                 value={descricao}
@@ -179,72 +179,72 @@ function ReportarErroModal({
                 placeholder="Ex.: O PDF de apresentação não carrega na tela, ou na questão 1 a alternativa B também está correta..."
                 rows={4}
               />
-            </div>
+</div>
 
-            {erro && <div className={Style.msgErr}>{erro}</div>}
+            {erro &&<div className={Style.msgErr}>{erro}</div>}
 
             {reportesDaAula.length > 0 && (
-              <div className={Style.myReportsWrap}>
-                <p className={Style.myReportsHeading}>
+<div className={Style.myReportsWrap}>
+<p className={Style.myReportsHeading}>
                   Seus reportes já enviados nesta aula ({reportesDaAula.length})
-                </p>
+</p>
                 {reportesDaAula.map((rep) => {
                   const cat = MAPA_CATEGORIAS[rep.categoria] || {
-                    icone: "⚑",
+                    icone:"",
                     rotulo: rep.categoria,
                   };
                   const st = STATUS_REPORTE_META[rep.status] || {
                     rotulo: rep.status,
-                    classe: "statusAberto",
+                    classe:"statusAberto",
                   };
                   return (
-                    <div key={rep.id} className={Style.myReportItem}>
-                      <div className={Style.myReportTop}>
-                        <span className={Style.catTag}>
+<div key={rep.id} className={Style.myReportItem}>
+<div className={Style.myReportTop}>
+<span className={Style.catTag}>
                           {cat.icone} {cat.rotulo}
-                        </span>
-                        <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                          <span className={Style.dateText}>
+</span>
+<div style={{ display:"flex", alignItems:"center", gap:"8px" }}>
+<span className={Style.dateText}>
                             {formatarDataHoraCurta(rep.criadoEm)}
-                          </span>
-                          <span className={`${Style.statusPill} ${Style[st.classe]}`}>
+</span>
+<span className={`${Style.statusPill} ${Style[st.classe]}`}>
                             {st.rotulo}
-                          </span>
-                        </div>
-                      </div>
-                      <p className={Style.myReportDesc}>{rep.descricao}</p>
+</span>
+</div>
+</div>
+<p className={Style.myReportDesc}>{rep.descricao}</p>
                       {rep.observacaoGestor && (
-                        <p className={Style.managerReply}>
-                          <strong>Retorno do gestor:</strong> {rep.observacaoGestor}
-                        </p>
+<p className={Style.managerReply}>
+<strong>Retorno do gestor:</strong> {rep.observacaoGestor}
+</p>
                       )}
-                    </div>
+</div>
                   );
                 })}
-              </div>
+</div>
             )}
-          </div>
+</div>
 
-          <div className={Style.modalFooter}>
-            <button
+<div className={Style.modalFooter}>
+<button
               type="button"
               className={Style.cancelBtn}
               onClick={onFechar}
               disabled={enviando}
             >
               Cancelar
-            </button>
-            <button
+</button>
+<button
               type="submit"
               className={Style.dangerSubmitBtn}
               disabled={enviando || !usuarioId}
             >
-              {enviando ? "Enviando..." : "Enviar para o gestor"}
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+              {enviando ?"Enviando..." :"Enviar para o gestor"}
+</button>
+</div>
+</form>
+</div>
+</div>
   );
 }
 

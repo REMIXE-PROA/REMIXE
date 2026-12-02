@@ -34,14 +34,23 @@ public class QuizDinamicoService {
 
     private volatile List<String> cachedGeminiKeys;
     private volatile String cachedGeminiModel;
+    private volatile String cachedOpenAiKey;
+    private volatile String cachedOpenAiModel;
+    private volatile String cachedGroqKey;
+    private volatile String cachedGroqModel;
+    private final java.util.concurrent.atomic.AtomicInteger roundRobinCursor = new java.util.concurrent.atomic.AtomicInteger(0);
 
     private void carregarConfigGemini() {
-        if (cachedGeminiKeys != null && !cachedGeminiKeys.isEmpty()) {
+        if (cachedGeminiKeys != null) {
             return;
         }
         String keysRaw = System.getenv("GEMINI_API_KEYS");
         String singleKey = System.getenv("GEMINI_API_KEY");
         String model = System.getenv("GEMINI_MODEL");
+        String openAiKey = System.getenv("OPENAI_API_KEY");
+        String openAiMod = System.getenv("OPENAI_MODEL");
+        String groqKey = System.getenv("GROQ_API_KEY");
+        String groqMod = System.getenv("GROQ_MODEL");
 
         File envFile = new File(scriptDir, ".env");
         if (envFile.exists()) {
@@ -61,6 +70,14 @@ public class QuizDinamicoService {
                         singleKey = v;
                     } else if ("GEMINI_MODEL".equals(k) && (model == null || model.isBlank())) {
                         model = v;
+                    } else if ("OPENAI_API_KEY".equals(k) && (openAiKey == null || openAiKey.isBlank())) {
+                        openAiKey = v;
+                    } else if ("OPENAI_MODEL".equals(k) && (openAiMod == null || openAiMod.isBlank())) {
+                        openAiMod = v;
+                    } else if ("GROQ_API_KEY".equals(k) && (groqKey == null || groqKey.isBlank())) {
+                        groqKey = v;
+                    } else if ("GROQ_MODEL".equals(k) && (groqMod == null || groqMod.isBlank())) {
+                        groqMod = v;
                     }
                 }
             } catch (Exception ignored) {
@@ -81,7 +98,11 @@ public class QuizDinamicoService {
         }
 
         cachedGeminiKeys = List.copyOf(keysSet);
-        cachedGeminiModel = (model != null && !model.isBlank()) ? model.trim() : "gemini-3.5-flash-lite";
+        cachedGeminiModel = (model != null && !model.isBlank()) ? model.trim() : "gemini-3.8-flash";
+        cachedOpenAiKey = openAiKey != null ? openAiKey.trim() : "";
+        cachedOpenAiModel = (openAiMod != null && !openAiMod.isBlank()) ? openAiMod.trim() : "gpt-4o-mini";
+        cachedGroqKey = groqKey != null ? groqKey.trim() : "";
+        cachedGroqModel = (groqMod != null && !groqMod.isBlank()) ? groqMod.trim() : "llama-3.3-70b-versatile";
     }
 
     private String formatarSegundosMinuto(Number segs) {
@@ -272,63 +293,126 @@ public class QuizDinamicoService {
 
     private String chamarGeminiTexto(String prompt, double temperature, boolean jsonMode, int maxTokens) {
         carregarConfigGemini();
-        if (cachedGeminiKeys == null || cachedGeminiKeys.isEmpty()) {
-            return null;
-        }
 
-        LinkedHashSet<String> modelosSet = new LinkedHashSet<>();
-        if (cachedGeminiModel != null && !cachedGeminiModel.isBlank()) {
-            modelosSet.add(cachedGeminiModel);
-        }
-        modelosSet.add("gemini-3.5-flash-lite");
-        modelosSet.add("gemini-3.6-flash");
-        modelosSet.add("gemini-flash-lite-latest");
-        modelosSet.add("gemini-3.5-flash");
+        if (cachedGeminiKeys != null && !cachedGeminiKeys.isEmpty()) {
+            LinkedHashSet<String> modelosSet = new LinkedHashSet<>();
+            if (cachedGeminiModel != null && !cachedGeminiModel.isBlank()) {
+                modelosSet.add(cachedGeminiModel);
+            }
+            modelosSet.add("gemini-3.8-flash");
+            modelosSet.add("gemini-4-hydrogen");
+            modelosSet.add("gemini-flash-latest");
 
-        Map<String, Object> genConfig = new HashMap<>();
-        genConfig.put("temperature", temperature);
-        genConfig.put("maxOutputTokens", maxTokens);
-        if (jsonMode) {
-            genConfig.put("responseMimeType", "application/json");
-        }
+            Map<String, Object> genConfig = new HashMap<>();
+            genConfig.put("temperature", temperature);
+            genConfig.put("maxOutputTokens", maxTokens);
+            if (jsonMode) {
+                genConfig.put("responseMimeType", "application/json");
+            }
 
-        for (String model : modelosSet) {
-            for (String apiKey : cachedGeminiKeys) {
-                for (int tentativa = 0; tentativa < 2; tentativa++) {
-                    try {
-                        Map<String, Object> bodyObj = Map.of(
-                                "contents", List.of(Map.of("parts", List.of(Map.of("text", prompt)))),
-                                "generationConfig", genConfig
-                        );
-                        String bodyJson = objectMapper.writeValueAsString(bodyObj);
+            int totalKeys = cachedGeminiKeys.size();
+            int startOffset = Math.floorMod(roundRobinCursor.getAndIncrement(), totalKeys);
 
-                        HttpRequest req = HttpRequest.newBuilder()
-                                .uri(URI.create("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent"))
-                                .timeout(Duration.ofSeconds(14))
-                                .header("Content-Type", "application/json")
-                                .header("x-goog-api-key", apiKey)
-                                .POST(HttpRequest.BodyPublishers.ofString(bodyJson, StandardCharsets.UTF_8))
-                                .build();
+            for (String model : modelosSet) {
+                for (int k = 0; k < totalKeys; k++) {
+                    String apiKey = cachedGeminiKeys.get((startOffset + k) % totalKeys);
+                    for (int tentativa = 0; tentativa < 2; tentativa++) {
+                        try {
+                            Map<String, Object> bodyObj = Map.of(
+                                    "contents", List.of(Map.of("parts", List.of(Map.of("text", prompt)))),
+                                    "generationConfig", genConfig
+                            );
+                            String bodyJson = objectMapper.writeValueAsString(bodyObj);
 
-                        HttpResponse<String> resp = httpClient.send(req, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
-                        if (resp.statusCode() == 200) {
-                            JsonNode root = objectMapper.readTree(resp.body());
-                            String text = root.path("candidates").path(0).path("content").path("parts").path(0).path("text").asText("");
-                            if (!text.isBlank()) {
-                                return text;
+                            HttpRequest req = HttpRequest.newBuilder()
+                                    .uri(URI.create("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent"))
+                                    .timeout(Duration.ofSeconds(18))
+                                    .header("Content-Type", "application/json")
+                                    .header("x-goog-api-key", apiKey)
+                                    .POST(HttpRequest.BodyPublishers.ofString(bodyJson, StandardCharsets.UTF_8))
+                                    .build();
+
+                            HttpResponse<String> resp = httpClient.send(req, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+                            if (resp.statusCode() == 200) {
+                                JsonNode root = objectMapper.readTree(resp.body());
+                                String text = root.path("candidates").path(0).path("content").path("parts").path(0).path("text").asText("");
+                                if (!text.isBlank()) {
+                                    return text;
+                                }
+                            } else if (resp.statusCode() == 404 || resp.statusCode() == 400 || resp.statusCode() == 403 || resp.statusCode() == 429) {
+                                break;
+                            } else if (resp.statusCode() == 503) {
+                                Thread.sleep(800L);
                             }
-                        } else if (resp.statusCode() == 404 || resp.statusCode() == 400 || resp.statusCode() == 403) {
-                            break;
-                        } else if (resp.statusCode() == 429) {
-                            // Cota atingida nesta chave para este modelo -> avança imediatamente para a próxima chave/modelo
-                            break;
-                        } else if (resp.statusCode() == 503) {
-                            Thread.sleep(900L);
+                        } catch (Exception ignored) {
                         }
-                    } catch (Exception ignored) {
                     }
                 }
             }
+        }
+
+        // Failover automático para OpenAI ou Groq caso configurados
+        if (cachedOpenAiKey != null && !cachedOpenAiKey.isBlank()) {
+            String resOpenAi = chamarChatCompletionsCompativel(
+                    "https://api.openai.com/v1/chat/completions",
+                    cachedOpenAiKey,
+                    cachedOpenAiModel,
+                    prompt,
+                    temperature,
+                    jsonMode,
+                    maxTokens
+            );
+            if (resOpenAi != null && !resOpenAi.isBlank()) return resOpenAi;
+        }
+
+        if (cachedGroqKey != null && !cachedGroqKey.isBlank()) {
+            String resGroq = chamarChatCompletionsCompativel(
+                    "https://api.groq.com/openai/v1/chat/completions",
+                    cachedGroqKey,
+                    cachedGroqModel,
+                    prompt,
+                    temperature,
+                    jsonMode,
+                    maxTokens
+            );
+            if (resGroq != null && !resGroq.isBlank()) return resGroq;
+        }
+
+        return null;
+    }
+
+    private String chamarChatCompletionsCompativel(
+            String endpoint,
+            String apiKey,
+            String model,
+            String prompt,
+            double temperature,
+            boolean jsonMode,
+            int maxTokens) {
+        try {
+            Map<String, Object> body = new HashMap<>();
+            body.put("model", model);
+            body.put("temperature", temperature);
+            body.put("max_tokens", maxTokens);
+            body.put("messages", List.of(Map.of("role", "user", "content", prompt)));
+            if (jsonMode) {
+                body.put("response_format", Map.of("type", "json_object"));
+            }
+            String json = objectMapper.writeValueAsString(body);
+            HttpRequest req = HttpRequest.newBuilder()
+                    .uri(URI.create(endpoint))
+                    .timeout(Duration.ofSeconds(18))
+                    .header("Content-Type", "application/json")
+                    .header("Authorization", "Bearer " + apiKey)
+                    .POST(HttpRequest.BodyPublishers.ofString(json, StandardCharsets.UTF_8))
+                    .build();
+            HttpResponse<String> resp = httpClient.send(req, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+            if (resp.statusCode() == 200) {
+                JsonNode root = objectMapper.readTree(resp.body());
+                String txt = root.path("choices").path(0).path("message").path("content").asText("");
+                if (!txt.isBlank()) return txt;
+            }
+        } catch (Exception ignored) {
         }
         return null;
     }

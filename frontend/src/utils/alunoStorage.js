@@ -1,11 +1,11 @@
-import { lerUsuarioLogado } from "./progressoCurso";
-import { URL_BACKEND } from "./apiConfig";
+import { lerUsuarioLogado } from"./progressoCurso";
+import { URL_BACKEND } from"./apiConfig";
 
 const uidsSincronizadosSessao = new Set();
 
 export function obterUidAluno(usuarioInformado = null) {
   const u = usuarioInformado || lerUsuarioLogado();
-  return u?.id ? String(u.id) : "anon";
+  return u?.id ? String(u.id) :"anon";
 }
 
 function lerJsonSeguro(chave, padrao) {
@@ -17,10 +17,10 @@ function lerJsonSeguro(chave, padrao) {
   }
 }
 
-export const EVENTO_ALUNO_STORAGE = "remixe-aluno-storage-changed";
+export const EVENTO_ALUNO_STORAGE ="remixe-aluno-storage-changed";
 
 function enviarSnapshotServidorAsync(uid) {
-  if (!uid || uid === "anon" || !/^\d+$/.test(String(uid))) return;
+  if (!uid || uid ==="anon" || !/^\d+$/.test(String(uid))) return;
   try {
     const payload = {
       favoritas: lerJsonSeguro(`remixe_aulas_favoritas_${uid}`, []),
@@ -28,8 +28,8 @@ function enviarSnapshotServidorAsync(uid) {
       gamificacao: lerJsonSeguro(`remixe_gamificacao_${uid}`, {}),
     };
     fetch(`${URL_BACKEND}/usuarios/${uid}/dados-aluno`, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
+      method:"PUT",
+      headers: {"Content-Type":"application/json" },
       body: JSON.stringify(payload),
     }).catch(() => {});
   } catch {
@@ -38,51 +38,51 @@ function enviarSnapshotServidorAsync(uid) {
 }
 
 export function sincronizarDadosAlunoServidor(uid) {
-  if (!uid || uid === "anon" || !/^\d+$/.test(String(uid))) return;
+  if (!uid || uid ==="anon" || !/^\d+$/.test(String(uid))) return;
   if (uidsSincronizadosSessao.has(String(uid))) return;
   uidsSincronizadosSessao.add(String(uid));
 
   fetch(`${URL_BACKEND}/usuarios/${uid}/dados-aluno`)
     .then((r) => (r.ok ? r.json() : null))
     .then((remoto) => {
-      if (!remoto || typeof remoto !== "object") return;
+      if (!remoto || typeof remoto !=="object") return;
       let alterou = false;
 
       if (Array.isArray(remoto.favoritas) && remoto.favoritas.length > 0) {
         const locais = lerJsonSeguro(`remixe_aulas_favoritas_${uid}`, []);
         if (!Array.isArray(locais) || locais.length === 0) {
           localStorage.setItem(
-            `remixe_aulas_favoritas_${uid}`,
+`remixe_aulas_favoritas_${uid}`,
             JSON.stringify(remoto.favoritas)
           );
           alterou = true;
         }
       }
 
-      if (remoto.notas && typeof remoto.notas === "object") {
+      if (remoto.notas && typeof remoto.notas ==="object") {
         const locais = lerJsonSeguro(`remixe_notas_aulas_${uid}`, {});
         const mesclado = { ...remoto.notas, ...(locais || {}) };
         if (Object.keys(mesclado).length > Object.keys(locais || {}).length) {
           localStorage.setItem(
-            `remixe_notas_aulas_${uid}`,
+`remixe_notas_aulas_${uid}`,
             JSON.stringify(mesclado)
           );
           alterou = true;
         }
       }
 
-      if (remoto.gamificacao && typeof remoto.gamificacao === "object") {
+      if (remoto.gamificacao && typeof remoto.gamificacao ==="object") {
         const localGami = lerJsonSeguro(`remixe_gamificacao_${uid}`, {});
         if ((Number(remoto.gamificacao.xp) || 0) > (Number(localGami?.xp) || 0)) {
           localStorage.setItem(
-            `remixe_gamificacao_${uid}`,
+`remixe_gamificacao_${uid}`,
             JSON.stringify({ ...remoto.gamificacao, ...localGami, xp: remoto.gamificacao.xp })
           );
           alterou = true;
         }
       }
 
-      if (alterou && typeof window !== "undefined") {
+      if (alterou && typeof window !=="undefined") {
         window.dispatchEvent(new Event(EVENTO_ALUNO_STORAGE));
       }
     })
@@ -92,7 +92,7 @@ export function sincronizarDadosAlunoServidor(uid) {
 function gravarJsonSeguro(chave, valor, uidParaSync = null) {
   try {
     localStorage.setItem(chave, JSON.stringify(valor));
-    if (typeof window !== "undefined") {
+    if (typeof window !=="undefined") {
       window.dispatchEvent(new Event(EVENTO_ALUNO_STORAGE));
     }
     if (uidParaSync) {
@@ -107,14 +107,14 @@ function gravarJsonSeguro(chave, valor, uidParaSync = null) {
 
 const PREF_PADRAO = {
   modoLeitura: false,
-  tamanhoFonte: "normal",
-  abaPreferida: "original",
+  tamanhoFonte:"normal",
+  abaPreferida:"original",
   velocidade: 1,
 };
 
 export function lerPreferenciasEstudo(uid) {
   const salvo = lerJsonSeguro(`remixe_pref_estudo_${uid}`, {});
-  return { ...PREF_PADRAO, ...(salvo && typeof salvo === "object" ? salvo : {}) };
+  return { ...PREF_PADRAO, ...(salvo && typeof salvo ==="object" ? salvo : {}) };
 }
 
 export function salvarPreferenciasEstudo(uid, parcial) {
@@ -125,9 +125,9 @@ export function salvarPreferenciasEstudo(uid, parcial) {
 }
 
 export function aplicarModoLeituraGlobal(ativo) {
-  if (typeof document === "undefined") return;
+  if (typeof document ==="undefined") return;
   if (ativo) {
-    document.documentElement.dataset.readingFont = "lexend";
+    document.documentElement.dataset.readingFont ="lexend";
   } else {
     delete document.documentElement.dataset.readingFont;
   }
@@ -150,9 +150,9 @@ export function alternarAulaFavorita(uid, item) {
     : [
         {
           cursoId: item.cursoId,
-          cursoTitulo: item.cursoTitulo || "Curso REMIXE",
+          cursoTitulo: item.cursoTitulo ||"Curso REMIXE",
           recursoId: item.recursoId,
-          recursoTitulo: item.recursoTitulo || "Aula",
+          recursoTitulo: item.recursoTitulo ||"Aula",
           adicionadoEm: new Date().toISOString(),
         },
         ...lista,
@@ -166,13 +166,13 @@ export function alternarAulaFavorita(uid, item) {
 export function lerTodasNotasAulas(uid) {
   sincronizarDadosAlunoServidor(uid);
   const mapa = lerJsonSeguro(`remixe_notas_aulas_${uid}`, {});
-  return mapa && typeof mapa === "object" ? mapa : {};
+  return mapa && typeof mapa ==="object" ? mapa : {};
 }
 
 export function lerNotaAula(uid, recursoId) {
-  if (!recursoId) return "";
+  if (!recursoId) return"";
   const mapa = lerTodasNotasAulas(uid);
-  return mapa[String(recursoId)]?.texto || "";
+  return mapa[String(recursoId)]?.texto ||"";
 }
 
 export function salvarNotaAula(uid, info, texto) {
@@ -184,9 +184,9 @@ export function salvarNotaAula(uid, info, texto) {
   } else {
     mapa[chave] = {
       cursoId: info.cursoId,
-      cursoTitulo: info.cursoTitulo || "Curso REMIXE",
+      cursoTitulo: info.cursoTitulo ||"Curso REMIXE",
       recursoId: info.recursoId,
-      recursoTitulo: info.recursoTitulo || "Aula",
+      recursoTitulo: info.recursoTitulo ||"Aula",
       texto,
       atualizadoEm: new Date().toISOString(),
     };
@@ -214,16 +214,16 @@ export function lerGamificacao(uid) {
   const salvo = lerJsonSeguro(`remixe_gamificacao_${uid}`, {});
   return {
     ...GAMI_PADRAO,
-    ...(salvo && typeof salvo === "object" ? salvo : {}),
+    ...(salvo && typeof salvo ==="object" ? salvo : {}),
   };
 }
 
 function hojeIsoDia() {
   const d = new Date();
   const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${y}-${m}-${day}`;
+  const m = String(d.getMonth() + 1).padStart(2,"0");
+  const day = String(d.getDate()).padStart(2,"0");
+  return`${y}-${m}-${day}`;
 }
 
 function garantirDiaHoje(gami) {
@@ -265,9 +265,9 @@ export function registrarResultadoQuiz(
   const hist = Array.isArray(gami.historicoQuizzes) ? [...gami.historicoQuizzes] : [];
   hist.unshift({
     cursoId,
-    cursoTitulo: cursoTitulo || "Curso REMIXE",
+    cursoTitulo: cursoTitulo ||"Curso REMIXE",
     recursoId,
-    tituloAula: tituloAula || "Aula",
+    tituloAula: tituloAula ||"Aula",
     acertou,
     data: new Date().toISOString(),
   });
@@ -294,9 +294,9 @@ export function calcularStreakDias(diasEstudo = []) {
   const setDias = new Set(diasEstudo);
   const cursor = new Date();
   const formatar = (d) =>
-    `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(
+`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2,"0")}-${String(
       d.getDate()
-    ).padStart(2, "0")}`;
+    ).padStart(2,"0")}`;
 
   if (!setDias.has(formatar(cursor))) {
     cursor.setDate(cursor.getDate() - 1);
@@ -325,45 +325,45 @@ export function calcularConquistas({
 
   return [
     {
-      id: "primeira_aula",
-      icone: "🎯",
-      titulo: "Primeiro Passo",
-      descricao: "Concluiu sua primeira aula com aprovação no quiz",
+      id:"primeira_aula",
+      icone:"",
+      titulo:"Primeiro Passo",
+      descricao:"Concluiu sua primeira aula com aprovação no quiz",
       desbloqueada: totalAulasConcluidas >= 1 || (gami?.aulasPremiadas?.length || 0) >= 1,
     },
     {
-      id: "na_mosca",
-      icone: "⚡",
-      titulo: "Na Mosca",
-      descricao: "Acertou um quiz logo na primeira tentativa",
+      id:"na_mosca",
+      icone:"",
+      titulo:"Na Mosca",
+      descricao:"Acertou um quiz logo na primeira tentativa",
       desbloqueada: (gami?.acertosPrimeira || 0) >= 1,
     },
     {
-      id: "foco_total",
-      icone: "🔥",
-      titulo: "Maratonista de Estudos",
-      descricao: "Alcançou 100+ XP ou 3 aulas concluídas",
+      id:"foco_total",
+      icone:"",
+      titulo:"Maratonista de Estudos",
+      descricao:"Alcançou 100+ XP ou 3 aulas concluídas",
       desbloqueada: xp >= 100 || totalAulasConcluidas >= 3,
     },
     {
-      id: "consistencia",
-      icone: "📅",
-      titulo: "Ritmo Constante",
-      descricao: "Manteve estudos ativos por 2 ou mais dias",
+      id:"consistencia",
+      icone:"",
+      titulo:"Ritmo Constante",
+      descricao:"Manteve estudos ativos por 2 ou mais dias",
       desbloqueada: streak >= 2 || (gami?.diasEstudo?.length || 0) >= 2,
     },
     {
-      id: "anotador",
-      icone: "📝",
-      titulo: "Aprendiz Organizado",
-      descricao: "Registrou anotações pessoais ou favoritou aulas",
+      id:"anotador",
+      icone:"",
+      titulo:"Aprendiz Organizado",
+      descricao:"Registrou anotações pessoais ou favoritou aulas",
       desbloqueada: totalNotas >= 1 || totalFavoritas >= 1,
     },
     {
-      id: "certificado",
-      icone: "🏆",
-      titulo: "Especialista Certificado",
-      descricao: "Concluiu 100% de um curso na plataforma",
+      id:"certificado",
+      icone:"",
+      titulo:"Especialista Certificado",
+      descricao:"Concluiu 100% de um curso na plataforma",
       desbloqueada: totalCursosConcluidos >= 1,
     },
   ];

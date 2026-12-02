@@ -151,6 +151,34 @@ public class UsuarioController {
         }
     }
 
+    public record TelemetriaFormatoDTO(String formato, Integer segundos, Integer interacoes) {}
+
+    @GetMapping("/{id}/perfil-aprendizagem")
+    public ResponseEntity<?> obterPerfilAprendizagem(@PathVariable Long id) {
+        try {
+            return ResponseEntity.ok(service.obterPerfilAprendizagem(id));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("erro", e.getMessage()));
+        }
+    }
+
+    @PostMapping("/{id}/telemetria-formato")
+    public ResponseEntity<?> registrarTelemetriaFormato(
+            @PathVariable Long id,
+            @RequestBody TelemetriaFormatoDTO dto) {
+        try {
+            Map<String, Object> perfil = service.registrarTelemetriaFormato(
+                    id,
+                    dto != null ? dto.formato() : null,
+                    dto != null ? dto.segundos() : 0,
+                    dto != null ? dto.interacoes() : 0
+            );
+            return ResponseEntity.ok(perfil);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("erro", e.getMessage()));
+        }
+    }
+
     @PatchMapping("/{id}/senha")
     public ResponseEntity<?> alterarSenha(
             @PathVariable Long id,

@@ -1,100 +1,100 @@
-import { useState, useEffect, useMemo } from "react";
-import { Link } from "react-router-dom";
-import styles from "../components/css/selecaoCurso.module.css";
-import Header from "../components/header.jsx";
-import Footer from "../components/footer.jsx";
-import CertificadoModal from "../components/aluno/CertificadoModal.jsx";
-import devImage from "../assets/devImg.png";
-import DesenvolvimentoWeb from "../assets/desenvolvimentoWeb.png";
-import PythonBasico from "../assets/pythonBasico.png";
-import JavaScript from "../assets/javaScript.png";
-import ReactImg from "../assets/react.png";
-import GitHub from "../assets/gitHub.png";
+import { useState, useEffect, useMemo } from"react";
+import { Link } from"react-router-dom";
+import styles from"../components/css/selecaoCurso.module.css";
+import Header from"../components/header.jsx";
+import Footer from"../components/footer.jsx";
+import CertificadoModal from"../components/aluno/CertificadoModal.jsx";
+import devImage from"../assets/devImg.png";
+import DesenvolvimentoWeb from"../assets/desenvolvimentoWeb.png";
+import PythonBasico from"../assets/pythonBasico.png";
+import JavaScript from"../assets/javaScript.png";
+import ReactImg from"../assets/react.png";
+import GitHub from"../assets/gitHub.png";
 import {
   lerUsuarioLogado,
   montarMapaProgressoUsuario,
   obterAulasVisiveis,
   obterProximaAulaCurso,
   avaliarValidadeCurso,
-} from "../utils/progressoCurso";
+} from"../utils/progressoCurso";
 import {
   DEPARTAMENTOS,
   ROTULOS_DEPARTAMENTO,
-} from "../utils/usuarioUtils";
-import { pluralizar, flexionar } from "../utils/certificadosApi";
-import { URL_BACKEND, resolverUrlMidia } from "../utils/apiConfig";
+} from"../utils/usuarioUtils";
+import { pluralizar, flexionar } from"../utils/certificadosApi";
+import { URL_BACKEND, resolverUrlMidia } from"../utils/apiConfig";
 const IMAGENS_CAPA = [PythonBasico, DesenvolvimentoWeb, JavaScript, devImage, ReactImg, GitHub];
 
 const MODALIDADES = [
   {
-    id: "original",
-    rotulo: "Vídeo",
+    id:"original",
+    rotulo:"Vídeo",
     icone: (
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <rect x="2" y="4" width="20" height="16" rx="4" />
-        <polygon points="10 8.5 16 12 10 15.5 10 8.5" />
-      </svg>
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+<rect x="2" y="4" width="20" height="16" rx="4" />
+<polygon points="10 8.5 16 12 10 15.5 10 8.5" />
+</svg>
     ),
   },
   {
-    id: "organizacao",
-    rotulo: "Apresentação",
+    id:"organizacao",
+    rotulo:"Apresentação",
     icone: (
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M2 3h20" />
-        <path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3" />
-        <path d="m7 21 5-5 5 5" />
-        <path d="M7.5 11.5 10.5 8.5l2.5 2.5 3.5-3.5" />
-      </svg>
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+<path d="M2 3h20" />
+<path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3" />
+<path d="m7 21 5-5 5 5" />
+<path d="M7.5 11.5 10.5 8.5l2.5 2.5 3.5-3.5" />
+</svg>
     ),
   },
   {
-    id: "revisao",
-    rotulo: "Resumo",
+    id:"revisao",
+    rotulo:"Resumo",
     icone: (
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <polyline points="23 4 23 10 17 10" />
-        <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
-      </svg>
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+<polyline points="23 4 23 10 17 10" />
+<path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+</svg>
     ),
   },
   {
-    id: "documentacao",
-    rotulo: "Documentação",
+    id:"documentacao",
+    rotulo:"Documentação",
     icone: (
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
-        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
-      </svg>
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+<path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+</svg>
     ),
   },
   {
-    id: "tutor",
-    rotulo: "Tutor IA",
+    id:"tutor",
+    rotulo:"Tutor IA",
     icone: (
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-        <path d="M9.5 9h.01" />
-        <path d="M14.5 9h.01" />
-      </svg>
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+<path d="M9.5 9h.01" />
+<path d="M14.5 9h.01" />
+</svg>
     ),
   },
   {
-    id: "fixacao",
-    rotulo: "Fixação",
+    id:"fixacao",
+    rotulo:"Fixação",
     icone: (
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
-      </svg>
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+</svg>
     ),
   },
 ];
 
 function obterCardsPorLargura() {
-  if (typeof window === "undefined") return 4;
-  if (window.innerWidth <= 680) return 1;
-  if (window.innerWidth <= 1024) return 2;
-  if (window.innerWidth < 1280) return 3;
+  if (typeof window ==="undefined") return 4;
+  if (window.innerWidth<= 680) return 1;
+  if (window.innerWidth<= 1024) return 2;
+  if (window.innerWidth< 1280) return 3;
   return 4;
 }
 
@@ -128,29 +128,29 @@ function CarrosselCursosSection({
     : itens.slice(paginaAtual * cardsPorPagina, (paginaAtual + 1) * cardsPorPagina);
 
   const podeVoltar = !verTodos && paginaAtual > 0;
-  const podeAvancar = !verTodos && paginaAtual < totalPaginas - 1;
+  const podeAvancar = !verTodos && paginaAtual< totalPaginas - 1;
 
   return (
-    <section className={styles.coursesSection}>
-      <div className={styles.coursesHeader}>
-        <h2 className={styles.sectionTitle}>
-          <span>{titulo}</span>
-          <span className={styles.sectionCountPill}>{itens.length}</span>
-        </h2>
+<section className={styles.coursesSection}>
+<div className={styles.coursesHeader}>
+<h2 className={styles.sectionTitle}>
+<span>{titulo}</span>
+<span className={styles.sectionCountPill}>{itens.length}</span>
+</h2>
 
-        <div className={styles.headerControls}>
+<div className={styles.headerControls}>
           {itens.length > cardsPorPagina && (
-            <button
+<button
               type="button"
               className={styles.viewAll}
               onClick={onAlternarVerTodos}
             >
-              {verTodos ? "Mostrar carrossel" : "Ver todos"}
-            </button>
+              {verTodos ?"Mostrar carrossel" :"Ver todos"}
+</button>
           )}
           {!verTodos && totalPaginas > 1 && (
-            <>
-              <button
+<>
+<button
                 type="button"
                 className={styles.smallArrowBtn}
                 aria-label={`Página anterior de ${titulo}`}
@@ -158,8 +158,8 @@ function CarrosselCursosSection({
                 disabled={!podeVoltar}
               >
                 ‹
-              </button>
-              <button
+</button>
+<button
                 type="button"
                 className={styles.smallArrowBtn}
                 aria-label={`Próxima página de ${titulo}`}
@@ -167,28 +167,28 @@ function CarrosselCursosSection({
                 disabled={!podeAvancar}
               >
                 ›
-              </button>
-            </>
+</button>
+</>
           )}
-        </div>
-      </div>
+</div>
+</div>
 
-      <div className={styles.carouselWrapper}>
+<div className={styles.carouselWrapper}>
         {!verTodos && totalPaginas > 1 && (
-          <button
+<button
             type="button"
             className={styles.sideArrowLeft}
             aria-label={`Anterior em ${titulo}`}
             onClick={() => onMudarPagina(Math.max(0, paginaAtual - 1))}
             disabled={!podeVoltar}
           >
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-              <polyline points="15 18 9 12 15 6" />
-            </svg>
-          </button>
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+<polyline points="15 18 9 12 15 6" />
+</svg>
+</button>
         )}
 
-        <div className={styles.coursesGrid}>
+<div className={styles.coursesGrid}>
           {visiveis.map(({ curso, indiceOriginal }) => {
             const prog = progressoMapa.get(curso.id);
             const matriculado = Boolean(prog?.matriculaId);
@@ -199,10 +199,10 @@ function CarrosselCursosSection({
             const concluidasCount = matriculado ? (prog?.aulasConcluidasCount ?? 0) : 0;
             const proximaInfo = obterProximaAulaCurso(curso, prog?.concluidasIds);
             const destinoAula = !matriculado
-              ? `/curso?id=${curso.id}`
+              ?`/curso?id=${curso.id}`
               : proximaInfo?.aula?.id && !concluido
-              ? `/aula?id=${curso.id}&aula=${proximaInfo.aula.id}`
-              : `/aula?id=${curso.id}`;
+              ?`/aula?id=${curso.id}&aula=${proximaInfo.aula.id}`
+              :`/aula?id=${curso.id}`;
 
             const validade = avaliarValidadeCurso(curso, prog?.dataMatricula, concluido);
             const vis = Array.isArray(curso.visibilidade) ? curso.visibilidade : [];
@@ -211,13 +211,13 @@ function CarrosselCursosSection({
             const fallback = capaFallback(indiceOriginal);
 
             return (
-              <article
+<article
                 key={curso.id}
-                className={`${styles.courseCard} ${emFoco ? styles.courseCardActive : ""}`}
+                className={`${styles.courseCard} ${emFoco ? styles.courseCardActive :""}`}
                 onClick={() => onSelecionarCurso(curso)}
               >
-                <div className={styles.cardImageContainer}>
-                  <img
+<div className={styles.cardImageContainer}>
+<img
                     src={capaDoCurso(curso, indiceOriginal)}
                     alt={curso.titulo}
                     className={styles.cardImg}
@@ -226,52 +226,52 @@ function CarrosselCursosSection({
                       e.currentTarget.src = fallback;
                     }}
                   />
-                  <div className={styles.cardTopBadgeWrap}>
+<div className={styles.cardTopBadgeWrap}>
                     {ehMeuSetor ? (
-                      <span className={`${styles.cardOverlayPill} ${styles.cardOverlayPillRecommended}`}>
+<span className={`${styles.cardOverlayPill} ${styles.cardOverlayPillRecommended}`}>
                         Para {ROTULOS_DEPARTAMENTO[deptUsuario] || deptUsuario}
-                      </span>
+</span>
                     ) : vis.length > 0 ? (
-                      <span className={styles.cardOverlayPill}>{vis.join(", ")}</span>
+<span className={styles.cardOverlayPill}>{vis.join(",")}</span>
                     ) : (
-                      <span className={styles.cardOverlayPill}>Para toda empresa</span>
+<span className={styles.cardOverlayPill}>Para toda empresa</span>
                     )}
 
                     {validade.bloqueado ? (
-                      <span className={`${styles.cardOverlayPill} ${styles.cardOverlayPillExpired}`}>
+<span className={`${styles.cardOverlayPill} ${styles.cardOverlayPillExpired}`}>
                         {validade.badgeTexto}
-                      </span>
+</span>
                     ) : emFoco ? (
-                      <span className={`${styles.cardOverlayPill} ${styles.cardOverlayPillActive}`}>
+<span className={`${styles.cardOverlayPill} ${styles.cardOverlayPillActive}`}>
                         Em destaque
-                      </span>
+</span>
                     ) : null}
-                  </div>
-                </div>
+</div>
+</div>
 
-                <div className={styles.cardContent}>
-                  <h3 className={styles.cardCourseTitle} title={curso.titulo}>
+<div className={styles.cardContent}>
+<h3 className={styles.cardCourseTitle} title={curso.titulo}>
                     {curso.titulo}
-                  </h3>
+</h3>
 
-                  <div className={styles.instructorInfo}>
-                    <span className={styles.instructorLeft}>
-                      <span>{curso.autor?.nome || "Especialista REMIXE"}</span>
-                    </span>
-                    <span className={styles.cardMetaRight}>
-                      {pluralizar(totalAulas, "aula", "aulas")} • {curso.cargaHoraria || 1}h
-                    </span>
-                  </div>
+<div className={styles.instructorInfo}>
+<span className={styles.instructorLeft}>
+<span>{curso.autor?.nome ||"Especialista REMIXE"}</span>
+</span>
+<span className={styles.cardMetaRight}>
+                      {pluralizar(totalAulas,"aula","aulas")} • {curso.cargaHoraria || 1}h
+</span>
+</div>
 
                   {prog ? (
-                    <>
-                      <div className={styles.cardProgressHeader}>
-                        <span>
+<>
+<div className={styles.cardProgressHeader}>
+<span>
                           {concluido
-                            ? "Concluído"
-                            : `Progresso (${concluidasCount}/${totalAulas})`}
-                        </span>
-                        <span
+                            ?"Concluído"
+                            :`Progresso (${concluidasCount}/${totalAulas})`}
+</span>
+<span
                           className={
                             validade.bloqueado
                               ? styles.progressPercentExpired
@@ -280,69 +280,69 @@ function CarrosselCursosSection({
                               : styles.progressPercent
                           }
                         >
-                          {validade.bloqueado ? validade.badgeTexto : `${percentual}%`}
-                        </span>
-                      </div>
-                      <div className={styles.cardProgressTrack}>
-                        <div
+                          {validade.bloqueado ? validade.badgeTexto :`${percentual}%`}
+</span>
+</div>
+<div className={styles.cardProgressTrack}>
+<div
                           className={styles.cardProgressFill}
-                          style={{ width: `${Math.min(100, percentual)}%` }}
+                          style={{ width:`${Math.min(100, percentual)}%` }}
                         />
-                      </div>
-                    </>
+</div>
+</>
                   ) : (
-                    <div className={styles.statusNotStarted}>
-                      <span className={styles.statusNotStartedLeft}>
-                        <span className={styles.circleEmpty} />
-                        <span>0% Iniciado</span>
-                      </span>
-                      <span
+<div className={styles.statusNotStarted}>
+<span className={styles.statusNotStartedLeft}>
+<span className={styles.circleEmpty} />
+<span>0% Iniciado</span>
+</span>
+<span
                         className={
                           validade.bloqueado ? styles.validityMutedWarn : undefined
                         }
                       >
                         {validade.badgeTexto}
-                      </span>
-                    </div>
+</span>
+</div>
                   )}
 
-                  <Link
-                    to={validade.bloqueado && matriculado ? `/presentation?id=${curso.id}` : destinoAula}
+<Link
+                    to={validade.bloqueado && matriculado ?`/presentation?id=${curso.id}` : destinoAula}
                     className={styles.btnAccessCourse}
                     onClick={(e) => e.stopPropagation()}
                   >
-                    <span>
+<span>
                       {concluido
-                        ? "Revisar Curso"
+                        ?"Revisar Curso"
                         : validade.bloqueado
-                        ? "Ver Turma"
+                        ?"Ver Turma"
                         : matriculado
-                        ? "Continuar Curso"
-                        : "Ver Curso & Matricular"}
-                    </span>
-                    <span aria-hidden="true">→</span>
-                  </Link>
-                </div>
-              </article>
+                        ?"Continuar Curso"
+                        :"Ver Curso & Matricular"}
+</span>
+<span aria-hidden="true">→</span>
+</Link>
+</div>
+</article>
             );
           })}
-        </div>
+</div>
 
         {!verTodos && totalPaginas > 1 && (
-          <button
+<button
             type="button"
             className={styles.sideArrowRight}
             aria-label={`Próximo em ${titulo}`}
             onClick={() => onMudarPagina(Math.min(totalPaginas - 1, paginaAtual + 1))}
             disabled={!podeAvancar}
           >
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-              <polyline points="9 18 15 12 9 6" />
-            </svg>
-          </button>
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+<polyline points="9 18 15 12 9 6" />
+</svg>
+</button>
         )}
-      </div>
-    </section>
+</div>
+</section>
   );
 }
 
@@ -366,11 +366,11 @@ function SelecaoCurso() {
   const [verTodosNovos, setVerTodosNovos] = useState(false);
   const [certificadoSelecionado, setCertificadoSelecionado] = useState(null);
 
-  const nivelUsuario = String(usuario?.nivelAcesso || "").toUpperCase();
+  const nivelUsuario = String(usuario?.nivelAcesso ||"").toUpperCase();
   const ehGestao =
-    nivelUsuario === "GESTOR" ||
-    nivelUsuario === "ADMIN" ||
-    nivelUsuario === "SUPER_ADMIN";
+    nivelUsuario ==="GESTOR" ||
+    nivelUsuario ==="ADMIN" ||
+    nivelUsuario ==="SUPER_ADMIN";
 
   useEffect(() => {
     const aoRedimensionar = () => {
@@ -387,8 +387,8 @@ function SelecaoCurso() {
       try {
         const empresaId = usuario?.empresa?.id;
         const endpoint = empresaId
-          ? `${URL_BACKEND}/cursos/empresa/${empresaId}?apenasAtivos=true`
-          : `${URL_BACKEND}/cursos?apenasAtivos=true`;
+          ?`${URL_BACKEND}/cursos/empresa/${empresaId}?apenasAtivos=true`
+          :`${URL_BACKEND}/cursos?apenasAtivos=true`;
 
         const resCursos = await fetch(endpoint);
         if (!resCursos.ok) throw new Error("Falha ao buscar cursos no servidor.");
@@ -439,7 +439,7 @@ function SelecaoCurso() {
     };
   }, [usuario, ehGestao, nivelUsuario]);
 
-  const deptUsuario = usuario?.departamento || "";
+  const deptUsuario = usuario?.departamento ||"";
 
   // Prioriza destacar o curso em andamento mais adiantado para continuar de onde parou
   const cursoDestaque = useMemo(() => {
@@ -452,7 +452,7 @@ function SelecaoCurso() {
     const emProgresso = cursos
       .filter((c) => {
         const p = progressoMapa.get(c.id);
-        return p && p.progresso > 0 && p.progresso < 100;
+        return p && p.progresso > 0 && p.progresso< 100;
       })
       .sort(
         (a, b) =>
@@ -463,7 +463,7 @@ function SelecaoCurso() {
 
     const iniciadoSemAvanco = cursos.find((c) => {
       const p = progressoMapa.get(c.id);
-      return p && p.progresso < 100;
+      return p && p.progresso< 100;
     });
     if (iniciadoSemAvanco) return iniciadoSemAvanco;
 
@@ -491,14 +491,14 @@ function SelecaoCurso() {
         const prog = progressoMapa.get(c.id);
         const pct = prog ? prog.progresso : 0;
 
-        if (filtroStatus === "nao_iniciados" && prog) return false;
-        if (filtroStatus === "andamento" && (!prog || pct >= 100)) return false;
-        if (filtroStatus === "concluidos" && pct < 100) return false;
+        if (filtroStatus ==="nao_iniciados" && prog) return false;
+        if (filtroStatus ==="andamento" && (!prog || pct >= 100)) return false;
+        if (filtroStatus ==="concluidos" && pct< 100) return false;
 
-        if (filtroDept === "MEU_SETOR" && deptUsuario) {
+        if (filtroDept ==="MEU_SETOR" && deptUsuario) {
           const vis = Array.isArray(c?.visibilidade) ? c.visibilidade : [];
           if (vis.length > 0 && !vis.includes(deptUsuario)) return false;
-        } else if (filtroDept !== "TODOS" && filtroDept !== "MEU_SETOR") {
+        } else if (filtroDept !=="TODOS" && filtroDept !=="MEU_SETOR") {
           const vis = Array.isArray(c?.visibilidade) ? c.visibilidade : [];
           if (vis.length > 0 && !vis.includes(filtroDept)) return false;
         }
@@ -506,7 +506,7 @@ function SelecaoCurso() {
         if (termo) {
           const texto = [c.titulo, c.subDescricao, c.descricao, c.autor?.nome]
             .filter(Boolean)
-            .join(" ")
+            .join("")
             .toLowerCase();
           if (!texto.includes(termo)) return false;
         }
@@ -542,7 +542,7 @@ function SelecaoCurso() {
   }, [cursosFiltrados, progressoMapa, deptUsuario]);
 
   const temFiltroAtivo =
-    busca.trim() !== "" || filtroStatus !== "todos" || filtroDept !== "TODOS";
+    busca.trim() !=="" || filtroStatus !=="todos" || filtroDept !=="TODOS";
 
   const limparFiltros = () => {
     setBusca("");
@@ -554,8 +554,8 @@ function SelecaoCurso() {
 
   const selecionarCursoParaDestaque = (curso) => {
     setCursoSelecionadoId(curso.id);
-    if (typeof window !== "undefined") {
-      window.scrollTo({ top: 0, behavior: "smooth" });
+    if (typeof window !=="undefined") {
+      window.scrollTo({ top: 0, behavior:"smooth" });
     }
   };
 
@@ -575,41 +575,41 @@ function SelecaoCurso() {
 
   const urlContinuarDestaque = cursoDestaque
     ? !matriculadoDestaque || validadeDestaque?.bloqueado
-      ? `/presentation?id=${cursoDestaque.id}`
-      : `/course?id=${cursoDestaque.id}${
+      ?`/presentation?id=${cursoDestaque.id}`
+      :`/course?id=${cursoDestaque.id}${
           proximaDestaque?.aula?.id && !destaqueConcluido
-            ? `&aula=${proximaDestaque.aula.id}`
-            : ""
+            ?`&aula=${proximaDestaque.aula.id}`
+            :""
         }&modo=${modalidade}`
-    : "/selecaoCurso";
+    :"/selecaoCurso";
 
   const rotuloEyebrowHero = !matriculadoDestaque
-    ? "Disponível para matrícula"
+    ?"Disponível para matrícula"
     : destaqueConcluido
-    ? "Curso concluído!"
+    ?"Curso concluído!"
     : pctDestaque > 0
-    ? "Continue de onde parou!"
-    : "Matriculado • Pronto para começar!";
+    ?"Continue de onde parou!"
+    :"Matriculado • Pronto para começar!";
 
   const visDestaque = Array.isArray(cursoDestaque?.visibilidade)
     ? cursoDestaque.visibilidade
     : [];
 
   return (
-    <div className={styles.pageWrapper}>
-      <Header />
+<div className={styles.pageWrapper}>
+<Header />
 
       {/* HERO CARD EM DESTAQUE */}
       {carregando ? (
-        <section className={styles.container}>
-          <div className={styles.skeletonHero} />
-        </section>
+<section className={styles.container}>
+<div className={styles.skeletonHero} />
+</section>
       ) : (
         cursoDestaque && (
-          <section className={styles.container}>
-            <div className={styles.mainCard}>
-              <div className={styles.imageColumn}>
-                <img
+<section className={styles.container}>
+<div className={styles.mainCard}>
+<div className={styles.imageColumn}>
+<img
                   src={capaDoCurso(cursoDestaque, indiceDestaque)}
                   alt=""
                   aria-hidden="true"
@@ -619,7 +619,7 @@ function SelecaoCurso() {
                     e.currentTarget.src = capaFallback(indiceDestaque);
                   }}
                 />
-                <img
+<img
                   src={capaDoCurso(cursoDestaque, indiceDestaque)}
                   alt={cursoDestaque.titulo}
                   className={styles.courseImage}
@@ -628,30 +628,30 @@ function SelecaoCurso() {
                     e.currentTarget.src = capaFallback(indiceDestaque);
                   }}
                 />
-                <div className={styles.heroImageBadges}>
+<div className={styles.heroImageBadges}>
                   {visDestaque.length > 0 ? (
-                    <span
+<span
                       className={`${styles.heroGlassBadge} ${
                         deptUsuario && visDestaque.includes(deptUsuario)
                           ? styles.heroGlassBadgeGreen
-                          : ""
+                          :""
                       }`}
                     >
                       {visDestaque
                         .map((d) => ROTULOS_DEPARTAMENTO[d] || d)
-                        .join(" • ")}
-                    </span>
+                        .join(" •")}
+</span>
                   ) : (
-                    <span className={styles.heroGlassBadge}>Trilha Corporativa</span>
+<span className={styles.heroGlassBadge}>Trilha Corporativa</span>
                   )}
-                </div>
-              </div>
+</div>
+</div>
 
-              <div className={styles.contentColumn}>
-                <div>
-                  <div className={styles.heroTopRow}>
-                    <div className={styles.continueBadge}>
-                      <svg
+<div className={styles.contentColumn}>
+<div>
+<div className={styles.heroTopRow}>
+<div className={styles.continueBadge}>
+<svg
                         width="16"
                         height="16"
                         viewBox="0 0 24 24"
@@ -662,165 +662,165 @@ function SelecaoCurso() {
                         strokeLinejoin="round"
                         aria-hidden="true"
                       >
-                        <circle cx="12" cy="12" r="10" />
-                        <polyline points="12 6 12 12 16 14" />
-                      </svg>
-                      <span>{rotuloEyebrowHero}</span>
-                    </div>
+<circle cx="12" cy="12" r="10" />
+<polyline points="12 6 12 12 16 14" />
+</svg>
+<span>{rotuloEyebrowHero}</span>
+</div>
 
-                    <span className={styles.heroMetaStats}>
-                      {cursoDestaque.autor?.nome || "Especialista REMIXE"} •{" "}
-                      {pluralizar(totalAulasDestaque, "aula", "aulas")} •{" "}
+<span className={styles.heroMetaStats}>
+                      {cursoDestaque.autor?.nome ||"Especialista REMIXE"} •{""}
+                      {pluralizar(totalAulasDestaque,"aula","aulas")} •{""}
                       {cursoDestaque.cargaHoraria || 1}h
-                    </span>
-                  </div>
+</span>
+</div>
 
-                  <h1 className={styles.courseTitle}>{cursoDestaque.titulo}</h1>
+<h1 className={styles.courseTitle}>{cursoDestaque.titulo}</h1>
 
                   {cursoDestaque.subDescricao && (
-                    <p className={styles.heroSubDesc}>{cursoDestaque.subDescricao}</p>
+<p className={styles.heroSubDesc}>{cursoDestaque.subDescricao}</p>
                   )}
 
-                  <div className={styles.heroTagRow}>
-                    <div className={styles.moduleTag}>
+<div className={styles.heroTagRow}>
+<div className={styles.moduleTag}>
                       {proximaDestaque?.aula
                         ? destaqueConcluido
                           ? totalAulasDestaque === 1
-                            ? "Aula concluída • Revisão liberada"
-                            : `Todas as ${totalAulasDestaque} aulas concluídas • Revisão liberada`
-                          : `Aula ${proximaDestaque.indice + 1} de ${proximaDestaque.totalAulas} • ${proximaDestaque.aula.titulo}`
-                        : `Carga horária: ${cursoDestaque.cargaHoraria || 1}h`}
-                    </div>
+                            ?"Aula concluída • Revisão liberada"
+                            :`Todas as ${totalAulasDestaque} aulas concluídas • Revisão liberada`
+                          :`Aula ${proximaDestaque.indice + 1} de ${proximaDestaque.totalAulas} • ${proximaDestaque.aula.titulo}`
+                        :`Carga horária: ${cursoDestaque.cargaHoraria || 1}h`}
+</div>
 
                     {validadeDestaque && (
-                      <span
+<span
                         className={`${styles.validityTagHero} ${
-                          validadeDestaque.bloqueado ? styles.validityTagHeroExpired : ""
+                          validadeDestaque.bloqueado ? styles.validityTagHeroExpired :""
                         }`}
                       >
                         ⏱ {validadeDestaque.resumo}
-                      </span>
+</span>
                     )}
-                  </div>
-                </div>
+</div>
+</div>
 
                 {matriculadoDestaque ? (
-                  <>
-                    <div className={styles.progressContainer}>
-                      <div className={styles.progressHeader}>
-                        <span className={styles.progressLabel}>
-                          {destaqueConcluido ? "Curso concluído" : "Progresso geral"}{" "}
+<>
+<div className={styles.progressContainer}>
+<div className={styles.progressHeader}>
+<span className={styles.progressLabel}>
+                          {destaqueConcluido ?"Curso concluído" :"Progresso geral"}{""}
                           {progDestaque && totalAulasDestaque > 0 && (
-                            <span className={styles.progressSubCount}>
-                              • {progDestaque.aulasConcluidasCount} de{" "}
-                              {pluralizar(totalAulasDestaque, "aula", "aulas")}
-                            </span>
+<span className={styles.progressSubCount}>
+                              • {progDestaque.aulasConcluidasCount} de{""}
+                              {pluralizar(totalAulasDestaque,"aula","aulas")}
+</span>
                           )}
-                        </span>
-                        <span className={styles.progressValue}>{pctDestaque}%</span>
-                      </div>
-                      <div className={styles.progressTrack}>
-                        <div
+</span>
+<span className={styles.progressValue}>{pctDestaque}%</span>
+</div>
+<div className={styles.progressTrack}>
+<div
                           className={styles.progressFill}
-                          style={{ width: `${Math.min(100, pctDestaque)}%` }}
+                          style={{ width:`${Math.min(100, pctDestaque)}%` }}
                         />
-                      </div>
-                    </div>
+</div>
+</div>
 
-                    <div className={styles.modalitySection}>
-                      <p className={styles.modalityLabel}>
+<div className={styles.modalitySection}>
+<p className={styles.modalityLabel}>
                         ESCOLHA COMO QUER APRENDER ESTA AULA:
-                      </p>
+</p>
 
-                      <div className={styles.modalityGrid}>
+<div className={styles.modalityGrid}>
                         {MODALIDADES.map((mod) => (
-                          <button
+<button
                             key={mod.id}
                             type="button"
                             className={`${styles.modalityCard} ${
-                              modalidade === mod.id ? styles.activeCard : ""
+                              modalidade === mod.id ? styles.activeCard :""
                             }`}
                             onClick={() => setModalidade(mod.id)}
                           >
-                            <span className={styles.modalityIconWrap} aria-hidden="true">
+<span className={styles.modalityIconWrap} aria-hidden="true">
                               {mod.icone}
-                            </span>
-                            <span>{mod.rotulo}</span>
-                          </button>
+</span>
+<span>{mod.rotulo}</span>
+</button>
                         ))}
-                      </div>
-                    </div>
-                  </>
+</div>
+</div>
+</>
                 ) : (
-                  <div
+<div
                     style={{
-                      padding: "14px 18px",
-                      borderRadius: "14px",
-                      backgroundColor: "var(--rx-bg-subtle)",
-                      border: "1px solid var(--rx-border-subtle)",
-                      color: "var(--rx-text-secondary)",
-                      fontSize: "0.9rem",
+                      padding:"14px 18px",
+                      borderRadius:"14px",
+                      backgroundColor:"var(--rx-bg-subtle)",
+                      border:"1px solid var(--rx-border-subtle)",
+                      color:"var(--rx-text-secondary)",
+                      fontSize:"0.9rem",
                       lineHeight: 1.5,
                     }}
                   >
-                    <strong>Você ainda não está matriculado neste curso.</strong> Veja os detalhes completos antes de se matricular para liberar o acesso a{" "}
-                    {pluralizar(totalAulasDestaque, "aula", "aulas")}, vídeos, slides em PDF, resumos, Tutor IA e quizzes.
-                  </div>
+<strong>Você ainda não está matriculado neste curso.</strong> Veja os detalhes completos antes de se matricular para liberar o acesso a{""}
+                    {pluralizar(totalAulasDestaque,"aula","aulas")}, vídeos, slides em PDF, resumos, Tutor IA e quizzes.
+</div>
                 )}
 
-                <div className={styles.actionRow}>
+<div className={styles.actionRow}>
                   {matriculadoDestaque && (
-                    <div className={styles.actionSideInfo}>
+<div className={styles.actionSideInfo}>
                       {progDestaque?.temBloqueioQuiz && !destaqueConcluido && (
-                        <span className={styles.quizBlockNotice}>
+<span className={styles.quizBlockNotice}>
                           ⏳ Revisão pendente para desbloquear quiz
-                        </span>
+</span>
                       )}
                       {!validadeDestaque?.bloqueado && (
-                        <Link
+<Link
                           to={`/presentation?id=${cursoDestaque.id}`}
                           className={styles.btnSecondaryHero}
                         >
                           Ver Sobre o Curso
-                        </Link>
+</Link>
                       )}
                       {destaqueConcluido && (
-                        <button
+<button
                           type="button"
                           className={styles.btnCertificate}
                           onClick={() => setCertificadoSelecionado(cursoDestaque)}
                         >
-                          🏆 Emitir Certificado
-                        </button>
+                          Emitir Certificado
+</button>
                       )}
-                    </div>
+</div>
                   )}
 
-                  <Link to={urlContinuarDestaque} className={styles.btnContinue}>
-                    <span>
+<Link to={urlContinuarDestaque} className={styles.btnContinue}>
+<span>
                       {!matriculadoDestaque
-                        ? "Ver mais"
+                        ?"Ver mais"
                         : validadeDestaque?.bloqueado
-                        ? "Ver status da turma"
+                        ?"Ver status da turma"
                         : destaqueConcluido
-                        ? "Revisar aula"
-                        : "Continuar aula"}
-                    </span>
-                    <span aria-hidden="true">→</span>
-                  </Link>
-                </div>
-              </div>
-            </div>
-          </section>
+                        ?"Revisar aula"
+                        :"Continuar aula"}
+</span>
+<span aria-hidden="true">→</span>
+</Link>
+</div>
+</div>
+</div>
+</section>
         )
       )}
 
       {/* CORPO DO CATÁLOGO: BUSCA + CARROSSÉIS */}
-      <main className={styles.catalogMain}>
+<main className={styles.catalogMain}>
         {!carregando && !erro && cursos.length > 0 && (
-          <div className={styles.catalogToolbar}>
-            <div className={styles.searchWrap}>
-              <svg
+<div className={styles.catalogToolbar}>
+<div className={styles.searchWrap}>
+<svg
                 className={styles.searchIcon}
                 width="16"
                 height="16"
@@ -832,121 +832,121 @@ function SelecaoCurso() {
                 strokeLinejoin="round"
                 aria-hidden="true"
               >
-                <circle cx="11" cy="11" r="8" />
-                <line x1="21" y1="21" x2="16.65" y2="16.65" />
-              </svg>
-              <input
+<circle cx="11" cy="11" r="8" />
+<line x1="21" y1="21" x2="16.65" y2="16.65" />
+</svg>
+<input
                 type="text"
                 className={styles.catalogSearch}
                 placeholder="Buscar curso por título, tema ou instrutor..."
                 value={busca}
                 onChange={(e) => setBusca(e.target.value)}
-                style={{ paddingRight: busca ? "36px" : undefined }}
+                style={{ paddingRight: busca ?"36px" : undefined }}
               />
               {busca && (
-                <button
+<button
                   type="button"
                   onClick={() => setBusca("")}
                   aria-label="Limpar busca"
                   style={{
-                    position: "absolute",
-                    right: "10px",
-                    background: "none",
-                    border: "none",
-                    color: "var(--rx-text-muted)",
-                    cursor: "pointer",
-                    fontSize: "0.9rem",
+                    position:"absolute",
+                    right:"10px",
+                    background:"none",
+                    border:"none",
+                    color:"var(--rx-text-muted)",
+                    cursor:"pointer",
+                    fontSize:"0.9rem",
                     fontWeight: 700,
-                    padding: "4px",
+                    padding:"4px",
                   }}
                 >
-                  ✕
-                </button>
+                  
+</button>
               )}
-            </div>
+</div>
 
-            <div className={styles.filterGroup}>
-              <span className={styles.catalogResultCount}>
-                {cursosFiltrados.length}{" "}
-                {flexionar(cursosFiltrados.length, "curso", "cursos")}
-              </span>
+<div className={styles.filterGroup}>
+<span className={styles.catalogResultCount}>
+                {cursosFiltrados.length}{""}
+                {flexionar(cursosFiltrados.length,"curso","cursos")}
+</span>
 
-              <select
+<select
                 className={styles.catalogSelect}
                 value={filtroStatus}
                 onChange={(e) => setFiltroStatus(e.target.value)}
                 aria-label="Filtrar por status do aluno"
               >
-                <option value="todos">Todos os status</option>
-                <option value="andamento">Em andamento</option>
-                <option value="nao_iniciados">Não iniciados</option>
-                <option value="concluidos">Concluídos</option>
-              </select>
+<option value="todos">Todos os status</option>
+<option value="andamento">Em andamento</option>
+<option value="nao_iniciados">Não iniciados</option>
+<option value="concluidos">Concluídos</option>
+</select>
 
-              <select
+<select
                 className={styles.catalogSelect}
                 value={filtroDept}
                 onChange={(e) => setFiltroDept(e.target.value)}
                 aria-label="Filtrar por setor"
               >
-                <option value="TODOS">Todos os setores</option>
+<option value="TODOS">Todos os setores</option>
                 {deptUsuario && (
-                  <option value="MEU_SETOR">
+<option value="MEU_SETOR">
                     Para meu setor ({ROTULOS_DEPARTAMENTO[deptUsuario] || deptUsuario})
-                  </option>
+</option>
                 )}
                 {DEPARTAMENTOS.map((d) => (
-                  <option key={d} value={d}>
+<option key={d} value={d}>
                     {ROTULOS_DEPARTAMENTO[d] || d}
-                  </option>
+</option>
                 ))}
-              </select>
+</select>
 
               {temFiltroAtivo && (
-                <button
+<button
                   type="button"
                   className={styles.btnClearFilters}
                   onClick={limparFiltros}
                 >
                   Limpar filtros
-                </button>
+</button>
               )}
-            </div>
-          </div>
+</div>
+</div>
         )}
 
         {carregando && (
-          <div className={styles.coursesGrid}>
+<div className={styles.coursesGrid}>
             {[0, 1, 2, 3].map((n) => (
-              <div key={n} className={styles.skeletonCard} />
+<div key={n} className={styles.skeletonCard} />
             ))}
-          </div>
+</div>
         )}
 
         {erro && (
-          <div className={`${styles.stateCard} ${styles.stateCardError}`}>{erro}</div>
+<div className={`${styles.stateCard} ${styles.stateCardError}`}>{erro}</div>
         )}
 
         {!carregando && !erro && cursosFiltrados.length === 0 && (
-          <div className={styles.stateCard}>
-            <p style={{ margin: "0 0 12px 0" }}>
+<div className={styles.stateCard}>
+<p style={{ margin:"0 0 12px 0" }}>
               Nenhum curso encontrado com os filtros aplicados.
-            </p>
+</p>
             {temFiltroAtivo && (
-              <button
+<button
                 type="button"
                 className={styles.btnClearFilters}
                 onClick={limparFiltros}
               >
                 Mostrar todos os cursos
-              </button>
+</button>
             )}
-          </div>
+</div>
         )}
 
         {!carregando && !erro && cursosFiltrados.length > 0 && (
-          <>
-            <CarrosselCursosSection
+<>
+<CarrosselCursosSection
               titulo="Meus cursos em andamento"
               itens={meusCursosLista}
               progressoMapa={progressoMapa}
@@ -960,7 +960,7 @@ function SelecaoCurso() {
               onSelecionarCurso={selecionarCursoParaDestaque}
             />
 
-            <CarrosselCursosSection
+<CarrosselCursosSection
               titulo="Explorar novos cursos"
               itens={novosCursosLista}
               progressoMapa={progressoMapa}
@@ -973,12 +973,12 @@ function SelecaoCurso() {
               onMudarPagina={setPaginaNovos}
               onSelecionarCurso={selecionarCursoParaDestaque}
             />
-          </>
+</>
         )}
-      </main>
+</main>
 
       {certificadoSelecionado && (
-        <CertificadoModal
+<CertificadoModal
           curso={certificadoSelecionado}
           usuario={usuario}
           matriculaId={
@@ -996,8 +996,8 @@ function SelecaoCurso() {
         />
       )}
 
-      <Footer />
-    </div>
+<Footer />
+</div>
   );
 }
 
